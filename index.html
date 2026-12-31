@@ -92,11 +92,10 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
 @keyframes ld-fall{from{transform:translateY(-10vh)}to{transform:translateY(110vh)}}
 @keyframes ld-float{50%{translate:0 -18px;rotate:3deg}}
 @keyframes ld-hop{40%{transform:translateY(-10px)}}
-@media (prefers-reduced-motion:reduce){
-  .ld-char,.ld-puff,.ld-lid,.ld-stage,.ld-star,.ld-bar b,.ld-glow{animation:none!important}
-  .ld-star{display:none}
-  #loader{transition:none}
-}
+/* Animasi sengaja selalu jalan, termasuk di PC yang melaporkan
+   prefers-reduced-motion (efek animasi Windows mati): Mondo minta
+   animasi loading + scene tetap hidup di PC. Jangan matikan lagi
+   lewat media query ini. */
 
 /* YouTube screens glued onto the billboard / TV surfaces.
    pointer-events:none so orbit drags pass straight through them. */
@@ -190,7 +189,11 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
 (function(){
 "use strict";
 var DISCORD="https://discord.gg/MXEwKHPEuQ";
-var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Selalu false atas permintaan Mondo (2026-12-31): di PC-nya browser
+   melaporkan prefers-reduced-motion sehingga animasi loading dan
+   seluruh animasi scene membeku. Situs ini memang karya animasi,
+   jadi gerakannya tidak digerbang setting itu lagi. */
+var reduced=false;
 var loader=document.getElementById("loader");
 var loaderPct=document.getElementById("loader-pct");
 var loaderBar=document.getElementById("loader-bar");
