@@ -20,13 +20,15 @@
 
 <div align="center">
 
-<img src="assets/preview-1.png" alt="Warkop Sahabat Ucup di desktop dan HP" width="100%" />
+<img src="assets/preview-1.jpg" width="100%" alt="Preview Warkop Sahabat Ucup 1">
+<img src="assets/preview-2.jpg" width="100%" alt="Preview Warkop Sahabat Ucup 2">
+<img src="assets/preview-3.jpg" width="100%" alt="Preview Warkop Sahabat Ucup 3">
+<img src="assets/preview-4.jpg" width="100%" alt="Preview Warkop Sahabat Ucup 4">
+<img src="assets/preview-5.jpg" width="100%" alt="Preview Warkop Sahabat Ucup 5">
+<img src="assets/preview-6.jpg" width="100%" alt="Preview Warkop Sahabat Ucup 6">
 
-<img src="assets/preview-2.png" alt="Warkop Sahabat Ucup — ngopi dulu, buka 24 jam" width="100%" />
 
-<img src="assets/preview-3.png" alt="Komunitas Discord Warkop Sahabat Ucup" width="100%" />
 
-<img src="assets/preview-4.png" alt="Landing page 3D Warkop Sahabat Ucup" width="100%" />
 
 </div>
 
