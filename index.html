@@ -8,6 +8,19 @@
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
+<!-- foto profil TikTok yang dibundel lokal untuk stiker dinding:
+     dimuat duluan supaya stiker langsung berfoto, tidak menunggu
+     layanan avatar eksternal (yang kuota gratisnya gampang habis) -->
+<link rel="preload" as="image" href="assets/tiktok/miawnnn_.jpg">
+<link rel="preload" as="image" href="assets/tiktok/bicarti77.jpg">
+<link rel="preload" as="image" href="assets/tiktok/wordfangss.jpg">
+<link rel="preload" as="image" href="assets/tiktok/abahgoy.jpg">
+<link rel="preload" as="image" href="assets/tiktok/18thblock.jpg">
+<link rel="preload" as="image" href="assets/tiktok/wowozen.jpg">
+<link rel="preload" as="image" href="assets/tiktok/itsmeejavone.jpg">
+<link rel="preload" as="image" href="assets/tiktok/verdoenjkk.jpg">
+<link rel="preload" as="image" href="assets/tiktok/musang.13.jpg">
+<link rel="preload" as="image" href="assets/tiktok/kbaro5.jpg">
 <style>
 @font-face{font-family:"Bricolage Grotesque";src:url("assets/bricolage.woff2") format("woff2");
   font-weight:500 800;font-display:swap}
@@ -26,9 +39,23 @@
 html,body{height:100%}
 body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
   background:#000;color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
-#scene{position:fixed;inset:0;touch-action:none;cursor:grab}
-#scene:active{cursor:grabbing}
-#scene canvas{display:block}
+/* Henry technique layering: CSS3D screen layer BEHIND the
+   alpha WebGL canvas; the hole-punch screen mesh lets the
+   DOM OS show through exactly where the laptop screen is.
+   Canvas itself never takes pointer events — orbit listens
+   on window and ignores touches that land on the OS. */
+#css3d{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+#scene{position:fixed;inset:0;z-index:2;touch-action:none;pointer-events:none}
+#scene canvas{display:block;pointer-events:none}
+body{cursor:grab;overscroll-behavior:none}
+#laptop-back{position:fixed;left:14px;z-index:40;display:none;
+  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  font:inherit;font-weight:800;font-size:15px;color:#f6efdd;
+  background:rgba(10,20,44,.92);border:2px solid #f7f3e8;border-radius:999px;
+  padding:11px 18px;min-height:48px;cursor:pointer;
+  box-shadow:3px 3px 0 rgba(5,7,13,.8)}
+#laptop-back.show{display:inline-flex;align-items:center;gap:8px}
+#laptop-back:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(5,7,13,.8)}
 
 
 .kbd-nav{position:fixed;top:10px;left:10px;z-index:60;display:flex;gap:8px;flex-wrap:wrap;
@@ -37,9 +64,11 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
   background:transparent;border:1px solid transparent;border-radius:999px;
   padding:10px 16px;min-height:44px;cursor:pointer;text-decoration:none;
   display:inline-flex;align-items:center}
-.kbd-nav:focus-within{pointer-events:auto}
+/* container tetap tembus klik (celah antar tombol tidak
+   menelan sentuhan ke layar laptop di belakangnya);
+   hanya tombol/link-nya yang menangkap saat nav terfokus */
 .kbd-nav:focus-within button,.kbd-nav:focus-within a{color:#fff;background:rgba(8,10,16,.92);
-  border-color:rgba(255,255,255,.5)}
+  border-color:rgba(255,255,255,.5);pointer-events:auto}
 .kbd-nav button:focus-visible,.kbd-nav a:focus-visible{outline:2px solid #7CFC9A;outline-offset:2px}
 
 /* ---- loader: Mondo's own loading design (loading-final.html),
@@ -92,10 +121,10 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
 @keyframes ld-fall{from{transform:translateY(-10vh)}to{transform:translateY(110vh)}}
 @keyframes ld-float{50%{translate:0 -18px;rotate:3deg}}
 @keyframes ld-hop{40%{transform:translateY(-10px)}}
-/* Animasi sengaja selalu jalan, termasuk di PC yang melaporkan
-   prefers-reduced-motion (efek animasi Windows mati): Mondo minta
-   animasi loading + scene tetap hidup di PC. Jangan matikan lagi
-   lewat media query ini. */
+/* reduced-motion TIDAK mematikan animasi di sini: di PC
+   Windows setting itu sering aktif dan dulu bikin loading +
+   scene membeku total (perbaikan yang sama seperti versi
+   GitHub) — animasi jalan terus di semua perangkat. */
 
 /* YouTube screens glued onto the billboard / TV surfaces.
    pointer-events:none so orbit drags pass straight through them. */
@@ -122,10 +151,425 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
    scene now (see the muteHint3D builder by the billboard),
    not a DOM sticker, so it has no CSS here. */
 
+
+/* ===== SahabatOS — OS mini DI DALAM layar laptop 3D =====
+   Teknik henryjeff/portfolio-website (MIT): elemen DOM ini
+   adalah CSS3DObject yang menempel di bidang layar laptop
+   pada layer CSS3DRenderer di BELAKANG canvas WebGL alpha;
+   mesh layar 3D memakai material hole-punch (opacity 0,
+   NoBlending) sehingga OS terlihat lewat lubang persis
+   sebesar layar dan tertutup geometri scene dari belakang/
+   samping. Window manager di dalamnya mengikuti
+   portfolio-inner-site: drag transform 1:1, fokus/z-order,
+   minimize/maximize/close, resize pojok, taskbar + start
+   menu. Ukuran logis dipilih sekali per tier viewport
+   supaya tombol tetap sebesar jari di HP. */
+#os-screen{position:absolute;left:0;top:0;width:880px;height:558px;
+  will-change:transform;overflow:hidden;
+  border-radius:9px;color:#f6efdd;pointer-events:auto;
+  box-shadow:inset 0 0 0 2px rgba(124,196,255,.35),
+    inset 0 0 60px rgba(0,0,0,.45);
+  background:
+    radial-gradient(circle at 88% 8%,rgba(76,201,111,.28),transparent 34%),
+    radial-gradient(circle at 6% 92%,rgba(53,208,230,.22),transparent 38%),
+    radial-gradient(circle at 55% 110%,rgba(255,93,162,.16),transparent 42%),
+    repeating-conic-gradient(rgba(255,255,255,.03) 0% 25%,transparent 0% 50%) 0 0/26px 26px,
+    linear-gradient(155deg,#0d2150,#0a1734 55%,#06101f);
+  font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-tap-highlight-color:transparent;user-select:none;cursor:default}
+#os-screen input,#os-screen textarea{user-select:text}
+#os-wall{position:absolute;right:4%;top:6%;width:34%;max-width:270px;
+  opacity:.16;pointer-events:none;image-rendering:pixelated}
+#os-hello{position:absolute;right:22px;top:16px;text-align:right;
+  font-size:25px;font-weight:800;line-height:1.15;pointer-events:none;
+  text-shadow:2px 2px 0 rgba(0,0,0,.5)}
+#os-hello small{display:block;font-size:13px;font-weight:600;color:#bfe0ff;
+  margin-top:3px}
+#os-screen.compact #os-hello{display:none}
+#os-desktop{position:absolute;left:0;right:0;top:0;bottom:46px;
+  padding:16px 18px;overflow:hidden}
+#os-screen.compact #os-desktop{bottom:42px;padding:8px 10px}
+#os-grid{display:grid;grid-template-columns:repeat(4,94px);
+  gap:18px 8px;align-content:start}
+#os-screen.wide #os-grid{grid-template-columns:repeat(6,94px)}
+#os-screen.compact #os-grid{grid-template-columns:repeat(4,1fr);
+  gap:5px 2px}
+.os-app{background:none;border:0;cursor:pointer;color:#f6efdd;font:inherit;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  padding:5px 2px;border-radius:12px;min-height:44px}
+.os-app:hover{background:rgba(124,196,255,.14)}
+.os-app.sel{background:rgba(124,196,255,.30);
+  outline:2px solid rgba(124,196,255,.65);outline-offset:-2px}
+.os-app:focus-visible{outline:2px solid #7cc4ff;outline-offset:1px}
+.os-app:active .os-tile{transform:translate(2px,2px);box-shadow:1px 1px 0 #05070d}
+.os-tile{width:60px;height:60px;border-radius:15px;border:3px solid #f7f3e8;
+  box-shadow:3px 3px 0 #05070d;display:flex;align-items:center;
+  justify-content:center;overflow:hidden;flex:none}
+.os-tile svg{width:36px;height:36px;display:block}
+#os-screen.compact .os-tile{width:37px;height:37px;border-radius:11px;
+  border-width:2px}
+#os-screen.compact .os-tile svg{width:23px;height:23px}
+.os-app .os-name{font-size:12.5px;font-weight:700;line-height:1.08;
+  text-align:center;text-shadow:1px 1px 0 rgba(0,0,0,.65);max-width:86px}
+#os-screen.compact .os-app .os-name{font-size:10.5px;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#os-screen.compact .os-app{gap:2px;padding:3px 1px;min-height:0}
+
+/* jendela app di dalam layar */
+.os-win{position:absolute;display:flex;flex-direction:column;
+  background:#0d1526;border:2px solid #35507e;border-radius:13px;
+  box-shadow:0 14px 38px rgba(0,0,0,.65),4px 4px 0 rgba(5,7,13,.55);
+  overflow:hidden;min-width:210px;min-height:130px}
+.os-win.focused{border-color:#7cc4ff}
+.os-win.min{display:none}
+.os-win.max{border-radius:0;border-left:0;border-right:0}
+@keyframes os-win-in{from{opacity:0;transform:scale(.93) translateY(12px)}
+  to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes os-win-out{from{opacity:1;transform:scale(1)}
+  to{opacity:0;transform:scale(.93) translateY(10px)}}
+@keyframes os-win-min{from{opacity:1;transform:scale(1) translateY(0)}
+  to{opacity:0;transform:scale(.55) translateY(46%)}}
+.os-win.win-in{animation:os-win-in .19s cubic-bezier(.2,.9,.3,1.2)}
+.os-win.closing{animation:os-win-out .16s ease-in forwards;pointer-events:none}
+.os-win.minimizing{animation:os-win-min .17s ease-in forwards;pointer-events:none}
+.os-resize{position:absolute;right:0;bottom:0;width:34px;height:34px;
+  cursor:nwse-resize;touch-action:none;z-index:6}
+.os-resize::after{content:"";position:absolute;right:5px;bottom:5px;
+  width:13px;height:13px;border-right:3px solid rgba(124,196,255,.75);
+  border-bottom:3px solid rgba(124,196,255,.75);border-radius:2px}
+.os-win.max .os-resize{display:none}
+.os-winbar{flex:none;display:flex;align-items:center;gap:8px;
+  padding:5px 7px 5px 11px;background:#16264a;cursor:grab;
+  touch-action:none;border-bottom:2px solid rgba(124,196,255,.28);
+  font-weight:800;font-size:14.5px;min-height:42px}
+.os-win.focused .os-winbar{background:#1d3568}
+.os-winbar:active{cursor:grabbing}
+.os-winbar .os-wicon{width:25px;height:25px;border-radius:7px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  border:2px solid #f7f3e8;overflow:hidden}
+.os-winbar .os-wicon svg{width:16px;height:16px;display:block}
+.os-winbar .os-wtitle{white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+.os-winbar .sp{flex:1}
+.os-wbtn{font:inherit;font-weight:800;cursor:pointer;border-radius:8px;
+  border:2px solid #f7f3e8;width:38px;height:34px;flex:none;padding:0;
+  color:#0d1a30;background:#ffd9a0;box-shadow:2px 2px 0 #05070d;
+  display:inline-flex;align-items:center;justify-content:center}
+.os-wbtn.red{background:#ff5d5d;color:#fff}
+.os-wbtn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #05070d}
+#os-screen.compact .os-winbar{min-height:38px;font-size:13.5px;padding-left:9px}
+#os-screen.compact .os-wbtn{width:36px;height:32px}
+.os-winbody{flex:1;min-height:0;overflow:auto;position:relative;
+  overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:#35507e transparent}
+.os-winbody::-webkit-scrollbar{width:8px;height:8px}
+.os-winbody::-webkit-scrollbar-thumb{background:#35507e;border-radius:99px}
+.media-paused{position:absolute;inset:0;z-index:5;display:flex;
+  flex-direction:column;gap:10px;align-items:center;justify-content:center;
+  background:rgba(4,8,18,.78);text-align:center;padding:16px;
+  font-weight:700;font-size:14px}
+
+/* taskbar di dasar layar */
+#os-taskbar{position:absolute;left:0;right:0;bottom:0;height:46px;
+  display:flex;align-items:center;gap:8px;padding:5px 9px;
+  background:rgba(5,10,24,.88);border-top:2px solid rgba(124,196,255,.3);
+  backdrop-filter:blur(3px)}
+#os-screen.compact #os-taskbar{height:42px;padding:4px 6px;gap:6px}
+#os-start{display:inline-flex;align-items:center;gap:7px;background:#14532d;
+  border:2px solid #f7f3e8;border-radius:10px;color:#fff;font:inherit;
+  font-weight:800;font-size:14px;padding:5px 12px;cursor:pointer;
+  min-height:36px;box-shadow:2px 2px 0 #05070d;flex:none}
+#os-start img{width:21px;height:21px;border-radius:5px}
+#os-start:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #05070d}
+#os-screen.compact #os-start{padding:5px 8px;font-size:13px}
+#os-tasks{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;
+  overflow-y:hidden;scrollbar-width:none;padding:2px}
+#os-tasks::-webkit-scrollbar{display:none}
+.os-task{flex:none;display:inline-flex;align-items:center;gap:7px;
+  background:#1a2745;color:#dbe7fb;border:2px solid #35507e;
+  border-radius:10px;font:inherit;font-weight:700;font-size:13px;
+  padding:5px 11px;min-height:36px;cursor:pointer;max-width:170px}
+.os-task .os-wicon{width:21px;height:21px;border-radius:6px;flex:none;
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.os-task .os-wicon svg{width:13px;height:13px;display:block}
+.os-task span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-task{position:relative}
+.os-task.active{background:#2456a8;color:#fff;border-color:#7cc4ff}
+.os-task.min{opacity:.62}
+.os-task::after{content:"";position:absolute;left:50%;bottom:2px;
+  width:16px;height:3px;margin-left:-8px;border-radius:99px;
+  background:#8fa8cc}
+.os-task.active::after{background:#4cc96f}
+#os-screen.compact .os-task{padding:5px 8px}
+#os-screen.compact .os-task span{display:none}
+#os-clock{font-family:"IBM Plex Mono",monospace;font-size:13px;
+  color:#ffd9a0;flex:none;font-weight:600;text-align:center;line-height:1.1}
+#os-clock small{display:block;font-size:9.5px;color:#93a9cb;font-weight:500}
+#os-screen.compact #os-clock{font-size:12px}
+#os-screen.compact #os-clock small{display:none}
+#os-power{flex:none;width:38px;height:36px;border-radius:10px;cursor:pointer;
+  border:2px solid #f7f3e8;background:#c93a3a;color:#fff;font-size:16px;
+  font-weight:800;box-shadow:2px 2px 0 #05070d}
+#os-power:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #05070d}
+
+/* start menu */
+#os-startmenu{position:absolute;left:9px;bottom:54px;width:min(340px,92%);
+  max-height:calc(100% - 66px);overflow:auto;background:rgba(10,20,44,.97);
+  border:2px solid #35507e;border-radius:15px;padding:13px;z-index:400;
+  box-shadow:0 16px 42px rgba(0,0,0,.7);display:none}
+#os-startmenu.open{display:block;animation:os-sm-in .17s ease-out}
+@keyframes os-sm-in{from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:translateY(0)}}
+#os-screen.compact #os-startmenu{bottom:49px}
+#os-startmenu h3{font-size:16px;margin-bottom:2px}
+#os-startmenu .sm-sub{color:#93a9cb;font-size:12.5px;margin-bottom:10px}
+.sm-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sm-app{display:flex;align-items:center;gap:9px;text-align:left;
+  background:#12203f;border:2px solid #2b4470;border-radius:11px;
+  color:#f6efdd;font:inherit;font-weight:700;font-size:13.5px;
+  padding:7px 9px;cursor:pointer;min-height:46px}
+.sm-app:hover{background:#1c2c50}
+.sm-app .os-wicon{width:30px;height:30px;border-radius:8px;flex:none;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border:2px solid #f7f3e8}
+.sm-app .os-wicon svg{width:18px;height:18px;display:block}
+#os-sm-power{width:100%;margin-top:11px}
+
+/* boot screen di dalam layar saat lid membuka */
+#os-boot,#os-shutdown{position:absolute;inset:0;z-index:500;background:#05070d;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:12px;text-align:center;
+  transition:opacity .35s ease}
+#os-boot.gone{opacity:0;pointer-events:none}
+#os-shutdown{display:none}
+#os-shutdown.show{display:flex}
+#os-boot img,#os-shutdown img{width:92px;height:92px;image-rendering:pixelated}
+#os-boot .boot-name,#os-shutdown .boot-name{font-size:27px;font-weight:800}
+#os-boot .boot-name b,#os-shutdown .boot-name b{color:#4cc96f}
+#os-boot .boot-sub,#os-shutdown .boot-sub{color:#7cc4ff;font-size:13px;font-weight:600}
+#os-boot .boot-bar{width:170px;height:11px;border:2px solid #35507e;
+  border-radius:99px;overflow:hidden;margin-top:5px}
+#os-boot .boot-bar i{display:block;height:100%;width:0;background:#4cc96f;
+  animation:os-bootfill .75s ease forwards}
+@keyframes os-bootfill{to{width:100%}}
+#os-glare{position:absolute;inset:0;z-index:600;pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,.10),transparent 34%)}
+
+/* isi app (semua scroll di dalam jendelanya) */
+.os-pad{padding:15px}
+#os-screen.compact .os-pad{padding:11px}
+.os-h{font-size:19px;font-weight:800;margin-bottom:4px;line-height:1.2}
+#os-screen.compact .os-h{font-size:16.5px}
+.os-sub{color:#b9cbe8;font-size:13.5px;line-height:1.45}
+#os-screen.compact .os-sub{font-size:12.5px}
+.os-btn{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;
+  border:2px solid #f7f3e8;background:#2e7d46;color:#fff;padding:8px 14px;
+  min-height:42px;box-shadow:3px 3px 0 #05070d;text-decoration:none;
+  display:inline-flex;align-items:center;gap:7px;justify-content:center;
+  font-size:14px}
+.os-btn.blue{background:#2456a8}.os-btn.pink{background:#c93a72}
+.os-btn.amber{background:#d9903a;color:#241207}
+.os-btn.ghost{background:#1a2745}
+.os-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #05070d}
+#os-screen.compact .os-btn{min-height:38px;padding:7px 11px;font-size:13px}
+.os-input{font:inherit;width:100%;background:#0a1428;color:#f6efdd;
+  border:2px solid #35507e;border-radius:10px;padding:10px 12px;
+  min-height:44px;font-size:14px}
+.os-input:focus{outline:2px solid #35d0e6;border-color:#35d0e6}
+/* TikTok */
+.tt-wrap{display:flex;gap:14px;padding:12px;height:100%;min-height:0;
+  align-items:stretch;justify-content:center}
+.tt-stage{flex:none;width:min(300px,52%);background:#000;border-radius:13px;
+  overflow:hidden;border:3px solid #f7f3e8;box-shadow:4px 4px 0 #05070d;
+  position:relative;min-height:0}
+.tt-stage iframe{width:100%;height:100%;border:0;display:block}
+.tt-side{flex:1;min-width:150px;max-width:300px;display:flex;
+  flex-direction:column;gap:11px;justify-content:center}
+.tt-meta{font-size:13.5px;color:#dbe7fb;line-height:1.5}
+.tt-meta b{color:#fff}
+.tt-nav{display:flex;flex-direction:column;gap:9px;align-items:stretch}
+.tt-count{text-align:center;font-weight:800}
+#os-screen.compact .tt-wrap{padding:8px;gap:9px}
+#os-screen.compact .tt-stage{width:44%}
+#os-screen.compact .tt-side{min-width:0;gap:7px}
+#os-screen.compact .tt-meta{font-size:12px}
+/* Discord */
+.dc-wrap{display:flex;height:100%;min-height:0}
+.dc-side{width:218px;flex:none;background:#0a1120;overflow:auto;
+  padding:11px 9px;border-right:2px solid rgba(124,196,255,.18);
+  overscroll-behavior:contain}
+#os-screen.compact .dc-side{width:132px;padding:8px 6px}
+.dc-cat{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#8fa8cc;
+  margin:12px 4px 4px;text-transform:uppercase}
+.dc-chan{display:flex;align-items:center;gap:6px;width:100%;text-align:left;
+  background:none;border:0;color:#c9d8f2;font:inherit;font-size:13.5px;
+  font-weight:600;padding:7px;border-radius:8px;cursor:pointer;min-height:38px}
+.dc-chan:hover,.dc-chan.sel{background:#1c2c50;color:#fff}
+.dc-chan .lk{margin-left:auto;font-size:11px}
+#os-screen.compact .dc-chan{font-size:12px;padding:6px 5px;min-height:34px}
+.dc-main{flex:1;min-width:0;overflow:auto;padding:16px;
+  overscroll-behavior:contain}
+#os-screen.compact .dc-main{padding:11px}
+.dc-main img.qr{width:138px;height:138px;border-radius:12px;
+  border:3px solid #f7f3e8;background:#fff;display:block;margin:12px 0}
+#os-screen.compact .dc-main img.qr{width:104px;height:104px}
+/* Games / YouTube grids */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
+  gap:12px;padding:14px}
+#os-screen.compact .card-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));
+  gap:9px;padding:10px}
+.gcard{background:#12203f;border:2px solid #2b4470;border-radius:13px;
+  overflow:hidden;cursor:pointer;color:#f6efdd;font:inherit;text-align:left;
+  padding:0;box-shadow:3px 3px 0 #05070d}
+.gcard:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #05070d}
+.gcard img{width:100%;height:96px;object-fit:cover;display:block;background:#0a1428}
+#os-screen.compact .gcard img{height:72px}
+.gcard .gt{padding:8px 10px;font-weight:800;font-size:14px;line-height:1.25}
+.gcard .gs{padding:0 10px 10px;color:#a9bedd;font-size:12px}
+.yt-head{padding:12px 14px 3px;display:flex;gap:10px;align-items:center;
+  flex-wrap:wrap}
+.yt-logo{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.yt-logo i{font-style:normal;background:#ff0033;color:#fff;border-radius:6px;
+  padding:1px 7px;margin-right:5px}
+.yt-search{flex:1;min-width:150px;display:flex}
+.yt-search input{flex:1;border-radius:999px 0 0 999px;min-width:0}
+.yt-search button{border-radius:0 999px 999px 0;border:2px solid #35507e;
+  border-left:0;background:#1a2745;color:#fff;padding:0 16px;cursor:pointer;
+  font:inherit;min-height:44px}
+.yt-chips{display:flex;gap:7px;padding:9px 14px;flex-wrap:wrap}
+.yt-chip{font:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  background:#1a2745;color:#dbe7fb;border:2px solid #2b4470;border-radius:999px;
+  padding:6px 13px;min-height:36px}
+.yt-chip.sel{background:#f6efdd;color:#0d1a30}
+.yt-thumb{height:96px;display:flex;align-items:center;justify-content:center;
+  position:relative;color:#fff;font-size:32px;
+  text-shadow:2px 2px 0 rgba(0,0,0,.4)}
+#os-screen.compact .yt-thumb{height:72px}
+.yt-thumb em{position:absolute;right:7px;bottom:7px;font-style:normal;
+  background:rgba(0,0,0,.75);font-size:11px;font-weight:700;
+  padding:2px 7px;border-radius:5px}
+.yt-player{padding:12px 14px}
+.yt-frame{aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;
+  border:2px solid #2b4470;max-height:62%}
+.yt-frame iframe{width:100%;height:100%;border:0;display:block}
+/* Galeri */
+.gal-wrap{display:flex;flex-direction:column;height:100%;padding:11px;gap:8px;
+  min-height:0}
+.gal-stage{flex:1;min-height:0;display:flex;align-items:center;
+  justify-content:center;background:#050a16;border-radius:13px;
+  border:2px solid #2b4470;overflow:hidden}
+.gal-stage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.gal-cap{text-align:center;font-size:13.5px;line-height:1.35}
+.gal-cap small{display:block;color:#a9bedd;margin-top:1px;font-size:12px}
+#os-screen.compact .gal-cap{font-size:12px}
+#os-screen.compact .gal-cap small{display:none}
+.gal-nav{display:flex;gap:9px;align-items:center;justify-content:center}
+.gal-thumbs{display:flex;gap:6px;overflow-x:auto;padding:2px;flex:none;
+  scrollbar-width:none}
+.gal-thumbs::-webkit-scrollbar{display:none}
+.gal-thumbs button{flex:none;width:54px;height:40px;border-radius:8px;
+  overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer;
+  background:#0a1428}
+.gal-thumbs button.sel{border-color:#4cc96f}
+.gal-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+#os-screen.compact .gal-thumbs{display:none}
+/* Musik */
+.mu-wrap{display:flex;gap:16px;padding:15px;flex-wrap:wrap}
+#os-screen.compact .mu-wrap{padding:10px;gap:10px}
+.mu-cover{width:168px;height:168px;border-radius:15px;border:3px solid #f7f3e8;
+  box-shadow:4px 4px 0 #05070d;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:5px;text-align:center;
+  padding:12px;flex:none;font-weight:800}
+.mu-cover .note{font-size:46px;line-height:1}
+#os-screen.compact .mu-cover{width:104px;height:104px;font-size:12.5px}
+#os-screen.compact .mu-cover .note{font-size:30px}
+.mu-main{flex:1;min-width:220px}
+#os-screen.compact .mu-main{min-width:170px}
+.mu-track{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:none;border:0;border-bottom:1px solid rgba(124,196,255,.16);
+  color:#dbe7fb;font:inherit;padding:10px 7px;cursor:pointer;min-height:50px}
+.mu-track.sel{color:#fff;background:rgba(76,201,111,.13);border-radius:9px}
+.mu-track b{display:block;font-size:14.5px}
+.mu-track small{color:#93a9cb}
+.mu-track .dur{margin-left:auto;font-family:"IBM Plex Mono",monospace;
+  font-size:12px}
+.mu-bar{height:9px;background:#1a2745;border-radius:99px;overflow:hidden;
+  margin:12px 0 6px}
+.mu-bar i{display:block;height:100%;width:0;background:#4cc96f;border-radius:99px}
+.mu-ctl{display:flex;gap:11px;align-items:center;justify-content:center;
+  margin-top:7px}
+.mu-ctl button{width:50px;height:50px;border-radius:50%;
+  border:3px solid #f7f3e8;background:#1a2745;color:#fff;font-size:19px;
+  cursor:pointer;box-shadow:3px 3px 0 #05070d}
+.mu-ctl button.play{width:62px;height:62px;background:#2e7d46;font-size:25px}
+.mu-ctl button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #05070d}
+#os-screen.compact .mu-ctl button{width:44px;height:44px}
+#os-screen.compact .mu-ctl button.play{width:54px;height:54px}
+/* Terminal */
+.term{height:100%;display:flex;flex-direction:column;background:#04070d;
+  font-family:"IBM Plex Mono",monospace;font-size:13.5px}
+.term-out{flex:1;overflow:auto;padding:12px;line-height:1.55;color:#b8ff9d;
+  white-space:pre-wrap;word-break:break-word;overscroll-behavior:contain}
+.term-out .dim{color:#5f7a5f}
+.term-line{display:flex;gap:8px;align-items:center;padding:8px 12px;
+  border-top:1px solid #17301c}
+.term-line span{color:#ffd23f;font-weight:700;white-space:nowrap}
+.term-line input{flex:1;min-width:0;background:none;border:0;color:#eaffea;
+  font:inherit;outline:none;min-height:38px}
+/* Paint / snake / kasir / persib / tamu */
+.paint-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  padding:10px 12px}
+.swatch{width:38px;height:38px;border-radius:50%;border:3px solid #f7f3e8;
+  cursor:pointer;padding:0;flex:none}
+.swatch.sel{outline:3px solid #35d0e6;outline-offset:2px}
+#paint-cv{display:block;width:calc(100% - 24px);margin:0 12px 12px;
+  background:#f7f3e8;border-radius:12px;border:3px solid #2b4470;
+  touch-action:none;cursor:crosshair}
+.snake-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:12px}
+#snake-cv{background:#071224;border:3px solid #2b4470;border-radius:12px;
+  max-width:100%;height:auto;touch-action:none}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);gap:7px}
+.dpad button{height:50px;border-radius:12px;border:2px solid #f7f3e8;
+  background:#1a2745;color:#fff;font-size:20px;cursor:pointer;
+  box-shadow:3px 3px 0 #05070d}
+.dpad button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #05070d}
+.kasir-item{display:flex;align-items:center;gap:10px;padding:9px 3px;
+  border-bottom:1px solid rgba(124,196,255,.16)}
+.kasir-item b{display:block}
+.kasir-item small{color:#93a9cb}
+.qty{display:flex;align-items:center;gap:7px;margin-left:auto}
+.qty button{width:40px;height:40px;border-radius:10px;
+  border:2px solid #f7f3e8;background:#1a2745;color:#fff;font-size:19px;
+  cursor:pointer}
+.qty b{min-width:24px;text-align:center;font-size:16px}
+.receipt{background:#f7f3e8;color:#241207;border-radius:6px;padding:15px;
+  font-family:"IBM Plex Mono",monospace;font-size:13px;line-height:1.65;
+  white-space:pre-wrap;max-width:380px;margin:13px auto;
+  box-shadow:4px 4px 0 rgba(0,0,0,.4)}
+.match{display:flex;gap:11px;align-items:center;background:#12203f;
+  border:2px solid #2b4470;border-radius:13px;padding:11px 13px;
+  margin-bottom:10px}
+.match .dt{flex:none;text-align:center;background:#0a2a6e;
+  border:2px solid #4da3ff;border-radius:10px;padding:6px 9px;
+  font-weight:800;line-height:1.15;font-size:13.5px}
+.match .dt small{display:block;font-weight:600;color:#bfe0ff;font-size:11px}
+.countdown{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.countdown div{background:#0a2a6e;border:2px solid #4da3ff;border-radius:12px;
+  padding:8px 0;width:70px;text-align:center}
+.countdown b{display:block;font-size:24px;font-family:"IBM Plex Mono",monospace}
+.countdown small{color:#bfe0ff;font-size:10.5px;font-weight:700}
+#os-screen.compact .countdown div{width:58px}
+#os-screen.compact .countdown b{font-size:20px}
+.guest{background:#12203f;border:2px solid #2b4470;border-radius:13px;
+  padding:12px 14px;margin-bottom:10px}
+.guest b{color:#ffd9a0}
+.guest p{margin-top:3px;line-height:1.5;color:#e6eefc}
+.guest small{color:#93a9cb}
 </style>
 </head>
 <body>
-<div id="scene" role="img" aria-label="3D scene: a little Indonesian warkop at night with Ucup standing out front. Drag to look around, and tap the about, menu and join sections on the standing banner in the foreground to explore. Tap the Sahabat Ucup logo at the top of that banner to tidy every item back to its place."></div>
+<div id="scene" role="img" aria-label="3D scene: a little Indonesian warkop at night with Ucup standing out front. Drag to look around, and tap the about, menu and join sections on the standing banner in the foreground to explore, or tap the nearly-closed laptop on the table to open SahabatOS inside its screen. Tap the Sahabat Ucup logo at the top of that banner to tidy every item back to its place."></div>
 
 
 <div id="yt-layer" aria-hidden="true">
@@ -149,11 +593,14 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
   </svg></div>
 </div>
 
+<button type="button" id="laptop-back" aria-label="Kembali ke warkop">← Kembali ke warkop</button>
+
 <nav class="kbd-nav" aria-label="Warkop banner">
   <button type="button" id="kbd-reset">Rapikan item</button>
   <button type="button" data-station="about">About</button>
   <button type="button" data-station="menu">Menu</button>
   <button type="button" data-station="join">Join</button>
+  <button type="button" id="kbd-laptop">Laptop SahabatOS</button>
   <button type="button" id="kbd-back">Back</button>
   <a href="https://discord.gg/MXEwKHPEuQ" target="_blank" rel="noopener">Join the Discord</a>
   <a href="https://github.com/Dogascaro/sahabat-ucup" target="_blank" rel="noopener">GitHub Sahabat Ucup</a>
@@ -189,11 +636,7 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
 (function(){
 "use strict";
 var DISCORD="https://discord.gg/MXEwKHPEuQ";
-/* Selalu false atas permintaan Mondo (2026-12-31): di PC-nya browser
-   melaporkan prefers-reduced-motion sehingga animasi loading dan
-   seluruh animasi scene membeku. Situs ini memang karya animasi,
-   jadi gerakannya tidak digerbang setting itu lagi. */
-var reduced=false;
+var reduced=false; /* animasi selalu jalan, lihat catatan di CSS loader */
 var loader=document.getElementById("loader");
 var loaderPct=document.getElementById("loader-pct");
 var loaderBar=document.getElementById("loader-bar");
@@ -288,20 +731,146 @@ function failLoad(msg){loader.classList.add("failed");loaderPct.textContent=msg;
 if(typeof THREE==="undefined"){failLoad("The 3D scene could not start on this device. You can still pull up a stool on Discord.");return;}
 var container=document.getElementById("scene");
 var renderer;
-try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});}
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,
+  powerPreference:"high-performance"});}
 catch(e){failLoad("WebGL is not available on this device, so the warkop cannot open in 3D here. You can still join us on Discord.");return;}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.setClearColor(0x000000,0); /* alpha: CSS3D screen shows through the hole-punch */
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.22;
 container.appendChild(renderer.domElement);
 var scene=new THREE.Scene();
-scene.background=new THREE.Color(0x000000);
+scene.background=null; /* body black behind the alpha canvas (Henry layering) */
 scene.fog=new THREE.Fog(0x000000,20,48);
 var camera=new THREE.PerspectiveCamera(42,window.innerWidth/window.innerHeight,0.1,100);
+/* ===== CSS3D layer (technique from henryjeff/portfolio-website,
+   MIT; minimal CSS3DObject/CSS3DRenderer adapted to this vanilla
+   scene). One DOM element — the SahabatOS screen — lives in 3D
+   space on the laptop lid, rendered by this second renderer
+   BEHIND the alpha WebGL canvas with the SAME camera, in the
+   same frame, so there is no projection lag or jitter. ===== */
+/* AKAR BUG UTAMA "layar laptop tak menampilkan apapun":
+   three.min.js yang dipakai adalah build modern berbasis
+   ES class, jadi pola lama THREE.Object3D.call(this)
+   melempar "TypeError: Class constructor cannot be invoked
+   without 'new'" setiap buildOS() membuat CSS3DObject.
+   Akibatnya elemen SahabatOS tidak pernah masuk DOM:
+   ketukan pertama tidak terjadi apa-apa, ketukan kedua
+   lid membuka + kamera terbang tapi lubang layar hitam
+   kosong. Harus class extends yang benar. */
+class CSS3DObject extends THREE.Object3D{
+  constructor(element){
+    super();
+    this.element=element;
+    element.style.position="absolute";
+    element.style.pointerEvents="none";
+    element.style.userSelect="none";
+    element.style.webkitUserSelect="none";
+  }
+}
+function CSS3DRenderer(){
+  var domElement=document.createElement("div");
+  domElement.id="css3d";
+  /* eksplisit juga di inline style: layer CSS3D di BELAKANG
+     canvas WebGL alpha (#scene z-index 2), di atas background
+     hitam body, sebesar viewport, tidak menangkap sentuhan */
+  domElement.style.position="fixed";
+  domElement.style.left="0";domElement.style.top="0";
+  domElement.style.zIndex="1";
+  domElement.style.overflow="hidden";
+  domElement.style.pointerEvents="none";
+  var cameraElement=document.createElement("div");
+  cameraElement.style.position="absolute";
+  cameraElement.style.left="0";cameraElement.style.top="0";
+  cameraElement.style.transformStyle="preserve-3d";
+  cameraElement.style.pointerEvents="none";
+  domElement.appendChild(cameraElement);
+  var width=0,height=0,widthHalf=0,heightHalf=0,cachedFov=0;
+  /* BUG KEDUA di balik "layar laptop tak menampilkan
+     apapun" (v24; bug utamanya di CSS3DObject di atas):
+     adaptasi CSS3DRenderer ini kehilangan dua hal dari
+     aslinya (three.js / Henry):
+     1) translate(widthHalf,heightHalf) di transform objek —
+        tanpa itu elemen OS terproyeksi meleset ~setengah
+        viewport dari lubang layar (terukur: pusat elemen di
+        (-670,2262)px, ukuran 2,6px di viewport HP 390x844,
+        jadi praktis di luar layar & tak terlihat).
+     2) skala dunia-ke-px: scene ini berskala meter, CSS3D
+        memetakan 1 unit dunia = 1px, sehingga perspective
+        harus memagnifikasi ~700x (presisi/raster jelek di
+        WebView HP). Dunia diskalakan CSS3D_SCALE px per
+        meter di kedua matriks (basis+translasi objek,
+        translasi kamera); hasil proyeksi identik secara
+        matematis tapi magnitudenya sehat. Terverifikasi
+        numerik: sudut elemen CSS menempel di sudut lubang
+        hole-punch dengan galat <0,6px di HP & desktop,
+        beberapa posisi kamera/orbit. */
+  var CSS3D_SCALE=1000;
+  function epsilon(v){return Math.abs(v)<1e-10?0:v;}
+  function cameraCSSMatrix(matrix){
+    var e=matrix.elements,S=CSS3D_SCALE;
+    return "matrix3d("+epsilon(e[0])+","+epsilon(-e[1])+","+
+      epsilon(e[2])+","+epsilon(e[3])+","+
+      epsilon(e[4])+","+epsilon(-e[5])+","+epsilon(e[6])+","+
+      epsilon(e[7])+","+epsilon(e[8])+","+epsilon(-e[9])+","+
+      epsilon(e[10])+","+epsilon(e[11])+","+epsilon(e[12]*S)+","+
+      epsilon(-e[13]*S)+","+epsilon(e[14]*S)+","+epsilon(e[15])+")";
+  }
+  function objectCSSMatrix(matrix){
+    var e=matrix.elements,S=CSS3D_SCALE;
+    return "translate(-50%,-50%) translate("+widthHalf+"px,"+
+      heightHalf+"px) matrix3d("+
+      epsilon(e[0]*S)+","+epsilon(e[1]*S)+","+epsilon(e[2]*S)+","+
+      epsilon(e[3]*S)+","+epsilon(-e[4]*S)+","+epsilon(-e[5]*S)+","+
+      epsilon(-e[6]*S)+","+epsilon(-e[7]*S)+","+epsilon(e[8]*S)+","+
+      epsilon(e[9]*S)+","+epsilon(e[10]*S)+","+epsilon(e[11]*S)+","+
+      epsilon(e[12]*S)+","+epsilon(e[13]*S)+","+epsilon(e[14]*S)+","+
+      epsilon(e[15])+")";
+  }
+  function renderObject(object){
+    if(object instanceof CSS3DObject){
+      var visible=true,node=object;
+      while(node){if(!node.visible){visible=false;break;}node=node.parent;}
+      var element=object.element;
+      if(visible){
+        if(element.parentNode!==cameraElement)
+          cameraElement.appendChild(element);
+        element.style.visibility="";
+        element.style.transform=objectCSSMatrix(object.matrixWorld);
+      }else{
+        element.style.visibility="hidden";
+      }
+    }
+    for(var i=0;i<object.children.length;i++)
+      renderObject(object.children[i]);
+  }
+  this.domElement=domElement;
+  this.setSize=function(w,h){
+    width=w;height=h;widthHalf=w/2;heightHalf=h/2;
+    domElement.style.width=w+"px";domElement.style.height=h+"px";
+    cameraElement.style.width=w+"px";cameraElement.style.height=h+"px";
+  };
+  this.render=function(scene,camera){
+    var fov=camera.projectionMatrix.elements[5]*heightHalf;
+    if(cachedFov!==fov){
+      domElement.style.perspective=fov+"px";
+      cachedFov=fov;
+    }
+    /* matrixWorld baru saja di-update renderer WebGL di frame
+       yang sama; tidak perlu update ulang (hemat di HP) */
+    cameraElement.style.transform="translateZ("+fov+"px)"+
+      cameraCSSMatrix(camera.matrixWorldInverse);
+    renderObject(scene);
+  };
+}
+var cssRenderer=new CSS3DRenderer();
+cssRenderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(cssRenderer.domElement);
+
 
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function smooth(t){return t*t*(3-2*t);}
@@ -713,12 +1282,12 @@ kettle.getWorldPosition(kettleWorld);
 var tableGroup=new THREE.Group();
 tableGroup.position.set(-0.85,0,3.3);tableGroup.rotation.y=0.12;
 scene.add(tableGroup);
-var plate=cyl(0.13,0.09,0.025,std(0xf5f2ea,0.4),-0.35,0.765,0.12,18);
+var plate=cyl(0.13,0.09,0.025,std(0xf5f2ea,0.4),-0.5,0.765,0.14,18);
 tableGroup.add(plate);
 for(var pi=0;pi<4;pi++){
   var s2=new THREE.Mesh(snackGeo,snackMats[pi%4]);
   s2.scale.set(1.2,0.6,0.9);
-  s2.position.set(-0.35+(pi%2-0.5)*0.11,0.80,0.12+(Math.floor(pi/2)-0.5)*0.11);
+  s2.position.set(-0.5+(pi%2-0.5)*0.11,0.80,0.14+(Math.floor(pi/2)-0.5)*0.11);
   s2.castShadow=true;tableGroup.add(s2);
 }
 
@@ -759,6 +1328,54 @@ function stickerWear(g,w,h,variant,seed){
       rg.addColorStop(0.75,"rgba(255,255,255,.10)");
       rg.addColorStop(1,"rgba(0,0,0,.18)");
       g.fillStyle=rg;g.beginPath();g.arc(bx,by,br,0,Math.PI*2);g.fill();
+    }
+  }else if(variant==="kumuh"){
+    /* kumuh: kertas menguning, noda cokelat, lelehan kotor
+       dari atas, tepi lebih gelap kayak kena asap warkop */
+    g.fillStyle="rgba(196,158,92,.30)";g.fillRect(-w/2,-h/2,w,h);
+    for(i=0;i<18;i++){
+      var kx=-w/2+rnd()*w,ky=-h/2+rnd()*h,kr=16+rnd()*80;
+      var kg=g.createRadialGradient(kx,ky,2,kx,ky,kr);
+      kg.addColorStop(0,"rgba(96,68,32,"+(0.12+rnd()*0.24)+")");
+      kg.addColorStop(1,"rgba(96,68,32,0)");
+      g.fillStyle=kg;g.beginPath();g.arc(kx,ky,kr,0,Math.PI*2);g.fill();
+    }
+    for(i=0;i<7;i++){
+      var dx=-w/2+rnd()*w,dw=4+rnd()*12,dl=h*(0.25+rnd()*0.6);
+      var dg=g.createLinearGradient(0,-h/2,0,-h/2+dl);
+      dg.addColorStop(0,"rgba(80,56,26,.34)");
+      dg.addColorStop(1,"rgba(80,56,26,0)");
+      g.fillStyle=dg;g.fillRect(dx,-h/2,dw,dl);
+    }
+    var eg=g.createRadialGradient(0,0,Math.min(w,h)*0.32,0,0,Math.max(w,h)*0.72);
+    eg.addColorStop(0,"rgba(70,48,20,0)");
+    eg.addColorStop(1,"rgba(70,48,20,.38)");
+    g.fillStyle=eg;g.fillRect(-w/2,-h/2,w,h);
+  }else if(variant==="lecek"){
+    /* lecek: beberapa garis lipatan menyilang (gelap +
+       highlight di sebelahnya) dan bidang-bidang kusut
+       terang/gelap kayak kertas pernah diremas */
+    for(i=0;i<9;i++){
+      var px=-w/2+rnd()*w,py=-h/2+rnd()*h,pr=30+rnd()*90;
+      g.fillStyle=rnd()>0.5?"rgba(255,255,255,.13)":"rgba(40,28,14,.15)";
+      g.beginPath();
+      g.moveTo(px,py);
+      g.lineTo(px+pr*(rnd()-0.2),py+pr*(rnd()-0.5));
+      g.lineTo(px+pr*(rnd()-0.5),py+pr*(rnd()+0.1));
+      g.closePath();g.fill();
+    }
+    g.lineCap="round";
+    for(i=0;i<6;i++){
+      var ax=-w/2+rnd()*w,ay=-h/2+rnd()*h;
+      var bx=-w/2+rnd()*w,by=-h/2+rnd()*h;
+      g.strokeStyle="rgba(50,36,18,.34)";g.lineWidth=2.6;
+      g.beginPath();g.moveTo(ax,ay);
+      g.quadraticCurveTo((ax+bx)/2+(rnd()-0.5)*36,
+        (ay+by)/2+(rnd()-0.5)*36,bx,by);g.stroke();
+      g.strokeStyle="rgba(255,252,240,.38)";g.lineWidth=1.8;
+      g.beginPath();g.moveTo(ax+3.5,ay+3);
+      g.quadraticCurveTo((ax+bx)/2+3.5,(ay+by)/2+3,bx+3.5,by+3);
+      g.stroke();
     }
   }else if(variant==="scratch"){
     g.strokeStyle="rgba(255,255,255,.4)";g.lineWidth=2;
@@ -3663,18 +4280,18 @@ var REF_BACK=[
   ["right",1.15,2.06,0.25,-0.04,"lokaltext"],
   ["right",1.15,0.54,0.24,0.05,"ekraf"],
   /* belakang: strip atas di atas Join/Menu */
-  ["back",-1.28,2.28,0.52,-0.04,"bus"],
-  ["back",-0.58,2.29,0.48,0.04,"humas"],
-  ["back",0.14,2.28,0.50,-0.03,"lembur"],
-  ["back",0.84,2.29,0.48,0.05,"pecel"],
-  ["back",1.44,2.28,0.40,-0.05,"kominfo"],
+  ["back",-1.31,2.26,0.52,-0.11,"bus"],
+  ["back",-0.55,2.31,0.48,0.09,"humas"],
+  ["back",0.17,2.25,0.50,-0.07,"lembur"],
+  ["back",0.81,2.30,0.48,0.12,"pecel"],
+  ["back",1.46,2.26,0.40,-0.14,"kominfo"],
   /* belakang: strip bawah di bawah Join/Menu */
-  ["back",-1.32,0.29,0.46,0.04,"medkraf"],
-  ["back",-0.74,0.28,0.48,-0.04,"angkot"],
-  ["back",-0.14,0.29,0.46,0.03,"budak"],
-  ["back",0.44,0.28,0.44,-0.05,"tumpeng"],
-  ["back",1.00,0.29,0.44,0.04,"moi"],
-  ["back",1.47,0.28,0.34,-0.04,"parkir"],
+  ["back",-1.35,0.27,0.46,0.10,"medkraf"],
+  ["back",-0.71,0.31,0.48,-0.09,"angkot"],
+  ["back",-0.11,0.26,0.46,0.08,"budak"],
+  ["back",0.47,0.30,0.44,-0.12,"tumpeng"],
+  ["back",1.03,0.27,0.44,0.10,"moi"],
+  ["back",1.49,0.31,0.34,-0.11,"parkir"],
   /* belakang: celah sempit antara Join dan Menu */
   ["back",-0.44,1.86,0.25,0.05,"jamu"],
   ["back",-0.44,1.47,0.25,-0.04,"bpi"],
@@ -3691,24 +4308,105 @@ REF_BACK.forEach(function(s,i){
   mesh.renderOrder=7+(i%2);
 });
 
+/* ---------- tembok belakang dipadatkan ----------
+   Dulu stiker belakang terlalu renggang dan berjajar rapi
+   kayak barisan. Lapisan ekstra ini menumpuknya rapat dan
+   natural: gerombol tidak rata, saling tumpang tindih,
+   miringnya lebih berani, ada celah kosong sesekali, dan
+   ujung-ujungnya menyembul dari balik panel Join/Menu.
+   Tetap di lapisan belakang (renderOrder 8, di bawah panel
+   dan jauh di bawah stiker TikTok) jadi QR/tombol panel
+   tidak pernah tertutup, dan tidak mengganggu billboard
+   (di tower terpisah) atau TV (di dalam warkop). */
+var BACK_EXTRA=[
+  /* [x, y, width, tilt, kind, data…] kind: sheet/drawn/circle/ref */
+  /* strip atas: tumpukan kedua yang bergeser dari baris lama */
+  [-1.52,2.18,0.30,0.16,"sheet","djarum-faded"],
+  [-0.92,2.20,0.34,-0.13,"drawn",["NGOPI","TERUS"],"#c93a72","#ffffff","#ffd9a0","kumuh"],
+  [-0.30,2.16,0.26,0.10,"circle",["100%","HALAL"],"#2e7d46","#ffffff","#ffd9a0","lecek"],
+  [0.42,2.19,0.36,-0.15,"sheet","goodday-peel"],
+  [1.08,2.17,0.30,0.12,"ref","lokaltext"],
+  [1.56,2.12,0.24,-0.18,"sheet","wifi"],
+  /* menyembul dari balik tepi panel Join (kiri) & Menu (kanan) */
+  [-1.58,1.78,0.28,-0.14,"sheet","marlboro-torn"],
+  [-1.60,1.30,0.26,0.11,"drawn",["ES TEH","3 RIBU"],"#17879c","#ffffff","#ffd9a0","faded"],
+  [-1.57,0.86,0.30,0.17,"ref","jamu"],
+  [1.58,1.92,0.28,0.13,"sheet","sampoerna-torn"],
+  [1.60,1.44,0.26,-0.12,"drawn",["MIE GORENG","TELUR"],"#f7f3e8","#c93a3a","#b96a28","torn"],
+  [1.56,0.98,0.30,-0.16,"ref","parkir"],
+  [1.59,0.62,0.24,0.10,"circle",["NGOPI!",""],"#c93a72","#ffffff","#ffffff","peel"],
+  /* celah sempit antara Join dan Menu: lebih rapat & acak */
+  [-0.45,2.04,0.27,-0.12,"sheet","kapal"],
+  [-0.43,1.66,0.28,0.14,"ref","motor"],
+  [-0.46,1.27,0.26,-0.10,"drawn",["BUKA","24 JAM"],"#2e7d46","#ffffff","#ffd9a0","bubbled"],
+  [-0.44,0.90,0.27,0.15,"sheet","indomie-torn"],
+  [-0.45,0.55,0.25,-0.13,"circle",["WIFI","GRATIS"],"#2456a8","#ffffff","#ffd9a0","kumuh"],
+  /* strip bawah: gerombol tumpang tindih di sela stiker lama
+     dan di belakang stiker TikTok besar */
+  [-1.50,0.52,0.34,0.14,"ref","pecel"],
+  [-1.04,0.20,0.36,-0.10,"sheet","sosro-faded"],
+  [-0.62,0.50,0.30,0.18,"drawn",["SATE USUS","SERIBUAN"],"#ffb454","#241207","#a8321f","lecek"],
+  [-0.16,0.48,0.34,-0.14,"sheet","gudang"],
+  [0.16,0.20,0.32,0.11,"ref","budak"],
+  [0.72,0.50,0.30,-0.17,"drawn",["KOPI ITEM","GULA DIKIT"],"#241207","#ffd9a0","#f6efdd","scratch"],
+  [1.02,0.22,0.34,0.13,"sheet","djarum"],
+  [1.48,0.54,0.30,-0.11,"ref","tumpeng"],
+  /* sudut-sudut: tempelan kecil yang miringnya kebangetan */
+  [-1.55,2.30,0.20,0.24,"circle",["MAMPIR!",""],"#35d0e6","#0d1a30","#0d1a30","faded"],
+  [0.98,2.31,0.22,-0.21,"sheet","qris"],
+  [-0.86,0.58,0.24,-0.20,"sheet","asal"]
+];
+BACK_EXTRA.forEach(function(b,i){
+  var mesh;
+  if(b[4]==="sheet")mesh=stickerMesh(b[5],b[2]);
+  else if(b[4]==="circle")
+    mesh=drawnStickerMesh(drawnSticker(b[5],b[6],b[7],b[8],
+      {shape:"circle",variant:b[9]}),b[2],1);
+  else if(b[4]==="ref"){
+    var made=refStickerTex(b[5],701+i*17,REF_VARIANTS[(i+3)%7]);
+    mesh=drawnStickerMesh(made.tex,b[2],made.aspect);
+  }else
+    mesh=drawnStickerMesh(drawnSticker(b[5],b[6],b[7],b[8],
+      {variant:b[9]}),b[2]);
+  pasteOnWall(mesh,"back",b[0],b[1],b[3],0.25+(i%3)*0.25);
+  mesh.renderOrder=8;
+});
+
 
 /* ---------- stiker GitHub + TikTok sahabat ----------
    GitHub sticker on the counter front (tap -> repo), plus one
-   sticker per TikTok profile pasted at random spots on the
+   sticker per TikTok profile pasted scattered over the
    warkop walls, always on the TOP layer above the older
-   collage. Shapes and damage vary sticker to sticker: card,
-   round die-cut, portrait, arch, pill, starburst; peeling,
-   torn, faded, bubbled, scratched, taped, creased, grimy.
-   Desainnya gaya stiker retro Indonesia dari referensi
-   Mondo: tipografi tebal merah-biru-kuning di atas krem,
-   panel ilustrasi kuning berbingkai biru berisi foto
-   profil live, label oval kecil (pun/sejak/pangkal),
-   sparkle, teks satir warkop/korporat + @handle.
-   The avatar is re-fetched on every page load (and every
-   30 min while open), so a changed profile photo changes
-   the sticker with it. If a profile is unreachable the
-   sticker falls back to a plain silhouette and still taps
-   through to the profile. */
+   collage. Ukurannya sebesar stiker Persib (0.54 x 0.71 m)
+   / OI (0.56 x 0.57 m) di muka counter: lebar 0.50-0.60 m
+   dengan jitter kecil. Isinya FOTO PROFIL TikTok asli saja,
+   full-bleed dalam die-cut border aus, TANPA teks sama
+   sekali (tipografi retro + @handle + label oval + seal
+   sudah dicabut); cuma badge nada kecil tanpa teks.
+   Ausnya beda-beda tiap stiker: kumuh (menguning + noda +
+   lelehan), sobek, lecek (lipatan/kusut), kelupas, pudar
+   kena matahari, tergores, menggelembung, dilakban.
+   Posisinya diatur ulang menyebar muka counter / kiri /
+   kanan / belakang, miring dan saling tumpang tindih
+   sedikit, tidak menutup pintu, jendela, panel
+   About/Menu/Join (termasuk tombol BACK/QR-nya), banner
+   Harmoko, trio Persib/OI/bear, atau stiker GitHub.
+   Foto profilnya DIBUNDEL LOKAL di assets/tiktok/<handle>.jpg
+   (diambil dari profil aslinya saat build) dan itu yang jadi
+   gambar dasar stiker, jadi foto selalu muncul walau semua
+   layanan eksternal diblokir. Dulu foto cuma mengandalkan
+   unavatar.io: kuota gratisnya cuma 25 request per IP dan
+   cache-busting per jam + retry membuat kuota itu cepat
+   habis, sesudahnya unavatar membalas 403 dan semua stiker
+   jadi siluet kosong. Sekarang unavatar hanya enhancement:
+   dicoba sekali saat load (bucket cache harian, di-stagger)
+   dan diganti hanya kalau berhasil; gagal tidak pernah
+   mengosongkan stiker. Pengecualian @yeobohaechanahceah:
+   profilnya dikunci audience controls (harus login) dan
+   unavatar menolaknya (butuh paket pro), jadi fotonya tidak
+   bisa diambil saat build — stikernya memakai siluet sampai
+   fetch live suatu saat berhasil. Semua stiker tetap bisa
+   diketuk ke profilnya. */
 var GITHUB_REPO="https://github.com/Dogascaro/sahabat-ucup";
 var GH_PATH="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12";
 var TT_PATH="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z";
@@ -3730,28 +4428,6 @@ function fitFont(g,text,maxW,weight,size,family){
     s-=3;g.font=weight+" "+s+"px "+family;
   }
   return s;
-}
-function drawAvatar(g,cx,cy,r,cfg){
-  g.save();
-  g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.clip();
-  if(cfg.avatar&&cfg.avatar.naturalWidth>0){
-    var iw=cfg.avatar.naturalWidth,ih=cfg.avatar.naturalHeight;
-    var sc=Math.max((r*2)/iw,(r*2)/ih);
-    g.drawImage(cfg.avatar,cx-iw*sc/2,cy-ih*sc/2,iw*sc,ih*sc);
-  }else{
-    var grad=g.createLinearGradient(cx-r,cy-r,cx+r,cy+r);
-    grad.addColorStop(0,cfg.accent);grad.addColorStop(1,cfg.bg);
-    g.fillStyle=grad;g.fillRect(cx-r,cy-r,r*2,r*2);
-    /* silhouette polos, tanpa inisial/teks */
-    g.fillStyle="rgba(255,255,255,.92)";
-    g.beginPath();g.arc(cx,cy-r*0.28,r*0.34,0,Math.PI*2);g.fill();
-    g.beginPath();g.arc(cx,cy+r*0.78,r*0.62,Math.PI,0);g.fill();
-  }
-  g.restore();
-  g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);
-  g.lineWidth=Math.max(5,r*0.07);g.strokeStyle="#f7f3e8";g.stroke();
-  g.beginPath();g.arc(cx,cy,r+Math.max(3,r*0.035),0,Math.PI*2);
-  g.lineWidth=3;g.strokeStyle=cfg.accent;g.stroke();
 }
 function shapePath(g,w,h,shape,inset,seed){
   g.beginPath();
@@ -3785,47 +4461,6 @@ function shapePath(g,w,h,shape,inset,seed){
     roundRect(g,inset,inset,w-inset*2,h-inset*2,42);
   }
 }
-/* motif warkop/Indonesia tanpa teks: pita merah-putih,
-   belah ketupat batik, gelas kopi tubruk, bintang */
-function merahPutih(g,x,y,w,h,vertical){
-  g.save();
-  if(vertical){
-    g.fillStyle="#c1272d";g.fillRect(x,y,w/2,h);
-    g.fillStyle="#f7f3e8";g.fillRect(x+w/2,y,w/2,h);
-  }else{
-    g.fillStyle="#c1272d";g.fillRect(x,y,w,h/2);
-    g.fillStyle="#f7f3e8";g.fillRect(x,y+h/2,w,h/2);
-  }
-  g.restore();
-}
-function batikDiamonds(g,w,h,color,seed){
-  var rnd=seedRand(seed+77);
-  g.save();g.globalAlpha=0.16;g.fillStyle=color;
-  for(var y=34;y<h;y+=68){
-    for(var x=34+((y/68)%2)*34;x<w;x+=68){
-      var r=13+rnd()*7;
-      g.beginPath();
-      g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);
-      g.lineTo(x-r,y);g.closePath();g.fill();
-      g.beginPath();g.arc(x,y,3.2,0,Math.PI*2);g.fill();
-    }
-  }
-  g.restore();
-}
-function kopiGlass(g,cx,cy,size,fg){
-  g.save();g.translate(cx,cy);g.scale(size/100,size/100);
-  g.strokeStyle=fg;g.lineWidth=7;g.lineCap="round";
-  [-24,0,24].forEach(function(sx){
-    g.beginPath();g.moveTo(sx,-58);
-    g.bezierCurveTo(sx-10,-76,sx+10,-88,sx,-106);g.stroke();
-  });
-  g.fillStyle="#f7f3e8";
-  roundRect(g,-46,-48,92,104,13);g.fill();
-  g.strokeStyle="#241207";g.lineWidth=6;g.stroke();
-  g.fillStyle="#3a1e08";g.fillRect(-37,-12,74,60);
-  g.fillStyle="#c1272d";g.fillRect(-37,-48,74,20);
-  g.restore();
-}
 function noteBadge(g,cx,cy,r){
   g.save();
   g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=12;g.shadowOffsetY=4;
@@ -3835,75 +4470,6 @@ function noteBadge(g,cx,cy,r){
   noteGlyph(g,cx,cy,r*1.18,"#ffffff");
   g.restore();
 }
-/* --- gaya stiker retro referensi Mondo: merah/biru/kuning --- */
-var RETRO={red:"#d92b20",blue:"#1d4fa3",yellow:"#ffc61a",
-  cream:"#f6efdd",ink:"#173a6e"};
-function sparkle(g,cx,cy,r,color){
-  g.save();g.fillStyle=color;g.beginPath();
-  g.moveTo(cx,cy-r);g.quadraticCurveTo(cx,cy,cx+r,cy);
-  g.quadraticCurveTo(cx,cy,cx,cy+r);
-  g.quadraticCurveTo(cx,cy,cx-r,cy);
-  g.quadraticCurveTo(cx,cy,cx,cy-r);
-  g.fill();g.restore();
-}
-function pillLabel(g,cx,cy,text,bg,fg,rot){
-  g.save();g.translate(cx,cy);g.rotate(rot||0);
-  g.font="700 30px 'Bricolage Grotesque',Arial,sans-serif";
-  var tw=g.measureText(text).width+44;
-  g.beginPath();g.ellipse(0,0,tw/2,24,0,0,Math.PI*2);
-  g.fillStyle=bg;g.fill();
-  g.lineWidth=4;g.strokeStyle=fg;g.stroke();
-  g.fillStyle=fg;g.textAlign="center";g.textBaseline="middle";
-  g.fillText(text,0,2);
-  g.restore();
-  return tw;
-}
-function retroLine(g,text,cx,cy,maxW,size,color,align){
-  g.save();
-  g.textAlign=align||"center";g.textBaseline="middle";
-  fitFont(g,text,maxW,"800",size,"'Bricolage Grotesque',Arial,sans-serif");
-  g.fillStyle=color;
-  g.fillText(text,cx,cy);
-  g.restore();
-}
-function verifiedSeal(g,cx,cy,r){
-  g.save();g.translate(cx,cy);
-  g.fillStyle=RETRO.red;g.beginPath();
-  for(var i=0;i<24;i++){
-    var ang=i/24*Math.PI*2,rr=i%2?r*0.88:r;
-    var px=Math.cos(ang)*rr,py=Math.sin(ang)*rr;
-    if(i===0)g.moveTo(px,py);else g.lineTo(px,py);
-  }
-  g.closePath();g.fill();
-  g.strokeStyle=RETRO.cream;g.lineWidth=5;g.lineCap="round";
-  g.lineJoin="round";g.beginPath();
-  g.moveTo(-r*0.42,0);g.lineTo(-r*0.12,r*0.34);
-  g.lineTo(r*0.48,-r*0.36);g.stroke();
-  g.restore();
-}
-/* panel ilustrasi kuning berbingkai biru, isinya foto profil */
-function avatarPanel(g,x,y,w,h,cfg){
-  g.save();
-  roundRect(g,x,y,w,h,16);
-  g.fillStyle=RETRO.yellow;g.fill();
-  g.save();roundRect(g,x+7,y+7,w-14,h-14,11);g.clip();
-  if(cfg.avatar&&cfg.avatar.naturalWidth>0){
-    var iw=cfg.avatar.naturalWidth,ih=cfg.avatar.naturalHeight;
-    var sc=Math.max((w-14)/iw,(h-14)/ih);
-    g.drawImage(cfg.avatar,x+w/2-iw*sc/2,y+h/2-ih*sc/2,iw*sc,ih*sc);
-  }else{
-    var grad=g.createLinearGradient(x,y,x+w,y+h);
-    grad.addColorStop(0,cfg.accent);grad.addColorStop(1,cfg.bg);
-    g.fillStyle=grad;g.fillRect(x,y,w,h);
-    g.fillStyle="rgba(255,255,255,.92)";
-    g.beginPath();g.arc(x+w/2,y+h*0.40,h*0.20,0,Math.PI*2);g.fill();
-    g.beginPath();g.arc(x+w/2,y+h*1.02,h*0.36,Math.PI,0);g.fill();
-  }
-  g.restore();
-  roundRect(g,x,y,w,h,16);
-  g.lineWidth=6;g.strokeStyle=RETRO.blue;g.stroke();
-  g.restore();
-}
 function drawSocial(g,cfg){
   var w=cfg.cw,h=cfg.ch,shape=cfg.shape;
   g.clearRect(0,0,w,h);
@@ -3911,7 +4477,7 @@ function drawSocial(g,cfg){
   g.save();
   g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=16;g.shadowOffsetY=6;
   shapePath(g,w,h,shape,8,cfg.seed);
-  g.fillStyle="#f7f3e8";g.fill();
+  g.fillStyle=cfg.border||"#f7f3e8";g.fill();
   g.restore();
   g.save();
   shapePath(g,w,h,shape,22,cfg.seed);g.clip();
@@ -3933,84 +4499,28 @@ function drawSocial(g,cfg){
     g.font="800 36px 'Bricolage Grotesque',Arial,sans-serif";
     g.fillText("MAMPIR \u2197",418,271);
   }else{
-    /* stiker TikTok retro: teks satir tebal + @handle +
-       foto profil live di panel kuning, label oval, sparkle */
-    var theme=cfg.theme||"cream";
-    var darkBg=(theme==="red"||theme==="blue");
-    var c1=darkBg?RETRO.yellow:RETRO.red;
-    var c2=darkBg?RETRO.cream:RETRO.blue;
-    var handle="@"+cfg.handle;
-    var big=cfg.big||["NGOPI","DULU"];
-    if(shape==="card"){
-      g.lineWidth=5;g.strokeStyle=darkBg?RETRO.cream:RETRO.blue;
-      roundRect(g,34,34,w-68,h-68,18);g.stroke();
-      retroLine(g,big[0],52,96,322,86,c1,"left");
-      retroLine(g,big[1]||"",52,176,322,86,c2,"left");
-      avatarPanel(g,404,52,188,206,cfg);
-      sparkle(g,372,64,17,RETRO.red);
-      sparkle(g,86,248,14,RETRO.blue);
-      retroLine(g,handle,52,292,330,40,c2,"left");
-      pillLabel(g,150,348,cfg.pill||"pun jadi",
-        darkBg?RETRO.cream:RETRO.blue,
-        darkBg?RETRO.red:RETRO.cream,-0.05);
-      noteBadge(g,548,322,42);
-    }else if(shape==="pill"){
-      /* pill BUDAK KORPORAT: band kuning, avatar + seal */
-      g.lineWidth=11;g.strokeStyle=RETRO.yellow;
-      roundRect(g,30,30,w-60,h-60,(h-60)/2);g.stroke();
-      drawAvatar(g,122,h/2,80,cfg);
-      if(cfg.seal)verifiedSeal(g,186,h/2+62,34);
-      retroLine(g,big[0],228,88,296,56,c1,"left");
-      retroLine(g,big[1]||"",228,146,296,56,c2,"left");
-      retroLine(g,handle,228,202,296,32,c2,"left");
-      noteBadge(g,562,h/2,44);
-      sparkle(g,516,52,13,RETRO.red);
-      if(cfg.pill)pillLabel(g,470,54,cfg.pill,RETRO.red,
-        RETRO.cream,0.06);
-    }else if(shape==="circle"){
-      g.beginPath();g.arc(w/2,178,118,0,Math.PI*2);
-      g.fillStyle=RETRO.yellow;g.fill();
-      drawAvatar(g,w/2,178,104,cfg);
-      g.beginPath();g.arc(w/2,178,118,0,Math.PI*2);
-      g.lineWidth=6;g.strokeStyle=RETRO.blue;g.stroke();
-      retroLine(g,big[0],w/2,338,396,62,c1);
-      retroLine(g,big[1]||"",w/2,396,372,62,c2);
-      retroLine(g,handle,w/2,444,318,30,c2);
-      pillLabel(g,374,108,cfg.pill||"pun jadi",RETRO.red,
-        RETRO.cream,0.10);
-      noteBadge(g,138,108,38);
-      sparkle(g,92,282,14,RETRO.red);
-      sparkle(g,420,282,14,RETRO.blue);
-    }else if(shape==="burst"){
-      /* die-cut LEMBUR: merah, teks kuning miring */
-      drawAvatar(g,w/2,190,100,cfg);
-      g.save();g.translate(w/2,368);g.rotate(-0.05);
-      retroLine(g,big[0],0,-34,400,68,RETRO.yellow);
-      retroLine(g,big[1]||"",0,34,400,68,RETRO.cream);
-      g.restore();
-      retroLine(g,handle,w/2,450,300,30,RETRO.cream);
-      pillLabel(g,150,126,cfg.pill||"pangkal",RETRO.blue,
-        RETRO.cream,-0.08);
-      noteBadge(g,364,126,38);
-      sparkle(g,398,272,15,RETRO.yellow);
-    }else{ /* portrait / arch: kartu HAUS JABATAN */
-      var topY=shape==="arch"?118:88;
-      if(shape!=="arch"){
-        g.lineWidth=5;g.strokeStyle=darkBg?RETRO.cream:RETRO.blue;
-        roundRect(g,30,30,w-60,h-60,18);g.stroke();
-      }
-      retroLine(g,big[0],w/2,topY,362,80,c1);
-      retroLine(g,big[1]||"",w/2,topY+72,362,80,c2);
-      var py=topY+122;
-      avatarPanel(g,66,py,w-132,shape==="arch"?196:212,cfg);
-      sparkle(g,58,py+16,15,RETRO.red);
-      sparkle(g,w-58,py+16,15,RETRO.blue);
-      retroLine(g,handle,w/2,py+(shape==="arch"?238:256),
-        362,36,c2);
-      pillLabel(g,w-118,py+(shape==="arch"?196:212),
-        cfg.pill||"sejak 2024",RETRO.cream,RETRO.red,-0.06);
-      noteBadge(g,74,py+(shape==="arch"?196:212),38);
+    /* stiker TikTok: FOTO PROFIL ASLI saja, full-bleed di
+       dalam die-cut border aus — tanpa teks, tanpa @handle,
+       tanpa label/seal. Cuma badge nada kecil tanpa teks di
+       pojok bawah. Foto dasarnya bundel lokal
+       (assets/tiktok/), fetch live hanya mengganti kalau
+       berhasil; siluet polos cuma kalau dua-duanya tidak ada. */
+    if(cfg.avatar&&cfg.avatar.naturalWidth>0){
+      var iw=cfg.avatar.naturalWidth,ih=cfg.avatar.naturalHeight;
+      var sc=Math.max(w/iw,h/ih);
+      g.drawImage(cfg.avatar,w/2-iw*sc/2,h/2-ih*sc/2,iw*sc,ih*sc);
+    }else{
+      var grad=g.createLinearGradient(0,0,w,h);
+      grad.addColorStop(0,cfg.accent);grad.addColorStop(1,cfg.bg);
+      g.fillStyle=grad;g.fillRect(0,0,w,h);
+      g.fillStyle="rgba(255,255,255,.92)";
+      g.beginPath();g.arc(w/2,h*0.40,Math.min(w,h)*0.20,0,Math.PI*2);g.fill();
+      g.beginPath();g.arc(w/2,h*1.02,Math.min(w,h)*0.36,Math.PI,0);g.fill();
     }
+    /* garis tepi dalam tipis mengikuti bentuk die-cut */
+    shapePath(g,w,h,shape,24,cfg.seed);
+    g.lineWidth=4;g.strokeStyle="rgba(20,14,8,.28)";g.stroke();
+    noteBadge(g,w-58,h-58,36);
   }
   /* grime blotches for the buluk ones */
   if(cfg.grime){
@@ -4027,6 +4537,12 @@ function drawSocial(g,cfg){
   stickerWear(g,w-30,h-30,
     cfg.variant==="torn"||cfg.variant==="torn2"||cfg.variant==="peel"
       ?"scratch":cfg.variant,cfg.seed);
+  /* varian sobek/kelupas tetap dapat kotoran tambahan
+     supaya tidak ada dua stiker yang ausnya sama persis */
+  if(cfg.variant==="torn"||cfg.variant==="torn2")
+    stickerWear(g,w-30,h-30,"kumuh",cfg.seed+9);
+  if(cfg.variant==="peel")
+    stickerWear(g,w-30,h-30,"lecek",cfg.seed+9);
   g.restore();
   if(cfg.crease){
     g.strokeStyle="rgba(50,36,18,.30)";g.lineWidth=3;
@@ -4105,7 +4621,7 @@ function drawSocial(g,cfg){
     g.restore();
   }
 }
-var SOCIAL_SHAPES={github:[640,400],card:[640,400],pill:[640,256],
+var SOCIAL_SHAPES={github:[640,400],card:[576,512],pill:[640,320],
   circle:[512,512],burst:[512,512],portrait:[448,576],arch:[448,544]};
 function placeLinkSticker(cfg,wall,along,y,width,tilt,order){
   var dims=SOCIAL_SHAPES[cfg.shape];
@@ -4161,94 +4677,106 @@ function placeLinkSticker(cfg,wall,along,y,width,tilt,order){
   cfg.mesh=mesh;
   return mesh;
 }
-/* live sync: avatar image re-fetched with an hourly cache
-   bucket so a changed profile photo shows up without a
-   rebuild (foto di panel kuning ikut berubah) */
+/* Foto dasar stiker: bundel lokal assets/tiktok/<handle>.jpg.
+   Ini yang menjamin foto profil asli selalu tampil — tidak
+   tergantung unavatar/layanan eksternal apa pun. */
+function loadBundledAvatar(cfg){
+  if(!cfg.avatarSrc)return;
+  var img=new Image();
+  img.onload=function(){
+    if(cfg.avatarLive)return; /* foto live yang lebih baru menang */
+    if(img.naturalWidth>0){cfg.avatar=img;cfg.redraw();}
+  };
+  img.onerror=function(){/* bundel hilang: siluet, jangan blank-kan */};
+  img.src=cfg.avatarSrc;
+}
+/* Enhancement saja: coba ambil foto profil terbaru dari
+   unavatar. Bucket cache HARIAN (bukan per jam) + tanpa retry
+   membabi buta, supaya kuota gratis unavatar (25 request/IP)
+   tidak cepat habis — itu penyebab lama semua stiker kosong.
+   Berhasil -> ganti foto bundel. Gagal/diblokir/403 -> diam,
+   foto bundel tetap tampil, tidak pernah jadi kosong. */
 function syncTikTok(cfg){
-  var bucket=Math.floor(Date.now()/3600000);
+  var bucket=Math.floor(Date.now()/86400000);
+  if(cfg.avatarBucket===bucket)return;
+  cfg.avatarBucket=bucket;
   var img=new Image();
   img.crossOrigin="anonymous";
-  img.onload=function(){cfg.avatar=img;cfg.redraw();};
-  img.onerror=function(){
-    if(cfg.avatarRetry)return;
-    cfg.avatarRetry=true;
-    setTimeout(function(){
-      var retry=new Image();
-      retry.crossOrigin="anonymous";
-      retry.onload=function(){cfg.avatar=retry;cfg.redraw();};
-      retry.src="https://unavatar.io/tiktok/"+cfg.handle+
-        "?v="+(bucket+1);
-    },5000);
+  img.onload=function(){
+    /* tolak placeholder mungil; foto asli jauh lebih besar */
+    if(img.naturalWidth>=32&&img.naturalHeight>=32){
+      cfg.avatar=img;cfg.avatarLive=true;cfg.redraw();
+    }
   };
-  img.src="https://unavatar.io/tiktok/"+cfg.handle+"?v="+bucket;
+  img.onerror=function(){/* biarkan foto bundel apa adanya */};
+  img.src="https://unavatar.io/tiktok/"+
+    encodeURIComponent(cfg.handle)+"?v="+bucket;
 }
 var TIKTOK_STICKERS=[
-  /* susun ulang gaya retro referensi Mondo (merah/biru/
-     kuning, teks satir + @handle): 4 di muka counter
-     (menghindari trio Persib/OI/Jason Ranti di tengah +
-     stiker GitHub), 3 di dinding kiri, 4 di dinding kanan,
-     semua di lapisan paling atas stiker lain */
-  {handle:"miawnnn_",shape:"card",wall:"front",along:-1.28,y:0.82,
-   width:0.38,tilt:-0.08,bg:"#f6efdd",fg:"#173a6e",accent:"#1d4fa3",
-   theme:"cream",big:["HAUS","KOPI"],pill:"sejak 2024",
-   variant:"peel",seed:301,tape:-1,wave:0.009,
+  /* muka counter: dua sudut, mengapit trio Persib/OI/bear
+     dan stiker GitHub di tengah-kiri bawah */
+  {handle:"miawnnn_",avatarSrc:"assets/tiktok/miawnnn_.jpg",shape:"card",wall:"front",along:-1.30,y:0.70,
+   width:0.54,tilt:-0.10,bg:"#1d4fa3",accent:"#35d0e6",
+   border:"#f3ead2",variant:"peel",seed:301,tape:-1,wave:0.009,
    curls:[[0,0,0.045],[1,1,0.018]]},
-  {handle:"bicarti77",shape:"circle",wall:"front",along:1.34,y:0.84,
-   width:0.28,tilt:0.11,bg:"#f6efdd",fg:"#173a6e",accent:"#d92b20",
-   theme:"cream",big:["NGOPI","DULU"],pill:"pun jadi",
-   variant:"torn",seed:307,grime:0.7,wave:0.008,
+  {handle:"bicarti77",avatarSrc:"assets/tiktok/bicarti77.jpg",shape:"burst",wall:"front",along:1.31,y:0.60,
+   width:0.52,tilt:0.13,bg:"#d92b20",accent:"#ffc61a",
+   border:"#efe3c2",variant:"torn",seed:307,grime:0.8,wave:0.008,
    curls:[[1,0,0.04]]},
-  {handle:".wordfangss",shape:"portrait",wall:"right",along:1.14,y:1.58,
-   width:0.24,tilt:-0.06,bg:"#d92b20",fg:"#f6efdd",accent:"#ffc61a",
-   theme:"red",big:["LEMBUR","KAYA?"],pill:"pangkal",
-   variant:"faded",seed:313,tape:1,grime:0.5,wave:0.007,
-   curls:[[0,0,0.035]]},
-  {handle:"abahgoy",shape:"arch",wall:"left",along:1.14,y:2.02,
-   width:0.24,tilt:0.07,bg:"#f6efdd",fg:"#173a6e",accent:"#1d4fa3",
-   theme:"cream",big:["KARIR","MAMPET"],pill:"hubungi warkop",
-   variant:"bubbled",seed:317,grime:0.4,wave:0.006},
-  {handle:"18thblock",shape:"pill",wall:"right",along:0.48,y:2.21,
-   width:0.46,tilt:0.04,bg:"#f6efdd",fg:"#173a6e",accent:"#d92b20",
-   theme:"cream",big:["BUDAK","KORPORAT"],pill:"verified",seal:true,
-   variant:"scratch",seed:331,crease:true,wave:0.008,
-   curls:[[1,1,0.03]]},
-  {handle:"wowozen",shape:"burst",wall:"front",along:1.36,y:0.30,
-   width:0.30,tilt:-0.12,bg:"#d92b20",fg:"#f6efdd",accent:"#ffc61a",
-   theme:"red",big:["RESIGN","pun JADI"],pill:"tersaji",
-   variant:"torn2",seed:337,grime:0.6,wave:0.010,
+  /* dinding belakang: empat menyebar di strip bawah panel
+     Join/Menu, tumpang tindih dengan collage lama, tidak
+     menutup QR/tombol panel */
+  {handle:"wowozen",avatarSrc:"assets/tiktok/wowozen.jpg",shape:"burst",wall:"back",along:-1.28,y:0.42,
+   width:0.50,tilt:-0.14,bg:"#2e7d46",accent:"#ffd9a0",
+   border:"#e9dcba",variant:"kumuh",seed:337,grime:1.0,wave:0.010,
    curls:[[0,1,0.04]]},
-  {handle:"itsmeejavone",shape:"card",wall:"left",along:-0.72,y:0.34,
-   width:0.42,tilt:0.05,bg:"#f6efdd",fg:"#173a6e",accent:"#d92b20",
-   theme:"cream",big:["SUGUHAN","TERSAJI"],pill:"pun nongkrong",
-   variant:"faded",seed:347,tape:-1,grime:0.8,wave:0.007,
-   curls:[[1,0,0.03]]},
-  {handle:"yeobohaechanahceah",shape:"portrait",wall:"right",
-   along:0.92,y:0.58,width:0.26,tilt:-0.09,bg:"#ffc61a",
-   fg:"#173a6e",accent:"#d92b20",theme:"yellow",
-   big:["HAUS","JABATAN"],pill:"sejak 2024",
-   variant:"peel",seed:353,
-   grime:0.5,wave:0.009,curls:[[0,0,0.05],[1,1,0.02]]},
-  {handle:"verdoenjkk",shape:"pill",wall:"left",along:-0.55,y:2.22,
-   width:0.44,tilt:-0.04,bg:"#1d4fa3",fg:"#f6efdd",accent:"#ffc61a",
-   theme:"blue",big:["KOPI TUBRUK","5 RIBU AJA"],pill:"verified",
-   variant:"torn",seed:359,tape:1,wave:0.007,
-   curls:[[0,0,0.035]]},
-  {handle:"musang.13",shape:"circle",wall:"right",along:-0.98,y:0.38,
-   width:0.28,tilt:0.08,bg:"#1d4fa3",fg:"#f6efdd",accent:"#ffc61a",
-   theme:"blue",big:["BEGADANG","NGANTUK"],pill:"pangkal",
-   variant:"scratch",seed:367,grime:0.9,
+  {handle:"kbaro5",avatarSrc:"assets/tiktok/kbaro5.jpg",shape:"card",wall:"back",along:-0.44,y:0.36,
+   width:0.54,tilt:0.07,bg:"#c93a72",accent:"#ffd9a0",
+   border:"#f7f3e8",variant:"lecek",seed:373,crease:true,
+   grime:0.4,wave:0.007,curls:[[1,0,0.03]]},
+  {handle:"itsmeejavone",avatarSrc:"assets/tiktok/itsmeejavone.jpg",shape:"pill",wall:"back",along:0.40,y:0.34,
+   width:0.58,tilt:0.09,bg:"#17879c",accent:"#f6efdd",
+   border:"#f2e7cd",variant:"scratch",seed:347,grime:0.5,
+   wave:0.008,curls:[[0,0,0.035]]},
+  {handle:"musang.13",avatarSrc:"assets/tiktok/musang.13.jpg",shape:"circle",wall:"back",along:1.27,y:0.44,
+   width:0.52,tilt:-0.11,bg:"#1d4fa3",accent:"#ffc61a",
+   border:"#e6d5ae",variant:"kumuh",seed:367,grime:0.9,tape:1,
    wave:0.008,curls:[[0,1,0.04]]},
-  {handle:"kbaro5",shape:"pill",wall:"front",along:-0.16,y:0.20,
-   width:0.44,tilt:0.05,bg:"#f6efdd",fg:"#173a6e",accent:"#1d4fa3",
-   theme:"cream",big:["NASI KUCING","2 RIBU"],pill:"pun kenyang",
-   variant:"bubbled",seed:373,crease:true,grime:0.4,wave:0.006}
+  /* dinding kiri: satu di bawah panel About (sebelah pintu,
+     tidak menutup tombol BACK), satu di lintel atas pintu */
+  {handle:"abahgoy",avatarSrc:"assets/tiktok/abahgoy.jpg",shape:"arch",wall:"left",along:-0.05,y:0.42,
+   width:0.48,tilt:0.08,bg:"#b96a28",accent:"#f6efdd",
+   border:"#f3ead2",variant:"bubbled",seed:317,grime:0.5,
+   wave:0.006,curls:[[1,1,0.025]]},
+  {handle:"verdoenjkk",avatarSrc:"assets/tiktok/verdoenjkk.jpg",shape:"pill",wall:"left",along:0.58,y:2.19,
+   width:0.56,tilt:-0.05,bg:"#1d4fa3",accent:"#ffc61a",
+   border:"#efe3c2",variant:"torn2",seed:359,tape:1,grime:0.6,
+   wave:0.007,curls:[[0,0,0.035]]},
+  /* dinding kanan: di bawah jendela, di bawah Harmoko, dan
+     di lintel atas jendela */
+  {handle:"yeobohaechanahceah",avatarSrc:null,shape:"portrait",wall:"right",
+   along:0.44,y:0.60,width:0.50,tilt:-0.09,bg:"#d9903a",
+   accent:"#f6efdd",border:"#f7f3e8",variant:"faded",seed:353,
+   grime:0.5,wave:0.009,curls:[[0,0,0.05],[1,1,0.02]]},
+  {handle:".wordfangss",avatarSrc:"assets/tiktok/wordfangss.jpg",shape:"circle",wall:"right",along:-0.98,y:0.42,
+   width:0.52,tilt:0.12,bg:"#d92b20",accent:"#ffc61a",
+   border:"#e9dcba",variant:"lecek",seed:313,crease:true,
+   grime:0.7,wave:0.008,curls:[[1,0,0.04]]},
+  {handle:"18thblock",avatarSrc:"assets/tiktok/18thblock.jpg",shape:"pill",wall:"right",along:0.34,y:2.17,
+   width:0.60,tilt:0.04,bg:"#2e7d46",accent:"#ffd9a0",
+   border:"#f2e7cd",variant:"peel",seed:331,grime:0.4,
+   wave:0.008,curls:[[1,1,0.03]]}
 ];
 TIKTOK_STICKERS.forEach(function(cfg,i){
   cfg.name=cfg.handle;
   cfg.url="https://www.tiktok.com/@"+cfg.handle;
   placeLinkSticker(cfg,cfg.wall,cfg.along,cfg.y,cfg.width,cfg.tilt,41+i);
-  syncTikTok(cfg);
+  loadBundledAvatar(cfg); /* foto asli lokal: selalu tampil */
+  /* fetch live di-stagger supaya tidak burst ke unavatar */
+  setTimeout(function(){syncTikTok(cfg);},1200+i*450);
 });
+/* cek berkala; syncTikTok sendiri yang menolak kalau bucket
+   hariannya belum berganti, jadi tidak membakar kuota */
 setInterval(function(){TIKTOK_STICKERS.forEach(syncTikTok);},30*60*1000);
 /* GitHub, bagian depan warkop, di atas stiker lain —
    bottom-left of the counter front so it stays visible in
@@ -4290,7 +4818,7 @@ var creditFace=new THREE.Mesh(new THREE.PlaneGeometry(0.8,0.081),
     emissiveMap:creditTex,emissiveIntensity:0.35,roughness:0.85}));
 creditFace.userData.buttons=[panelBtn("credit",0,0,1024,104,1024,104)];
 panelFaces.push(creditFace);
-pasteOnWall(creditFace,"back",1.05,0.50,-0.02,3);
+pasteOnWall(creditFace,"back",0.15,2.33,-0.015,3);
 
 
 /* ================================================================
@@ -5141,18 +5669,18 @@ var PROP_PLACEMENTS={
     {x:-0.8,y:0,z:4.35,ry:Math.PI},{x:-1.6,y:0,z:-2.7,ry:2.7},
     {x:3.38,y:0,z:3.28,ry:-2.2}],
   chili_sauce:[
-    {parent:tableGroup,x:0.42,y:0.75,z:-0.14,ry:0.4},
+    {parent:tableGroup,x:0.54,y:0.75,z:-0.16,ry:0.4},
     {parent:cart,x:0.42,y:0.99,z:-0.16,ry:1.2}],
   fish_sauce:[
-    {parent:tableGroup,x:0.55,y:0.75,z:0.02,ry:-0.5},
-    {parent:tableGroup,x:-0.62,y:0.75,z:0.24,ry:0.8}],
+    {parent:tableGroup,x:0.58,y:0.75,z:0.08,ry:-0.5},
+    {parent:tableGroup,x:-0.62,y:0.75,z:-0.02,ry:0.8}],
   iced_tea_glass:[
-    {parent:tableGroup,x:-0.08,y:0.75,z:-0.18,ry:0},
-    {parent:tableGroup,x:0.18,y:0.75,z:0.22,ry:0}],
-  instant_noodle_cup:[{parent:tableGroup,x:-0.5,y:0.75,z:-0.15,ry:0.6}],
+    {parent:tableGroup,x:-0.55,y:0.75,z:-0.22,ry:0},
+    {parent:tableGroup,x:0.52,y:0.75,z:0.26,ry:0}],
+  instant_noodle_cup:[{parent:tableGroup,x:-0.6,y:0.75,z:0.28,ry:0.6}],
   condensed_milk:[
     {parent:cart,x:0.3,y:0.99,z:0.18,ry:0},
-    {parent:tableGroup,x:0.6,y:0.75,z:-0.22,ry:0}],
+    {parent:tableGroup,x:0.64,y:0.75,z:-0.26,ry:0}],
   tea_bottle:[
     {parent:cart,x:0.52,y:0.99,z:0.05,ry:0},
     {parent:tableGroup,x:-0.66,y:0.75,z:-0.18,ry:0}],
@@ -5160,7 +5688,7 @@ var PROP_PLACEMENTS={
     {x:1.9,y:1.52,z:2.14,ry:0.1,s:2.1},
     {x:-1.9,y:1.52,z:2.14,ry:-0.08,s:2.1}],
   instant_noodle_pack:[
-    {parent:tableGroup,x:0.02,y:0.75,z:-0.3,ry:0.9},
+    {parent:tableGroup,x:-0.38,y:0.75,z:-0.28,ry:0.9},
     {parent:cart,x:-0.45,y:0.99,z:-0.18,ry:0.4}],
   water_gallon:[
     {x:-2.38,y:0,z:2.02,ry:0.4},{x:2.18,y:0,z:-0.88,ry:1.1}],
@@ -6307,6 +6835,7 @@ var riceSteam=[];
   });
 })();
 
+var radioFx=null;
 /* ---------- perintilan ruang tamu ---------- */
 (function(){
   var wood=kMat(0x7a5230,0.88),darkWood4=kMat(0x4a3220,0.9);
@@ -6337,6 +6866,19 @@ var riceSteam=[];
     kMat(0xb9c0c8,0.35,0.85));
   kEll(radio,0.014,0.014,0.014,kMat(0xb9c0c8,0.35,0.85),
     0.42,0.62,-0.10);
+  /* dial radio menyala + jarum bergerak saat Musik Warkop diputar
+     (dikendalikan setRadioFx di kode laptop) */
+  var radioDialMat=new THREE.MeshStandardMaterial({color:0xf2e8d5,
+    emissive:0xffb454,emissiveIntensity:0,roughness:0.6});
+  kMesh(radio,new THREE.BoxGeometry(0.10,0.045,0.006),radioDialMat,
+    0.105,0.145,0.090);
+  var radioNeedleMat=new THREE.MeshStandardMaterial({color:0xc1272d,
+    emissive:0xff5d5d,emissiveIntensity:0,roughness:0.5});
+  var radioNeedle=kMesh(radio,new THREE.BoxGeometry(0.005,0.042,0.004),
+    radioNeedleMat,0.105,0.145,0.094);
+  radioFx={group:radio,lightMat:radioDialMat,needleMat:radioNeedleMat,
+    needle:radioNeedle,needleX0:0.105,
+    basePos:radio.position.clone(),baseRotZ:radio.rotation.z};
   var asbak=kGroup(side,0.16,0.58,0.15,0);
   kMesh(asbak,new THREE.CylinderGeometry(0.065,0.05,0.035,16),
     kMat(0x9aa2ac,0.45,0.6),0,0.018,0);
@@ -6402,6 +6944,1477 @@ var riceSteam=[];
 
 function updateKampungAssets(t){
   for(var i=0;i<kampungAnims.length;i++)kampungAnims[i](t);
+}
+
+
+/* ================================================================
+   LAPTOP SAHABATOS — laptop low-poly di meja warkop. Idle: lid
+   HAMPIR TERTUTUP condong KE DEPAN (ke arah keyboard/penonton,
+   celah kecil, layar mati, stiker logo kelihatan dari atas).
+   Diketuk -> lid membuka KE BELAKANG ke sudut pandang normal,
+   kamera terbang mendekat, dan SahabatOS (pixel/doodle navy)
+   menyala DI DALAM layar laptop: desktop + jendela app yang
+   bisa digeser/diminimize + taskbar, seperti referensi
+   henryjeff/portfolio-website. Bukan tab baru, bukan panel
+   fullscreen di luar laptop. Semua app + media LAZY: tidak
+   ada yang dimuat sebelum laptop dibuka. Satu sumber audio
+   saja dalam satu waktu.
+   ================================================================ */
+/* ===== KONFIG CONTOH — GANTI DI SINI SAJA =====
+   TikTok: isi id = angka panjang di URL tiktok.com/@user/video/<id>
+   YouTube: isi id = kode di youtube.com/watch?v=<id>
+   Musik: lagu chiptune bikinan WebAudio (tempo/skala bisa diganti) */
+var SAHABAT_CONFIG={
+  tiktok:[
+    {id:"7603618001316744456",user:"@warkopnawak",title:"Gak ngopi gak Nawak — Warkop Nawak, Malang"},
+    {id:"7624085055542938888",user:"@wen_siwen",title:"Warung Kopi Asiang, warkop pertamanya"},
+    {id:"7627008891674430728",user:"@warkop.retusa.mojo",title:"Retusa Jumat Kopi Baik, Kediri"},
+    {id:"7414842543369735429",user:"@kopi_bahagia_sejahtera",title:"Warkop Warkonah"}
+  ],
+  youtube:[
+    {id:"83l_uHHjz4o",title:"6 Gol, 3 Poin! Comeback di Kanjuruhan — Arema 3-6 PERSIB",chan:"PERSIB",cat:"Persib",dur:"Highlight",c1:"#0a2a6e",c2:"#4da3ff"},
+    {id:"qFF-fzpcgc0",title:"Empat Gol Untuk Tiga Poin di GBLA — PERSIB 4-2 PSS Sleman",chan:"PERSIB",cat:"Persib",dur:"Highlight",c1:"#123a6e",c2:"#2e7d46"},
+    {id:"2MgBZtHAbak",title:"Bangkit di Babak Kedua — Persebaya 1-3 PERSIB",chan:"PERSIB",cat:"Persib",dur:"Highlight",c1:"#14532d",c2:"#4da3ff"},
+    {id:"UP5KgoYdA9E",title:"Video billboard warkop (yang lagi diputar di belakang)",chan:"Sahabat Ucup",cat:"Warkop",dur:"Billboard",c1:"#0b3d5c",c2:"#14532d"},
+    {id:"I7EHWV-0ark",title:"Video TV tabung warkop",chan:"Sahabat Ucup",cat:"Warkop",dur:"TV",c1:"#3a1e08",c2:"#d9903a"}
+  ],
+  musik:[
+    {title:"Kopi Tubruk Pagi",artist:"SahabatOS Chiptune",dur:32,bpm:112,root:220,scale:[0,2,4,7,9],color:"#d9903a",wave:"triangle"},
+    {title:"Gorengan Hangat",artist:"SahabatOS Chiptune",dur:30,bpm:126,root:262,scale:[0,2,4,7,9],color:"#c93a72",wave:"square"},
+    {title:"Hujan di Teras Warkop",artist:"SahabatOS Chiptune",dur:36,bpm:84,root:196,scale:[0,3,5,7,10],color:"#17879c",wave:"sine"},
+    {title:"Push Rank Tengah Malam",artist:"SahabatOS Chiptune",dur:30,bpm:140,root:247,scale:[0,2,3,7,8],color:"#5865f2",wave:"square"},
+    {title:"Pulang Belakangan",artist:"SahabatOS Chiptune",dur:34,bpm:96,root:175,scale:[0,2,4,7,9],color:"#2e7d46",wave:"triangle"}
+  ]
+};
+var GALERI=[
+  ["galeri-01.jpg","Mobil kuning GTA/SA-MP menuju Fort Carson","mvr","11 Oktober 2026"],
+  ["galeri-02.jpg","Dua karakter GTA berpose malam hari dekat SPBU","Carti","25 April 2026"],
+  ["galeri-03.jpg","Breakdance di dermaga siang hari","Carti","25 April 2026"],
+  ["galeri-04.jpg","Handstand di dermaga saat matahari terbenam","Carti","25 April 2026"],
+  ["galeri-05.jpg","Dua karakter GTA berpose di dermaga pantai","Jemput","25 April 2026"],
+  ["galeri-06.jpg","Selfie avatar Roblox di dek kayu","Jemput","23 April 2026"],
+  ["galeri-07.jpg","Tiga avatar Roblox berjersi hijau di sofa merah","Jemput","18 April 2026"],
+  ["galeri-08.jpg","Avatar Roblox di ruangan berlantaikan kayu","Jemput","18 April 2026"],
+  ["galeri-09.jpg","Karakter GTA/SA-MP di depan bangunan bata","MARRxBOSENG","5 April 2026"],
+  ["galeri-10.jpg","Karakter polisi GTA di Information Center","MARRxBOSENG","5 April 2026"],
+  ["galeri-11.jpg","Karakter GTA di boardwalk tepi air","Verdoenjk","3 April 2026"],
+  ["galeri-12.jpg","Avatar Roblox berjersi hijau di dek tepi danau","Ggon","3 April 2026"],
+  ["galeri-13.jpg","Avatar Roblox di dermaga kayu tepi danau","Carti","3 April 2026"],
+  ["galeri-14.jpg","Setup monitor, keyboard, dan mouse","Verdoenjk","1 April 2026"],
+  ["galeri-15.jpg","Avatar Roblox di Summit Mount Sawit","Ggon","27 Maret 2026"]
+];
+var DISCORD_CHANNELS=[
+  ["Swanirwarna",[["🔔","welcome"],["📢","sekilas-info"],["🎮","free-game"],["🔴","live-on"]]],
+  ["Knight Of Jahannam",[["📦","share-mod"],["🧥","share-skin"],["🔗","share-link"],["🌄","galerry"],["🚀","fivem",1]]],
+  ["Public Area",[["💬","publik-chat"],["🛠️","arsip · forum"],["֎","ai-chat"]]],
+  ["Paripurna · voice",[["🎙️","PODCAST",0,1],["🚨","Nalangsa",0,1],["➕","Voice",0,1],["🎧","AJOJING",0,1],["💤","MOLOR",0,1]]]
+];
+var PERSIB_MATCHES=[
+  {d:"2027-01-14T15:30:00+07:00",label:"14 Jan 2027 · 15:30 WIB",home:"Persib Bandung",away:"Borneo FC Samarinda",venue:"Stadion GBLA, Bandung"},
+  {d:"2027-01-18T15:30:00+07:00",label:"18 Jan 2027 · 15:30 WIB",home:"Dewa United",away:"Persib Bandung",venue:"Banten International Stadium"},
+  {d:"2027-01-23T15:30:00+07:00",label:"23 Jan 2027 · 15:30 WIB",home:"Persib Bandung",away:"Madura United",venue:"Stadion GBLA, Bandung"},
+  {d:null,label:"26/27 Jan 2027",home:"I.League Cup — Perempat Final",away:"Lawan belum ditentukan",venue:"Jadwal & lawan menyusul (TBC)"},
+  {d:"2027-01-30T15:30:00+07:00",label:"30 Jan 2027 · 15:30 WIB",home:"Isenmulang Kalteng",away:"Persib Bandung",venue:"Stadion Tuah Pahoe"}
+];
+
+/* ---------- laptop 3D (prosedural, low-poly, engsel hidup) ---------- */
+var laptopGroup=new THREE.Group();
+laptopGroup.position.set(0.04,0.752,0.04);
+laptopGroup.rotation.y=0.18;
+tableGroup.add(laptopGroup);
+var laptopLid,laptopScreenMat,laptopLedMat,laptopGlow,laptopScreenMesh;
+var laptopGlassMat=null;
+var osCssObject=null,osInteractive=false;
+/* Engsel di belakang base (z=-0.20), panel lid menjulur +Y dari
+   pivot. rotation.x POSITIF memutar ujung lid KE DEPAN (+Z,
+   menutupi keyboard): +PI/2 = tertutup rapat. Idle LID_AJAR
+   +1.14 rad = hampir tertutup, celah ~25 derajat, ujung lid
+   condong ke depan di atas keyboard. LID_OPEN -0.28 = terbuka
+   ke belakang 16 derajat dari vertikal (sudut pandang normal).
+   Jadi diketuk: lid berayun dari depan ke belakang. */
+var LID_AJAR=1.14,LID_OPEN=-0.28,lidAngle=LID_AJAR,lidGoal=LID_AJAR;
+var laptopOpen=false,laptopBuilt=false;
+/* Layar fisik = hole-punch (Henry): material tak terlihat yang
+   menulis alpha 0 ke canvas WebGL, jadi elemen CSS3D SahabatOS
+   di belakang canvas terlihat persis sebesar layar, dan
+   geometri scene (lid, Ucup, meja) menutupinya dengan benar
+   dari belakang/samping. Layar mati = lubang hitam matte. */
+(function buildLaptop(){
+  var shell=std(0x1a2745,0.45,0.55),shellDark=std(0x0d1526,0.5,0.5);
+  var base=box(0.62,0.035,0.42,shell,0,0.018,0);
+  laptopGroup.add(base);
+  /* keyboard deck */
+  var kbTex=canvasTex(512,300,function(g,w,h){
+    g.fillStyle="#12203f";g.fillRect(0,0,w,h);
+    for(var r=0;r<5;r++)for(var cix=0;cix<13;cix++){
+      g.fillStyle=(r===0&&cix%4===0)?"#2e7d46":"#0a1428";
+      roundRect(g,18+cix*37,16+r*34,31,27,5);g.fill();
+      g.strokeStyle="rgba(124,196,255,.35)";g.lineWidth=1.5;g.stroke();
+    }
+    g.fillStyle="#0a1428";roundRect(g,150,192,212,24,6);g.fill();
+    g.strokeStyle="rgba(124,196,255,.35)";g.stroke();
+    g.fillStyle="#1a2745";roundRect(g,186,232,140,52,8);g.fill();
+    g.strokeStyle="rgba(247,243,232,.5)";g.stroke();
+    /* stiker kecil di palmrest */
+    g.fillStyle="#0a2a6e";roundRect(g,26,232,86,52,8);g.fill();
+    g.strokeStyle="#f7f3e8";g.lineWidth=3;g.stroke();
+    g.fillStyle="#fff";g.textAlign="center";g.textBaseline="middle";
+    g.font="800 21px 'Bricolage Grotesque',Arial,sans-serif";
+    g.fillText("PERSIB",69,259);
+    g.fillStyle="#ffb454";roundRect(g,404,232,82,52,8);g.fill();
+    g.strokeStyle="#f7f3e8";g.stroke();
+    g.fillStyle="#241207";g.font="800 19px 'Bricolage Grotesque',Arial,sans-serif";
+    g.fillText("KOPI!",445,259);
+  });
+  var deck=new THREE.Mesh(new THREE.PlaneGeometry(0.58,0.34),
+    new THREE.MeshStandardMaterial({map:kbTex,roughness:0.6,
+      emissive:0xffffff,emissiveMap:kbTex,emissiveIntensity:0.18}));
+  deck.rotation.x=-Math.PI/2;deck.position.set(0,0.037,0.015);
+  laptopGroup.add(deck);
+  /* hinge barrels */
+  [-0.2,0.2].forEach(function(hx){
+    var hinge=cyl(0.02,0.02,0.14,shellDark,hx,0.04,-0.2,12);
+    hinge.rotation.z=Math.PI/2;laptopGroup.add(hinge);
+  });
+  /* power LED */
+  laptopLedMat=new THREE.MeshStandardMaterial({color:0x12351c,
+    emissive:0x39ff6a,emissiveIntensity:0,roughness:0.4});
+  var led=new THREE.Mesh(new THREE.SphereGeometry(0.008,10,8),laptopLedMat);
+  led.position.set(0.27,0.038,0.19);laptopGroup.add(led);
+  /* lid on hinge pivot */
+  laptopLid=new THREE.Group();
+  laptopLid.position.set(0,0.04,-0.2);
+  laptopLid.rotation.x=LID_AJAR;
+  laptopGroup.add(laptopLid);
+  var lidPanel=box(0.62,0.42,0.026,shell,0,0.21,0);
+  laptopLid.add(lidPanel);
+  /* hole-punch: menulis RGBA (0,0,0,0) ke canvas alpha
+     (NoBlending + opacity 0), depthWrite supaya geometri di
+     belakang layar tidak ikut terlukis di lubangnya; fog/
+     tone-mapping dimatikan agar alpha tidak tersentuh */
+  laptopScreenMat=new THREE.MeshBasicMaterial({color:0x000000,
+    opacity:0,blending:THREE.NoBlending,side:THREE.DoubleSide,
+    depthWrite:true,fog:false,toneMapped:false});
+  var scr=new THREE.Mesh(new THREE.PlaneGeometry(0.56,0.355),laptopScreenMat);
+  scr.position.set(0,0.212,0.0145);laptopLid.add(scr);
+  laptopScreenMesh=scr; /* hole-punch; CSS3DObject OS menempel di bidang ini */
+  /* kaca layar mati: lapisan tipis di depan lubang supaya
+     celah lid idle terlihat seperti kaca gelap memantulkan
+     cahaya warkop, bukan hitam rusak. Saat lid membuka,
+     opacity-nya memudar (updateLaptopAnim) jadi tinggal
+     silau halus di atas SahabatOS. */
+  var glassTex=canvasTex(512,326,function(g,w,h){
+    g.clearRect(0,0,w,h);
+    g.fillStyle="rgba(9,16,32,0.62)";g.fillRect(0,0,w,h);
+    var grad=g.createLinearGradient(0,0,w*0.85,h);
+    grad.addColorStop(0,"rgba(190,220,255,0.34)");
+    grad.addColorStop(0.32,"rgba(190,220,255,0.10)");
+    grad.addColorStop(0.55,"rgba(190,220,255,0)");
+    grad.addColorStop(1,"rgba(255,180,84,0.10)");
+    g.fillStyle=grad;g.fillRect(0,0,w,h);
+    g.strokeStyle="rgba(124,196,255,0.35)";g.lineWidth=5;
+    g.strokeRect(3,3,w-6,h-6);
+  });
+  laptopGlassMat=new THREE.MeshBasicMaterial({map:glassTex,
+    transparent:true,opacity:1,depthWrite:false,
+    side:THREE.FrontSide,fog:false,toneMapped:false});
+  var glass=new THREE.Mesh(new THREE.PlaneGeometry(0.56,0.355),
+    laptopGlassMat);
+  glass.position.set(0,0.212,0.0158);glass.renderOrder=4;
+  laptopLid.add(glass);
+  var camDot=new THREE.Mesh(new THREE.CircleGeometry(0.007,12),
+    new THREE.MeshBasicMaterial({color:0x2b3a55}));
+  camDot.position.set(0,0.405,0.0145);laptopLid.add(camDot);
+  /* logo sticker on lid back */
+  var lidTex=canvasTex(256,256,function(g,w,h){
+    g.clearRect(0,0,w,h);
+    g.fillStyle="#f7f3e8";roundRect(g,14,14,w-28,h-28,36);g.fill();
+    if(logoImg.complete&&logoImg.naturalWidth>0)
+      g.drawImage(logoImg,30,30,w-60,h-60);
+  });
+  var sticker=new THREE.Mesh(new THREE.PlaneGeometry(0.21,0.21),
+    new THREE.MeshStandardMaterial({map:lidTex,transparent:true,
+      roughness:0.55,emissive:0xffffff,emissiveMap:lidTex,
+      emissiveIntensity:0.25}));
+  sticker.position.set(0,0.22,-0.0145);sticker.rotation.y=Math.PI;
+  sticker.rotation.z=0.05;laptopLid.add(sticker);
+  laptopGlow=new THREE.PointLight(0x7cc4ff,0,1.6,2);
+  laptopGlow.position.set(0,0.35,0.25);laptopGroup.add(laptopGlow);
+})();
+function pickLaptop(x,y){
+  var ndc=new THREE.Vector2((x/window.innerWidth)*2-1,
+    -(y/window.innerHeight)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  var hits=raycaster.intersectObject(laptopGroup,true);
+  return hits.length?hits[0].distance:null;
+}
+
+/* ---------- SahabatOS: desktop + 12 app (lazy) ---------- */
+function svgIcon(paths,fill){
+  return '<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="'+(fill||"#fff")+'">'+paths+"</g></svg>";
+}
+var OS_APPS=[
+  {id:"tiktok",name:"TikTok",bg:"#000000",icon:svgIcon('<path d="M30 6v22.5a8.5 8.5 0 1 1-7-8.4V13a15.5 15.5 0 1 0 7 13.5V15c2.4 2.3 5.6 3.7 9 3.9V12c-3.6-.3-6.8-2.4-9-6z"/>')},
+  {id:"discord",name:"Discord",bg:"#5865f2",icon:svgIcon('<path d="M36 10c-2.6-1.2-5.2-2-7.8-2.4l-.4.8a29 29 0 0 1 6.6 3.4 22 22 0 0 0-19.8 0A29 29 0 0 1 21.2 8.4l-.4-.8C18.2 8 15.6 8.8 13 10 8.3 17 6.9 23.8 7.5 30.5c3.2 2.4 6.3 3.8 9.3 4.8l1.5-2.5c-1.7-.6-3.3-1.5-4.8-2.6l1.2-1c6.1 2.8 12.7 2.8 18.8 0l1.2 1c-1.5 1.1-3.1 2-4.8 2.6l1.5 2.5c3-1 6.1-2.4 9.3-4.8.8-7.7-1.3-14.4-4.7-20.5zM18 27.6c-1.9 0-3.4-1.7-3.4-3.8s1.5-3.8 3.4-3.8 3.5 1.7 3.4 3.8c0 2.1-1.5 3.8-3.4 3.8zm12 0c-1.9 0-3.4-1.7-3.4-3.8s1.5-3.8 3.4-3.8 3.5 1.7 3.4 3.8c0 2.1-1.5 3.8-3.4 3.8z"/>')},
+  {id:"youtube",name:"YouTube",bg:"#c4001d",icon:svgIcon('<path d="M43 15.5a5.4 5.4 0 0 0-3.8-3.8C35.9 10.8 24 10.8 24 10.8s-11.9 0-15.2.9A5.4 5.4 0 0 0 5 15.5 56 56 0 0 0 4.5 24 56 56 0 0 0 5 32.5a5.4 5.4 0 0 0 3.8 3.8c3.3.9 15.2.9 15.2.9s11.9 0 15.2-.9a5.4 5.4 0 0 0 3.8-3.8A56 56 0 0 0 43.5 24 56 56 0 0 0 43 15.5zM20 31V17l12 7z"/>')},
+  {id:"musik",name:"Musik Warkop",bg:"#2e7d46",icon:svgIcon('<path d="M34 6v23.3a8 8 0 1 1-4-6.9V14l14-3v17.3a8 8 0 1 1-4-6.9V6z" transform="translate(-6 2)"/>')},
+  {id:"galeri",name:"Galeri",bg:"#17879c",icon:svgIcon('<path d="M7 9h34a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2zm9 6a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM9 35l10-11 7 7 5-5 8 9z"/>')},
+  {id:"games",name:"Games",bg:"#5b2ea6",icon:svgIcon('<path d="M15 14h18a11 11 0 0 1 10.8 13l-1.4 5.4A6 6 0 0 1 33.6 36c-1.6 0-3.1-.7-4.2-1.9L27.5 32h-7l-1.9 2.1A6 6 0 0 1 14.4 36a6 6 0 0 1-8.8-3.6L4.2 27A11 11 0 0 1 15 14zm1 6v4h-4v4h4v4h4v-4h4v-4h-4v-4zm17 1a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2zm5 5a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z"/>')},
+  {id:"persib",name:"Jadwal Persib",bg:"#0a2a6e",icon:svgIcon('<path d="M24 4l16 5v13c0 10-6.8 18-16 22C14.8 40 8 32 8 22V9zm0 6l-10 3v9c0 6.6 4.2 12.4 10 15.4C29.8 34.4 34 28.6 34 22v-9zm-1.5 5h3v6h6v3h-6v9h-3v-9h-6v-3h6z"/>')},
+  {id:"kasir",name:"Kasir Warkop",bg:"#d9903a",icon:svgIcon('<path d="M10 8h28v9H10zm-2 13h32v19H8zm7 5v4h12v-4zm0 7v4h18v-4z" fill="#241207"/>')},
+  {id:"terminal",name:"Terminal Kopi",bg:"#0d2013",icon:svgIcon('<path d="M6 8h36v32H6zm5 7l9 8-9 8 3.4 3.4L26 24 14.4 11.6zm15 15h11v4H26z" fill="#b8ff9d"/>')},
+  {id:"paint",name:"Paint",bg:"#c93a72",icon:svgIcon('<path d="M34 5a5 5 0 0 1 7 7L24 29l-9 3 3-9zM12 36c4 0 6 2 6 4s-2 4-6 4H6v-8z"/>')},
+  {id:"snake",name:"Ular Gorengan",bg:"#14532d",icon:svgIcon('<path d="M8 34h20V22H16V10h16v6H22v6h12v18H8zm30-26a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm-2-2h4v4h-4z" fill="#ffd9a0"/>')},
+  {id:"tamu",name:"Buku Tamu",bg:"#8a5a34",icon:svgIcon('<path d="M12 6h26v36H12zm4 6v4h18v-4zm0 8v4h18v-4zm0 8v4h12v-4z"/>')}
+];
+var osEl={},osBuilt=false,osApp=null,osCleanup=null,osClockTimer=null;
+var osWindows={},osZ=20,osW=880,osH=558,osHideTimer=null,osBootTimer=null;
+var prevBillboardMuted=true,billboardChanged=false;
+function el(html){var d=document.createElement("div");d.innerHTML=html;return d.firstElementChild;}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function osAppById(id){
+  return OS_APPS.filter(function(a){return a.id===id;})[0];
+}
+function osDeskH(){return osH-(osW<600?42:46);}
+/* Ukuran logis layar SahabatOS dipilih SEKALI per tier
+   viewport (bukan per frame): elemen CSS3D diskalakan ke
+   bidang layar fisik 0.56x0.355 m, dan 1px logis ≈ 1px
+   fisik di kamera tujuan, jadi teks tajam dan tombol
+   sebesar jari di HP maupun desktop. */
+var lastOsW=0;
+function sizeOS(){
+  var a=aspect();
+  var frac=a<0.75?0.96:(a<1.1?0.84:0.60);
+  var w=Math.round(clamp(window.innerWidth*frac,300,1100));
+  if(w===lastOsW&&osEl.screen)return;
+  lastOsW=w;osW=w;
+  osH=Math.round(osW/1.577);
+  if(osEl.screen){
+    osEl.screen.style.width=osW+"px";
+    osEl.screen.style.height=osH+"px";
+    osEl.screen.classList.toggle("compact",osW<600);
+    osEl.screen.classList.toggle("wide",osW>=760);
+  }
+  if(osCssObject){
+    var sc=0.56/osW;
+    osCssObject.scale.set(sc,sc,sc);
+  }
+  Object.keys(osWindows).forEach(function(id){
+    var win=osWindows[id];
+    if(win.maximized){
+      win.left=0;win.top=0;win.w=osW;win.h=osDeskH();
+      applyWinRect(win);
+    }else clampWindow(win);
+  });
+}
+function applyWinRect(win){
+  win.el.style.left=win.left+"px";
+  win.el.style.top=win.top+"px";
+  win.el.style.width=win.w+"px";
+  win.el.style.height=win.h+"px";
+}
+function clampWindow(win){
+  if(!win||!win.el)return;
+  win.w=Math.min(win.w,osW);
+  win.h=Math.min(win.h,osDeskH());
+  win.left=clamp(win.left,0,Math.max(0,osW-win.w));
+  win.top=clamp(win.top,0,Math.max(0,osDeskH()-win.h));
+  applyWinRect(win);
+}
+function buildOS(){
+  if(osBuilt)return;
+  /* osBuilt ditandai di AKHIR: kalau pembangunan throw di
+     tengah, ketukan berikutnya mencoba lagi dari awal,
+     bukan lanjut dengan OS setengah jadi yang tak terlihat */
+  var screen=el('<div id="os-screen" role="dialog" '+
+    'aria-label="Layar laptop SahabatOS">'+
+    '<img id="os-wall" src="assets/logo.png" alt="">'+
+    '<div id="os-hello">Halo, tamu warkop! ☕'+
+    '<small>Desktop SahabatOS — klik software buat buka jendelanya.</small></div>'+
+    '<div id="os-desktop"><div id="os-grid"></div></div>'+
+    '<div id="os-startmenu"><h3>SahabatOS</h3>'+
+    '<div class="sm-sub">warkop edition · WiFi SAHABAT_UCUP gratis</div>'+
+    '<div class="sm-grid"></div>'+
+    '<button class="os-btn" id="os-sm-power" type="button" '+
+    'style="background:#c93a3a">⏻ Tutup laptop</button></div>'+
+    '<div id="os-taskbar">'+
+    '<button id="os-start" type="button" aria-label="Menu SahabatOS">'+
+    '<img src="assets/logo.png" alt="">SahabatOS</button>'+
+    '<div id="os-tasks"></div>'+
+    '<span id="os-clock">--:--<small></small></span>'+
+    '<button id="os-power" type="button" '+
+    'aria-label="Tutup laptop" title="Tutup laptop">⏻</button>'+
+    '</div>'+
+    '<div id="os-boot"><img src="assets/logo.png" alt="">'+
+    '<div class="boot-name">Sahabat<b>OS</b></div>'+
+    '<div class="boot-sub">ngopi dulu, baru login…</div>'+
+    '<div class="boot-bar"><i></i></div></div>'+
+    '<div id="os-shutdown"><img src="assets/logo.png" alt="">'+
+    '<div class="boot-name">Sahabat<b>OS</b></div>'+
+    '<div class="boot-sub">sampai jumpa, bre ☕</div></div>'+
+    '<div id="os-glare"></div></div>');
+  screen.style.display="none";
+  screen.style.opacity="0";
+  screen.style.pointerEvents="none";
+  osEl={screen:screen,
+    grid:screen.querySelector("#os-grid"),
+    tasks:screen.querySelector("#os-tasks"),
+    clock:screen.querySelector("#os-clock"),
+    startMenu:screen.querySelector("#os-startmenu"),
+    boot:screen.querySelector("#os-boot"),
+    shutdown:screen.querySelector("#os-shutdown")};
+  /* elemen OS = CSS3DObject menempel di lid, persis di bidang
+     hole-punch; ikut engsel + kamera lewat CSS3DRenderer */
+  osCssObject=new CSS3DObject(screen);
+  osCssObject.position.set(0,0.212,0.0165);
+  laptopLid.add(osCssObject);
+  OS_APPS.forEach(function(app){
+    var b=el('<button type="button" class="os-app" aria-label="Buka '+
+      esc(app.name)+'">'+
+      '<span class="os-tile" style="background:'+app.bg+'">'+app.icon+"</span>"+
+      '<span class="os-name">'+esc(app.name)+"</span></button>");
+    b.addEventListener("pointerdown",function(){
+      osEl.grid.querySelectorAll(".os-app.sel").forEach(function(x){
+        x.classList.remove("sel");});
+      b.classList.add("sel");
+    });
+    b.addEventListener("click",function(){openApp(app.id);});
+    osEl.grid.appendChild(b);
+    var sm=el('<button type="button" class="sm-app">'+
+      '<span class="os-wicon" style="background:'+app.bg+'">'+app.icon+"</span>"+
+      "<span>"+esc(app.name)+"</span></button>");
+    sm.addEventListener("click",function(){
+      osEl.startMenu.classList.remove("open");openApp(app.id);});
+    osEl.startMenu.querySelector(".sm-grid").appendChild(sm);
+  });
+  screen.querySelector("#os-start").addEventListener("click",function(e){
+    e.stopPropagation();
+    osEl.startMenu.classList.toggle("open");
+  });
+  screen.querySelector("#os-power").addEventListener("click",function(){
+    closeLaptop(true);});
+  screen.querySelector("#os-sm-power").addEventListener("click",function(){
+    osEl.startMenu.classList.remove("open");closeLaptop(true);});
+  screen.addEventListener("pointerdown",function(e){
+    if(!e.target.closest("#os-startmenu")&&
+       !e.target.closest("#os-start"))
+      osEl.startMenu.classList.remove("open");
+    if(!e.target.closest(".os-app"))
+      osEl.grid.querySelectorAll(".os-app.sel").forEach(function(x){
+        x.classList.remove("sel");});
+  });
+  lastOsW=0;sizeOS();
+  osBuilt=true;
+}
+function tickClock(){
+  if(!osEl.clock)return;
+  var d=new Date();
+  osEl.clock.firstChild.textContent=("0"+d.getHours()).slice(-2)+":"+
+    ("0"+d.getMinutes()).slice(-2);
+  osEl.clock.querySelector("small").textContent=
+    d.toLocaleDateString("id-ID",{day:"numeric",month:"short"});
+}
+/* satu sumber audio: app media lain dijeda (iframe dilepas,
+   tombol putar lagi muncul di jendelanya), musik dijeda +
+   radio dimatikan */
+function pauseWindowMedia(win){
+  if(!win||win.id==="musik")return;
+  var had=false;
+  win.body.querySelectorAll("iframe").forEach(function(f){
+    if(f.getAttribute("src")){
+      f.dataset.pausedSrc=f.getAttribute("src");
+      f.removeAttribute("src");had=true;
+    }
+  });
+  if(had&&!win.body.querySelector(".media-paused")){
+    var ov=el('<div class="media-paused"><span>⏸ Dijeda — '+
+      'app lain lagi bunyi.</span>'+
+      '<button class="os-btn" type="button">▶ Putar lagi</button></div>');
+    ov.querySelector("button").addEventListener("click",function(){
+      pauseMediaExcept(win.id);
+      win.body.querySelectorAll("iframe").forEach(function(f){
+        if(f.dataset.pausedSrc){
+          f.src=f.dataset.pausedSrc;delete f.dataset.pausedSrc;
+        }
+      });
+      ov.remove();
+    });
+    win.body.appendChild(ov);
+  }
+}
+function pauseMediaExcept(exceptId){
+  Object.keys(osWindows).forEach(function(id){
+    if(id!==exceptId&&(id==="tiktok"||id==="youtube"))
+      pauseWindowMedia(osWindows[id]);
+  });
+  if(exceptId!=="musik"&&typeof music!=="undefined"&&music.playing){
+    pauseMusic();
+  }
+}
+function focusWindow(id){
+  var win=osWindows[id];if(!win)return;
+  osApp=id;
+  if(osZ>280){
+    Object.keys(osWindows).sort(function(a,b){
+      return (+osWindows[a].el.style.zIndex||0)-
+        (+osWindows[b].el.style.zIndex||0);
+    }).forEach(function(k,i){osWindows[k].el.style.zIndex=21+i;});
+    osZ=21+Object.keys(osWindows).length;
+  }
+  win.el.style.zIndex=++osZ;
+  Object.keys(osWindows).forEach(function(k){
+    var w=osWindows[k];
+    w.el.classList.toggle("focused",k===id&&!w.minimized);
+    if(w.taskBtn){
+      w.taskBtn.classList.toggle("active",k===id&&!w.minimized);
+      w.taskBtn.classList.toggle("min",!!w.minimized);
+    }
+  });
+}
+function minimizeWindow(id){
+  var win=osWindows[id];if(!win||win.minimized)return;
+  win.minimized=true;
+  if(id==="tiktok"||id==="youtube")pauseWindowMedia(win);
+  /* musik tetap bunyi + radio tetap nyala saat diminimize,
+     kayak OS beneran */
+  win.el.classList.remove("win-in");
+  win.el.classList.add("minimizing");
+  if(win.minTimer)clearTimeout(win.minTimer);
+  win.minTimer=setTimeout(function(){
+    win.el.classList.remove("minimizing");
+    if(win.minimized)win.el.classList.add("min");
+  },reduced?10:175);
+  var rest=Object.keys(osWindows).filter(function(k){
+    return !osWindows[k].minimized;});
+  if(rest.length)focusWindow(rest[rest.length-1]);
+  else{
+    osApp=null;
+    Object.keys(osWindows).forEach(function(k){
+      osWindows[k].el.classList.remove("focused");
+      if(osWindows[k].taskBtn){
+        osWindows[k].taskBtn.classList.remove("active");
+        osWindows[k].taskBtn.classList.add("min");
+      }
+    });
+  }
+}
+function restoreWindow(id){
+  var win=osWindows[id];if(!win)return;
+  var wasMin=win.minimized;
+  win.minimized=false;
+  if(win.minTimer){clearTimeout(win.minTimer);win.minTimer=null;}
+  win.el.classList.remove("min","minimizing");
+  clampWindow(win);
+  focusWindow(id);
+  if(wasMin){
+    win.el.classList.remove("win-in");void win.el.offsetWidth;
+    win.el.classList.add("win-in");
+  }
+}
+function closeWindow(id){
+  var win=osWindows[id];if(!win)return;
+  if(win.cleanup){try{win.cleanup();}catch(e){}}
+  win.body.querySelectorAll("iframe").forEach(function(f){
+    f.removeAttribute("src");});
+  if(id==="musik"){stopMusic(true);setRadioFx(false);}
+  if(win.minTimer)clearTimeout(win.minTimer);
+  delete osWindows[id];
+  if(win.taskBtn)win.taskBtn.remove();
+  var elx=win.el;
+  elx.classList.remove("win-in","minimizing");
+  elx.classList.add("closing");
+  setTimeout(function(){elx.remove();},reduced?10:170);
+  if(osApp===id){
+    var rest=Object.keys(osWindows).filter(function(k){
+      return !osWindows[k].minimized;});
+    if(rest.length)focusWindow(rest[rest.length-1]);
+    else osApp=null;
+  }
+}
+function toggleMaximize(id){
+  var win=osWindows[id];if(!win)return;
+  if(win.maximized){
+    win.maximized=false;
+    win.el.classList.remove("max");
+    if(win.prevRect){
+      win.left=win.prevRect.left;win.top=win.prevRect.top;
+      win.w=win.prevRect.w;win.h=win.prevRect.h;
+    }
+    clampWindow(win);
+  }else{
+    win.prevRect={left:win.left,top:win.top,w:win.w,h:win.h};
+    win.maximized=true;
+    win.el.classList.add("max");
+    win.left=0;win.top=0;win.w=osW;win.h=osDeskH();
+    applyWinRect(win);
+  }
+  focusWindow(id);
+}
+function closeAllWindows(){
+  Object.keys(osWindows).slice().forEach(closeWindow);
+  stopMusic(true);
+  setRadioFx(false);
+  osApp=null;
+}
+function showDesktop(){
+  Object.keys(osWindows).forEach(function(id){
+    if(!osWindows[id].minimized)minimizeWindow(id);
+  });
+  if(osEl.startMenu)osEl.startMenu.classList.remove("open");
+}
+/* ukuran awal jendela per app: [lebar maks, fraksi lebar, fraksi tinggi] */
+var OS_WIN_SIZE={
+  tiktok:[430,0.94,0.97],discord:[740,0.96,0.95],
+  youtube:[740,0.96,0.95],musik:[660,0.96,0.95],
+  galeri:[700,0.96,0.96],games:[700,0.96,0.95],
+  persib:[620,0.94,0.95],kasir:[600,0.94,0.95],
+  terminal:[600,0.94,0.88],paint:[720,0.96,0.95],
+  snake:[460,0.94,0.97],tamu:[620,0.94,0.95]
+};
+function openApp(id){
+  buildOS();
+  if(osEl.startMenu)osEl.startMenu.classList.remove("open");
+  if(id==="tiktok"||id==="youtube"||id==="musik")
+    pauseMediaExcept(id);
+  var existing=osWindows[id];
+  if(existing){restoreWindow(id);return;}
+  var app=osAppById(id);
+  var deskH=osDeskH();
+  var spec=OS_WIN_SIZE[id]||[640,0.94,0.94];
+  var w=Math.min(spec[0],Math.round(osW*spec[1]));
+  var h=Math.round(deskH*spec[2]);
+  var cascade=(Object.keys(osWindows).length%5)*22;
+  var left=clamp(Math.round((osW-w)/2)+cascade-44,0,Math.max(0,osW-w));
+  var top=clamp(Math.round((deskH-h)/2)+cascade-30,0,
+    Math.max(0,deskH-h));
+  var winEl=el('<div class="os-win win-in" role="dialog" aria-label="'+
+    esc(app?app.name:id)+'">'+
+    '<div class="os-winbar">'+
+    '<span class="os-wicon" style="background:'+(app?app.bg:"#333")+'">'+
+    (app?app.icon:"")+"</span>"+
+    '<span class="os-wtitle">'+esc(app?app.name:id)+"</span>"+
+    '<span class="sp"></span>'+
+    '<button class="os-wbtn" data-w="min" type="button" '+
+    'aria-label="Minimize '+esc(app?app.name:id)+'">–</button>'+
+    '<button class="os-wbtn" data-w="max" type="button" '+
+    'aria-label="Maksimalkan '+esc(app?app.name:id)+'">▢</button>'+
+    '<button class="os-wbtn red" data-w="close" type="button" '+
+    'aria-label="Tutup '+esc(app?app.name:id)+'">✕</button>'+
+    '</div><div class="os-winbody"></div>'+
+    '<div class="os-resize" aria-hidden="true"></div></div>');
+  var body=winEl.querySelector(".os-winbody");
+  var taskBtn=el('<button type="button" class="os-task" '+
+    'aria-label="Jendela '+esc(app?app.name:id)+'">'+
+    '<span class="os-wicon" style="background:'+(app?app.bg:"#333")+'">'+
+    (app?app.icon:"")+"</span><span>"+esc(app?app.name:id)+"</span></button>");
+  var win={id:id,el:winEl,body:body,taskBtn:taskBtn,
+    minimized:false,maximized:false,prevRect:null,cleanup:null,
+    left:left,top:top,w:w,h:h,minTimer:null};
+  osWindows[id]=win;
+  applyWinRect(win);
+  osEl.screen.appendChild(winEl);
+  osEl.tasks.appendChild(taskBtn);
+  winEl.addEventListener("pointerdown",function(){focusWindow(id);});
+  winEl.querySelector('[data-w="close"]').addEventListener("click",
+    function(e){e.stopPropagation();closeWindow(id);});
+  winEl.querySelector('[data-w="min"]').addEventListener("click",
+    function(e){e.stopPropagation();minimizeWindow(id);});
+  winEl.querySelector('[data-w="max"]').addEventListener("click",
+    function(e){e.stopPropagation();toggleMaximize(id);});
+  taskBtn.addEventListener("click",function(){
+    if(win.minimized||osApp!==id)restoreWindow(id);
+    else minimizeWindow(id);
+  });
+  /* skala fisik per px logis di layar miring ini, buat
+     mapping gerak jari -> gerak jendela 1:1 */
+  function screenScale(){
+    var rect=osEl.screen.getBoundingClientRect();
+    return {x:Math.max(0.05,rect.width/osW),
+            y:Math.max(0.05,rect.height/osH)};
+  }
+  /* geser jendela dari title bar: selama drag hanya transform
+     yang berubah (tanpa layout thrash), posisi di-commit ke
+     left/top saat jari lepas — pola DragIndicator Henry,
+     tapi jendelanya sendiri yang mengikuti jari */
+  var bar=winEl.querySelector(".os-winbar");
+  var lastBarTap=0;
+  bar.addEventListener("pointerdown",function(e){
+    if(e.target.closest("button"))return;
+    focusWindow(id);
+    var now=performance.now();
+    if(now-lastBarTap<380){lastBarTap=0;toggleMaximize(id);return;}
+    lastBarTap=now;
+    if(win.maximized)return;
+    var sc=screenScale();
+    var startX=e.clientX,startY=e.clientY;
+    var origLeft=win.left,origTop=win.top;
+    var curLeft=origLeft,curTop=origTop;
+    winEl.classList.remove("win-in");
+    winEl.style.willChange="transform";
+    try{bar.setPointerCapture(e.pointerId);}catch(err){}
+    function move(ev){
+      curLeft=clamp(origLeft+(ev.clientX-startX)/sc.x,
+        0,Math.max(0,osW-win.w));
+      curTop=clamp(origTop+(ev.clientY-startY)/sc.y,
+        0,Math.max(0,osDeskH()-win.h));
+      winEl.style.transform="translate("+(curLeft-origLeft)+"px,"+
+        (curTop-origTop)+"px)";
+    }
+    function up(){
+      bar.removeEventListener("pointermove",move);
+      bar.removeEventListener("pointerup",up);
+      bar.removeEventListener("pointercancel",up);
+      win.left=curLeft;win.top=curTop;
+      winEl.style.transform="";
+      winEl.style.willChange="";
+      applyWinRect(win);
+    }
+    bar.addEventListener("pointermove",move);
+    bar.addEventListener("pointerup",up);
+    bar.addEventListener("pointercancel",up);
+    e.preventDefault();
+  });
+  /* resize dari pojok kanan bawah (ResizeIndicator Henry) */
+  var grip=winEl.querySelector(".os-resize");
+  grip.addEventListener("pointerdown",function(e){
+    if(win.maximized)return;
+    focusWindow(id);
+    var sc=screenScale();
+    var startX=e.clientX,startY=e.clientY;
+    var origW=win.w,origH=win.h;
+    var minW=osW<600?210:300,minH=osW<600?150:200;
+    try{grip.setPointerCapture(e.pointerId);}catch(err){}
+    function move(ev){
+      win.w=clamp(origW+(ev.clientX-startX)/sc.x,minW,osW-win.left);
+      win.h=clamp(origH+(ev.clientY-startY)/sc.y,minH,osDeskH()-win.top);
+      applyWinRect(win);
+    }
+    function up(){
+      grip.removeEventListener("pointermove",move);
+      grip.removeEventListener("pointerup",up);
+      grip.removeEventListener("pointercancel",up);
+    }
+    grip.addEventListener("pointermove",move);
+    grip.addEventListener("pointerup",up);
+    grip.addEventListener("pointercancel",up);
+    e.preventDefault();e.stopPropagation();
+  });
+  osCleanup=null;
+  APP_RENDER[id](body);
+  win.cleanup=osCleanup;
+  osCleanup=null;
+  focusWindow(id);
+}
+function laptopCamDest(){
+  laptopGroup.updateWorldMatrix(true,false);
+  var wp=new THREE.Vector3(),wq=new THREE.Quaternion();
+  laptopGroup.getWorldPosition(wp);
+  laptopGroup.getWorldQuaternion(wq);
+  var fwd=new THREE.Vector3(0,0,1).applyQuaternion(wq);
+  /* target = pusat layar saat lid terbuka penuh (engsel
+     y0.04/z-0.20 + panel terputar LID_OPEN), supaya lebar
+     proyeksi layar cocok dengan ukuran logis SahabatOS */
+  var target=laptopGroup.localToWorld(
+    new THREE.Vector3(0,0.248,-0.245));
+  var az=Math.atan2(fwd.x,fwd.z);
+  var a=aspect();
+  var tanH=Math.tan(camera.fov*Math.PI/360)*a;
+  var frac=a<0.75?0.96:(a<1.1?0.84:0.60);
+  var r=clamp(0.28/(frac*tanH),0.82,1.3);
+  return {target:target,az:az,el:0.24,r:r};
+}
+function openLaptop(){
+  if(laptopOpen||!started)return;
+  laptopOpen=true;
+  mode="laptop";station=null;
+  buildOS();
+  sizeOS();
+  if(osHideTimer){clearTimeout(osHideTimer);osHideTimer=null;}
+  /* lid membuka KE BELAKANG dari posisi hampir tertutup
+     condong ke depan; layar HTML ikut terangkat bersamanya */
+  startLidTween(LID_OPEN,1.6);
+  laptopLedMat.emissiveIntensity=2.2;
+  laptopGlow.intensity=1.4;
+  /* satu sumber audio: billboard + TV dibisukan selama laptop buka */
+  prevBillboardMuted=billboardMuted;
+  billboardMuted=true;applyBillboardMute();
+  ytCommand(ytTv,"mute");
+  flyTo(laptopCamDest(),1.6);
+  tickClock();
+  if(osClockTimer)clearInterval(osClockTimer);
+  osClockTimer=setInterval(tickClock,15000);
+  osInteractive=false;
+  osEl.shutdown.classList.remove("show");
+  osEl.screen.style.display="block";
+  osEl.screen.style.opacity="0";
+  osEl.screen.style.pointerEvents="none";
+  document.getElementById("laptop-back").classList.add("show");
+  /* boot sebentar di dalam layar, lalu desktop */
+  osEl.boot.classList.remove("gone");
+  var bar=osEl.boot.querySelector(".boot-bar i");
+  if(bar){bar.style.animation="none";void bar.offsetWidth;
+    bar.style.animation="";}
+  if(osBootTimer)clearTimeout(osBootTimer);
+  osBootTimer=setTimeout(function(){
+    if(osEl.boot)osEl.boot.classList.add("gone");
+  },reduced?120:850);
+}
+function closeLaptop(goHomeAfter){
+  if(!laptopOpen)return;
+  laptopOpen=false;
+  closeAllWindows();
+  if(osEl.startMenu)osEl.startMenu.classList.remove("open");
+  if(osClockTimer){clearInterval(osClockTimer);osClockTimer=null;}
+  /* lid menutup KE DEPAN sampai hampir rapat; permukaan OS
+     ikut turun bersamanya lalu disembunyikan */
+  startLidTween(LID_AJAR,1.25);
+  laptopLedMat.emissiveIntensity=0;
+  laptopGlow.intensity=0;
+  osInteractive=false;
+  if(osEl.screen)osEl.screen.style.pointerEvents="none";
+  if(osEl.shutdown)osEl.shutdown.classList.add("show");
+  document.getElementById("laptop-back").classList.remove("show");
+  if(osHideTimer)clearTimeout(osHideTimer);
+  osHideTimer=setTimeout(function(){
+    if(!laptopOpen&&osEl.screen){
+      osEl.screen.style.display="none";
+      osEl.screen.style.opacity="0";
+      if(osEl.shutdown)osEl.shutdown.classList.remove("show");
+    }
+  },reduced?60:1150);
+  /* billboard balik ke video + suara semula */
+  if(billboardChanged){
+    billboardChanged=false;
+    var p=ytPlayers[0];
+    p.videoId="UP5KgoYdA9E";p.start=11;p.reloads=0;
+    ytLoad(p,false);
+  }
+  billboardMuted=prevBillboardMuted;
+  applyBillboardMute();
+  if(goHomeAfter)goHome();
+}
+function setBillboardVideo(id){
+  var p=ytPlayers[0];
+  if(p.videoId===id)return;
+  p.videoId=id;p.start=0;p.reloads=0;
+  billboardChanged=true;
+  ytLoad(p,false);
+  /* tetap bisu selama laptop buka; suara dari laptop saja */
+  setTimeout(applyBillboardMute,700);
+}
+
+/* ---------- radio warkop: nyala saat Musik diputar ---------- */
+var radioOn=false;
+function setRadioFx(on){
+  radioOn=on;
+  if(!radioFx)return;
+  if(radioFx.lightMat)radioFx.lightMat.emissiveIntensity=on?2.6:0;
+  if(radioFx.needleMat)radioFx.needleMat.emissiveIntensity=on?1.6:0;
+  if(!on&&radioFx.group){
+    radioFx.group.position.copy(radioFx.basePos);
+    radioFx.group.rotation.z=radioFx.baseRotZ;
+    if(radioFx.needle)radioFx.needle.position.x=radioFx.needleX0;
+  }
+}
+function updateRadioFx(t){
+  if(!radioOn||!radioFx||reduced)return;
+  var g=radioFx.group;
+  g.position.y=radioFx.basePos.y+Math.abs(Math.sin(t*26))*0.004;
+  g.rotation.z=radioFx.baseRotZ+Math.sin(t*31)*0.006;
+  if(radioFx.needle)
+    radioFx.needle.position.x=radioFx.needleX0+Math.sin(t*0.9)*0.032;
+}
+/* ---------- Musik: chiptune WebAudio + efek static radio ---------- */
+var audioCtx=null,music={playing:false,track:0,startedAt:0,pausedAt:0,
+  timer:null,nextNote:0,step:0,nodes:[]};
+function ensureAudio(){
+  if(!audioCtx){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return null;
+    audioCtx=new AC();
+  }
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  return audioCtx;
+}
+function radioStatic(done){
+  var ctx=ensureAudio();if(!ctx){done();return;}
+  var dur=0.75,buf=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate);
+  var data=buf.getChannelData(0);
+  for(var i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*0.5;
+  var src=ctx.createBufferSource();src.buffer=buf;
+  var bp=ctx.createBiquadFilter();bp.type="bandpass";bp.Q.value=2.2;
+  bp.frequency.setValueAtTime(500,ctx.currentTime);
+  bp.frequency.exponentialRampToValueAtTime(2600,ctx.currentTime+dur*0.7);
+  bp.frequency.exponentialRampToValueAtTime(900,ctx.currentTime+dur);
+  var gain=ctx.createGain();
+  gain.gain.setValueAtTime(0.0001,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.16,ctx.currentTime+0.08);
+  gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+dur);
+  src.connect(bp);bp.connect(gain);gain.connect(ctx.destination);
+  src.start();src.stop(ctx.currentTime+dur+0.05);
+  setTimeout(done,reduced?60:dur*1000);
+}
+function note(freq,time,dur,type,vol){
+  var ctx=audioCtx,osc=ctx.createOscillator(),g=ctx.createGain();
+  osc.type=type;osc.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,time);
+  g.gain.exponentialRampToValueAtTime(vol,time+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,time+dur);
+  osc.connect(g);g.connect(ctx.destination);
+  osc.start(time);osc.stop(time+dur+0.05);
+  music.nodes.push(osc);
+}
+function scheduleMusic(){
+  var tr=SAHABAT_CONFIG.musik[music.track];
+  var spb=60/tr.bpm/2; /* eighth notes */
+  while(music.nextNote<audioCtx.currentTime+0.35){
+    var s=music.step,t=music.nextNote;
+    var scale=tr.scale;
+    var deg=scale[[0,2,4,3,2,4,1,2][s%8]%scale.length];
+    var oct=(s%16>=12)?2:1;
+    note(tr.root*Math.pow(2,deg/12)*oct,t,spb*0.92,tr.wave,0.075);
+    if(s%4===0)note(tr.root/2,t,spb*3.4,"sine",0.11);
+    if(s%8===4)note(tr.root*Math.pow(2,scale[2%scale.length]/12)*1.5,
+      t,spb*1.8,"triangle",0.035);
+    music.nextNote+=spb;music.step++;
+  }
+}
+function playMusic(idx,fromStart){
+  var ctx=ensureAudio();if(!ctx)return;
+  if(idx!=null&&idx!==music.track){music.track=idx;music.pausedAt=0;}
+  if(fromStart)music.pausedAt=0;
+  stopMusicNodes();
+  music.playing=true;
+  music.startedAt=ctx.currentTime-music.pausedAt;
+  music.nextNote=ctx.currentTime+0.06;
+  music.step=Math.floor(music.pausedAt/(60/SAHABAT_CONFIG.musik[music.track].bpm/2));
+  scheduleMusic();
+  music.timer=setInterval(scheduleMusic,120);
+  setRadioFx(true);
+  refreshMusicUI();
+}
+function stopMusicNodes(){
+  if(music.timer){clearInterval(music.timer);music.timer=null;}
+  music.nodes.forEach(function(n){try{n.stop();}catch(e){}});
+  music.nodes=[];
+}
+function pauseMusic(){
+  if(!music.playing)return;
+  music.pausedAt=audioCtx?audioCtx.currentTime-music.startedAt:0;
+  music.playing=false;
+  stopMusicNodes();
+  setRadioFx(false);
+  refreshMusicUI();
+}
+function stopMusic(silent){
+  if(music.playing&&audioCtx)
+    music.pausedAt=audioCtx.currentTime-music.startedAt;
+  music.playing=false;
+  stopMusicNodes();
+  if(!silent)refreshMusicUI();
+}
+function musicPos(){
+  var tr=SAHABAT_CONFIG.musik[music.track];
+  var p=music.playing&&audioCtx?audioCtx.currentTime-music.startedAt
+    :music.pausedAt;
+  return Math.min(p,tr.dur);
+}
+var musicUI=null,musicRaf=0;
+function fmtTime(s){s=Math.max(0,Math.floor(s));
+  return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
+function refreshMusicUI(){
+  if(!musicUI)return;
+  var tr=SAHABAT_CONFIG.musik[music.track];
+  musicUI.title.textContent=tr.title;
+  musicUI.artist.textContent=tr.artist+" · radio warkop "+
+    (music.playing?"NYALA 📻":"mati");
+  musicUI.cover.style.background="linear-gradient(150deg,"+tr.color+",#0a1428)";
+  musicUI.coverTitle.textContent=tr.title;
+  musicUI.playBtn.textContent=music.playing?"⏸":"▶";
+  musicUI.rows.forEach(function(r,i){
+    r.classList.toggle("sel",i===music.track);});
+}
+function musicTick(){
+  if(!osWindows.musik||!musicUI)return;
+  var tr=SAHABAT_CONFIG.musik[music.track],p=musicPos();
+  musicUI.bar.style.width=(p/tr.dur*100)+"%";
+  musicUI.time.textContent=fmtTime(p)+" / "+fmtTime(tr.dur);
+  if(music.playing&&p>=tr.dur-0.05){
+    playMusic((music.track+1)%SAHABAT_CONFIG.musik.length,true);
+  }
+  musicRaf=requestAnimationFrame(musicTick);
+}
+
+/* ---------- render tiap app ---------- */
+var APP_RENDER={
+tiktok:function(body){
+  var idx=0;
+  body.innerHTML='<div class="tt-wrap">'+
+    '<div class="tt-stage"><iframe title="TikTok" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>'+
+    '<div class="tt-side"><div class="tt-meta"></div>'+
+    '<div class="tt-nav"><button class="os-btn pink" data-a="next" type="button">Berikutnya ↓</button>'+
+    '<span class="tt-count"></span>'+
+    '<button class="os-btn ghost" data-a="prev" type="button">↑ Sebelumnya</button>'+
+    '</div></div></div>';
+  var frame=body.querySelector("iframe"),meta=body.querySelector(".tt-meta"),
+      count=body.querySelector(".tt-count"),stage=body.querySelector(".tt-stage");
+  function show(i){
+    pauseMediaExcept("tiktok");
+    var ov=body.querySelector(".media-paused");if(ov)ov.remove();
+    idx=(i+SAHABAT_CONFIG.tiktok.length)%SAHABAT_CONFIG.tiktok.length;
+    var v=SAHABAT_CONFIG.tiktok[idx];
+    frame.src="https://www.tiktok.com/player/v1/"+v.id+
+      "?autoplay=1&loop=1&description=1&music_info=1&rel=0";
+    meta.innerHTML="<b>"+esc(v.user)+"</b> · "+esc(v.title)+
+      '<br><a href="https://www.tiktok.com/'+esc(v.user)+"/video/"+v.id+
+      '" target="_blank" rel="noopener" style="color:#7cc4ff">Buka di TikTok ↗</a>';
+    count.textContent=(idx+1)+" / "+SAHABAT_CONFIG.tiktok.length;
+  }
+  body.querySelector('[data-a="next"]').addEventListener("click",function(){show(idx+1);});
+  body.querySelector('[data-a="prev"]').addEventListener("click",function(){show(idx-1);});
+  var ty=null;
+  stage.addEventListener("touchstart",function(e){ty=e.touches[0].clientY;},{passive:true});
+  stage.addEventListener("touchend",function(e){
+    if(ty==null)return;
+    var dy=e.changedTouches[0].clientY-ty;ty=null;
+    if(dy<-45)show(idx+1);else if(dy>45)show(idx-1);
+  },{passive:true});
+  show(0);
+},
+discord:function(body){
+  var side="",first=true;
+  DISCORD_CHANNELS.forEach(function(cat){
+    side+='<div class="dc-cat">'+esc(cat[0])+"</div>";
+    cat[1].forEach(function(ch){
+      side+='<button type="button" class="dc-chan'+(first?" sel":"")+
+        '" data-ch="'+esc(ch[1])+'" data-lock="'+(ch[2]?1:0)+
+        '" data-voice="'+(ch[3]?1:0)+'"><span>'+ch[0]+"</span>"+
+        esc(ch[1])+(ch[2]?'<span class="lk">🔒</span>':"")+"</button>";
+      first=false;
+    });
+  });
+  body.innerHTML='<div class="dc-wrap"><div class="dc-side">'+
+    '<div style="font-weight:800;font-size:16px;padding:2px 4px">SAHABAT UCUP</div>'+
+    '<div style="color:#8fa8cc;font-size:12.5px;padding:0 4px">98 member · 19 online</div>'+
+    side+'</div><div class="dc-main">'+
+    '<div class="os-h" id="dc-title">🔔 welcome</div>'+
+    '<p class="os-sub" id="dc-text">Selamat datang di server Sahabat Ucup! '+
+    'Ini struktur channel aslinya. Buat ngobrol beneran, gabung lewat tombol di bawah.</p>'+
+    '<img class="qr" src="assets/qr.png" alt="QR join Discord Sahabat Ucup" loading="lazy">'+
+    '<a class="os-btn blue" href="'+DISCORD+'" target="_blank" rel="noopener">Gabung Discord ↗</a>'+
+    '<p class="os-sub" style="margin-top:12px">discord.gg/MXEwKHPEuQ</p>'+
+    "</div></div>";
+  var title=body.querySelector("#dc-title"),text=body.querySelector("#dc-text");
+  body.querySelectorAll(".dc-chan").forEach(function(b){
+    b.addEventListener("click",function(){
+      body.querySelectorAll(".dc-chan").forEach(function(x){
+        x.classList.remove("sel");});
+      b.classList.add("sel");
+      var name=b.getAttribute("data-ch");
+      title.textContent=(b.getAttribute("data-voice")==="1"?"🔊 ":"# ")+name;
+      if(b.getAttribute("data-lock")==="1")
+        text.textContent="Channel ini terkunci/private buat member tertentu. Isinya nggak ditampilkan di sini.";
+      else if(name==="galerry")
+        text.textContent="Channel foto-foto member. 15 foto terbarunya bisa dilihat di app Galeri di desktop SahabatOS.";
+      else if(b.getAttribute("data-voice")==="1")
+        text.textContent="Voice channel — nongkrong sambil ngobrol. Gabung Discord buat ikut nimbrung.";
+      else
+        text.textContent="Channel #"+name+" di server Sahabat Ucup. Gabung Discord buat baca dan ikut ngobrol.";
+    });
+  });
+},
+youtube:function(body){
+  var cat="Semua",query="";
+  function grid(){
+    var list=SAHABAT_CONFIG.youtube.filter(function(v){
+      return (cat==="Semua"||v.cat===cat)&&
+        (v.title+" "+v.chan).toLowerCase().indexOf(query)>=0;});
+    var g=body.querySelector(".card-grid");
+    g.innerHTML=list.length?"":'<p class="os-sub" style="padding:6px">Nggak ketemu. Coba kata lain.</p>';
+    list.forEach(function(v){
+      var c=el('<button type="button" class="gcard">'+
+        '<span class="yt-thumb" style="background:linear-gradient(140deg,'+
+        v.c1+","+v.c2+')">▶<em>'+esc(v.dur)+"</em></span>"+
+        '<span class="gt" style="display:block">'+esc(v.title)+"</span>"+
+        '<span class="gs" style="display:block">'+esc(v.chan)+" · "+esc(v.cat)+"</span></button>");
+      c.addEventListener("click",function(){play(v);});
+      g.appendChild(c);
+    });
+  }
+  function play(v){
+    pauseMediaExcept("youtube");
+    setBillboardVideo(v.id);
+    body.innerHTML='<div class="yt-player">'+
+      '<button class="os-btn ghost" type="button" id="yt-back">← Kembali ke daftar</button>'+
+      '<div class="yt-frame" style="margin-top:12px"><iframe title="YouTube" '+
+      'allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen '+
+      'src="https://www.youtube.com/embed/'+v.id+
+      '?autoplay=1&rel=0&playsinline=1"></iframe></div>'+
+      '<div class="os-h" style="margin-top:13px">'+esc(v.title)+"</div>"+
+      '<p class="os-sub">'+esc(v.chan)+
+      " · Billboard di belakang warkop sekarang muter video yang sama 📺</p></div>";
+    body.querySelector("#yt-back").addEventListener("click",function(){
+      APP_RENDER.youtube(body);});
+  }
+  body.innerHTML='<div class="yt-head"><span class="yt-logo"><i>▶</i>YouTube</span>'+
+    '<form class="yt-search"><input class="os-input" type="search" '+
+    'placeholder="Cari video…" aria-label="Cari video">'+
+    '<button type="submit" aria-label="Cari">🔍</button></form></div>'+
+    '<div class="yt-chips"></div><div class="card-grid"></div>';
+  var chips=body.querySelector(".yt-chips");
+  ["Semua","Persib","Warkop"].forEach(function(c){
+    var b=el('<button type="button" class="yt-chip'+(c===cat?" sel":"")+'">'+c+"</button>");
+    b.addEventListener("click",function(){
+      cat=c;
+      chips.querySelectorAll(".yt-chip").forEach(function(x){
+        x.classList.toggle("sel",x.textContent===c);});
+      grid();
+    });
+    chips.appendChild(b);
+  });
+  var input=body.querySelector("input");
+  input.addEventListener("input",function(){
+    query=input.value.trim().toLowerCase();grid();});
+  body.querySelector("form").addEventListener("submit",function(e){
+    e.preventDefault();query=input.value.trim().toLowerCase();grid();});
+  grid();
+},
+musik:function(body){
+  body.innerHTML='<div class="mu-wrap">'+
+    '<div class="mu-cover"><span class="note">♪</span>'+
+    '<span class="mu-covertitle"></span><small>Musik Warkop</small></div>'+
+    '<div class="mu-main"><div class="os-h mu-title"></div>'+
+    '<p class="os-sub mu-artist"></p>'+
+    '<div class="mu-bar"><i></i></div>'+
+    '<div style="display:flex;justify-content:space-between;color:#93a9cb;font-size:12.5px">'+
+    '<span class="mu-time">0:00 / 0:00</span><span>📻 radio di meja samping ikut nyala</span></div>'+
+    '<div class="mu-ctl"><button type="button" data-a="prev" aria-label="Lagu sebelumnya">⏮</button>'+
+    '<button type="button" class="play" data-a="play" aria-label="Putar / jeda">▶</button>'+
+    '<button type="button" data-a="next" aria-label="Lagu berikutnya">⏭</button></div>'+
+    '<div class="mu-list" style="margin-top:10px"></div></div></div>';
+  var list=body.querySelector(".mu-list"),rows=[];
+  SAHABAT_CONFIG.musik.forEach(function(tr,i){
+    var r=el('<button type="button" class="mu-track"><span>'+(i+1)+
+      '</span><span><b>'+esc(tr.title)+"</b><small>"+esc(tr.artist)+
+      '</small></span><span class="dur">'+fmtTime(tr.dur)+"</span></button>");
+    r.addEventListener("click",function(){
+      pauseMediaExcept("musik");radioStatic(function(){playMusic(i,true);});});
+    list.appendChild(r);rows.push(r);
+  });
+  musicUI={title:body.querySelector(".mu-title"),
+    artist:body.querySelector(".mu-artist"),
+    cover:body.querySelector(".mu-cover"),
+    coverTitle:body.querySelector(".mu-covertitle"),
+    playBtn:body.querySelector('[data-a="play"]'),
+    bar:body.querySelector(".mu-bar i"),
+    time:body.querySelector(".mu-time"),rows:rows};
+  musicUI.playBtn.addEventListener("click",function(){
+    if(music.playing)pauseMusic();
+    else{pauseMediaExcept("musik");radioStatic(function(){playMusic(null,false);});}
+  });
+  body.querySelector('[data-a="next"]').addEventListener("click",function(){
+    pauseMediaExcept("musik");radioStatic(function(){
+      playMusic((music.track+1)%SAHABAT_CONFIG.musik.length,true);});});
+  body.querySelector('[data-a="prev"]').addEventListener("click",function(){
+    pauseMediaExcept("musik");radioStatic(function(){
+      playMusic((music.track-1+SAHABAT_CONFIG.musik.length)%
+        SAHABAT_CONFIG.musik.length,true);});});
+  refreshMusicUI();
+  cancelAnimationFrame(musicRaf);musicTick();
+  osCleanup=function(){cancelAnimationFrame(musicRaf);musicUI=null;};
+},
+galeri:function(body){
+  var idx=0;
+  body.innerHTML='<div class="gal-wrap">'+
+    '<div class="gal-stage"><img alt=""></div>'+
+    '<div class="gal-cap"></div>'+
+    '<div class="gal-nav"><button class="os-btn ghost" data-a="prev" type="button">← Sebelumnya</button>'+
+    '<span class="gal-count" style="font-weight:800"></span>'+
+    '<button class="os-btn" data-a="next" type="button">Berikutnya →</button></div>'+
+    '<div class="gal-thumbs"></div></div>';
+  var img=body.querySelector(".gal-stage img"),cap=body.querySelector(".gal-cap"),
+      count=body.querySelector(".gal-count"),thumbs=body.querySelector(".gal-thumbs"),
+      stage=body.querySelector(".gal-stage");
+  GALERI.forEach(function(g,i){
+    var b=el('<button type="button" aria-label="Foto '+(i+1)+'">'+
+      '<img loading="lazy" src="assets/galeri/'+g[0]+'" alt=""></button>');
+    b.addEventListener("click",function(){show(i);});
+    thumbs.appendChild(b);
+  });
+  function show(i){
+    idx=(i+GALERI.length)%GALERI.length;
+    var g=GALERI[idx];
+    img.src="assets/galeri/"+g[0];img.alt=g[1];
+    cap.innerHTML="<b>"+esc(g[1])+"</b><small>oleh "+esc(g[2])+" · "+
+      esc(g[3])+" · dari channel 🌄 galerry</small>";
+    count.textContent=(idx+1)+" / "+GALERI.length;
+    thumbs.querySelectorAll("button").forEach(function(b,j){
+      b.classList.toggle("sel",j===idx);});
+  }
+  body.querySelector('[data-a="next"]').addEventListener("click",function(){show(idx+1);});
+  body.querySelector('[data-a="prev"]').addEventListener("click",function(){show(idx-1);});
+  var tx=null;
+  stage.addEventListener("touchstart",function(e){tx=e.touches[0].clientX;},{passive:true});
+  stage.addEventListener("touchend",function(e){
+    if(tx==null)return;
+    var dx=e.changedTouches[0].clientX-tx;tx=null;
+    if(dx<-45)show(idx+1);else if(dx>45)show(idx-1);
+  },{passive:true});
+  show(0);
+},
+games:function(body){
+  var subs={fivem:"roleplay gas!",valorant:"ranked?",samp:"nostalgia",
+    pubg:"chicken dinner",roblox:"obby!",mlbb:"push rank"};
+  body.innerHTML='<div class="os-pad" style="padding-bottom:0">'+
+    '<div class="os-h">Game yang dimainin anak warkop</div>'+
+    '<p class="os-sub">Pilih game, terus mabar-nya janjian di Discord.</p></div>'+
+    '<div class="card-grid"></div><div class="os-pad" id="game-detail" style="padding-top:0"></div>';
+  var grid=body.querySelector(".card-grid"),
+      detail=body.querySelector("#game-detail");
+  GAME_LIST.forEach(function(game){
+    var c=el('<button type="button" class="gcard">'+
+      '<img loading="lazy" src="'+game[2]+'" alt="Ikon '+esc(game[1])+'">'+
+      '<span class="gt" style="display:block">'+esc(game[1])+"</span>"+
+      '<span class="gs" style="display:block">'+esc(subs[game[0]]||"")+"</span></button>");
+    c.addEventListener("click",function(){
+      detail.innerHTML='<div class="guest"><b>'+esc(game[1])+"</b> — "+
+        esc(subs[game[0]]||"")+
+        '<p>Lagi pengen main ini? Lempar ajakan mabar di channel publik-chat, '+
+        'biasanya langsung ada yang nyamber.</p>'+
+        '<a class="os-btn blue" style="margin-top:10px" href="'+DISCORD+
+        '" target="_blank" rel="noopener">Ajak mabar di Discord ↗</a></div>';
+      detail.scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});
+    });
+    grid.appendChild(c);
+  });
+},
+persib:function(body){
+  var next=PERSIB_MATCHES.filter(function(m){
+    return m.d&&new Date(m.d)>new Date();})[0]||PERSIB_MATCHES[0];
+  var html='<div class="os-pad"><div class="os-h">🔵 Jadwal Persib</div>'+
+    '<p class="os-sub">Pertandingan berikutnya: <b style="color:#fff">'+
+    esc(next.home)+" vs "+esc(next.away)+"</b><br>"+esc(next.label)+
+    " · "+esc(next.venue)+"</p>"+
+    '<div class="countdown"><div><b data-c="d">–</b><small>HARI</small></div>'+
+    '<div><b data-c="h">–</b><small>JAM</small></div>'+
+    '<div><b data-c="m">–</b><small>MENIT</small></div>'+
+    '<div><b data-c="s">–</b><small>DETIK</small></div></div>';
+  PERSIB_MATCHES.forEach(function(m){
+    var parts=m.label.split(" · ");
+    html+='<div class="match"><div class="dt">'+esc(parts[0])+
+      "<small>"+esc(parts[1]||"")+"</small></div><div><b>"+
+      esc(m.home)+" vs "+esc(m.away)+'</b><div class="os-sub">'+
+      esc(m.venue)+"</div></div></div>";
+  });
+  html+='<p class="os-sub">Jadwal bisa berubah sewaktu-waktu — cek lagi '+
+    "mendekati hari pertandingan. Hidup Persib! 🔵</p></div>";
+  body.innerHTML=html;
+  function tick(){
+    var diff=new Date(next.d)-new Date();
+    if(diff<0)diff=0;
+    var s=Math.floor(diff/1000);
+    body.querySelector('[data-c="d"]').textContent=Math.floor(s/86400);
+    body.querySelector('[data-c="h"]').textContent=Math.floor(s%86400/3600);
+    body.querySelector('[data-c="m"]').textContent=Math.floor(s%3600/60);
+    body.querySelector('[data-c="s"]').textContent=s%60;
+  }
+  tick();
+  var iv=setInterval(tick,1000);
+  osCleanup=function(){clearInterval(iv);};
+},
+kasir:function(body){
+  var MENU=[["Kopi Tubruk",5000,"pahitnya nendang"],["Kopi Susu",7000,"manis-manis santai"],
+    ["Es Teh Manis",4000,"dinginnya nyes"],["Gorengan (1 biji)",1000,"bakwan / tahu / tempe"],
+    ["Indomie Kuah + Telur",12000,"andalan tengah malam"],["Nasi Kucing",5000,"kecil-kecil kenyang"],
+    ["Es Kopi Warkop",8000,"signature Sahabat Ucup"],["Kerupuk",1000,"teman wajib"]];
+  var qty=MENU.map(function(){return 0;});
+  body.innerHTML='<div class="os-pad"><div class="os-h">🧾 Kasir Warkop</div>'+
+    '<p class="os-sub">Pencet + buat nambah pesanan, terus cetak struknya.</p>'+
+    '<div id="kasir-list"></div>'+
+    '<div style="display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap">'+
+    '<b style="font-size:19px">Total: <span id="kasir-total">Rp0</span></b>'+
+    '<span style="flex:1"></span>'+
+    '<button class="os-btn ghost" id="kasir-reset" type="button">Reset</button>'+
+    '<button class="os-btn amber" id="kasir-bayar" type="button">Bayar &amp; Cetak Struk</button></div>'+
+    '<div id="kasir-receipt"></div></div>';
+  var list=body.querySelector("#kasir-list"),
+      totalEl=body.querySelector("#kasir-total"),
+      receipt=body.querySelector("#kasir-receipt");
+  function rp(n){return "Rp"+n.toLocaleString("id-ID");}
+  function render(){
+    list.innerHTML="";
+    var total=0;
+    MENU.forEach(function(m,i){
+      total+=m[1]*qty[i];
+      var row=el('<div class="kasir-item"><div><b>'+esc(m[0])+"</b><small>"+
+        esc(m[2])+" · "+rp(m[1])+'</small></div><div class="qty">'+
+        '<button type="button" aria-label="Kurangi">−</button><b>'+qty[i]+
+        '</b><button type="button" aria-label="Tambah">+</button></div></div>');
+      var btns=row.querySelectorAll("button");
+      btns[0].addEventListener("click",function(){
+        qty[i]=Math.max(0,qty[i]-1);render();});
+      btns[1].addEventListener("click",function(){
+        qty[i]=Math.min(99,qty[i]+1);render();});
+      list.appendChild(row);
+    });
+    totalEl.textContent=rp(total);
+    return total;
+  }
+  render();
+  body.querySelector("#kasir-reset").addEventListener("click",function(){
+    qty=MENU.map(function(){return 0;});receipt.innerHTML="";render();});
+  body.querySelector("#kasir-bayar").addEventListener("click",function(){
+    var total=render();
+    if(!total){
+      receipt.innerHTML='<p class="os-sub" style="text-align:center;margin-top:14px">'+
+        "Belum pesan apa-apa bre. Masa nongkrong doang? 😄</p>";
+      return;
+    }
+    var lines=["      WARKOP SAHABAT UCUP","   ngopi dulu, bayar belakangan",
+      "--------------------------------"];
+    MENU.forEach(function(m,i){
+      if(qty[i])lines.push(m[0]+" x"+qty[i]+"  "+rp(m[1]*qty[i]));});
+    lines.push("--------------------------------");
+    lines.push("TOTAL  "+rp(total));
+    lines.push("Status: LUNAS (di hati kasir)");
+    lines.push("Terima kasih, mampir lagi ya!");
+    receipt.innerHTML='<div class="receipt">'+esc(lines.join("\n"))+"</div>";
+    receipt.scrollIntoView({behavior:reduced?"auto":"smooth",block:"nearest"});
+  });
+},
+terminal:function(body){
+  body.innerHTML='<div class="term"><div class="term-out"></div>'+
+    '<form class="term-line"><span>tamu@warkop:~$</span>'+
+    '<input autocomplete="off" autocapitalize="off" spellcheck="false" '+
+    'aria-label="Perintah terminal" placeholder="ketik help lalu Enter"></form></div>';
+  var out=body.querySelector(".term-out"),input=body.querySelector("input");
+  function print(t,dim){
+    var d=document.createElement("div");
+    if(dim)d.className="dim";
+    d.textContent=t;out.appendChild(d);
+    out.scrollTop=out.scrollHeight;
+  }
+  print("SahabatOS Terminal Kopi v1.0");
+  print("Ketik 'help' buat lihat perintah. Kopi belum diseduh.",true);
+  var hutang=0;
+  var CMDS={
+    help:function(){print("Perintah: kopi · menu · hutang · bayar · join · persib · tiktok · siapa · ucup · clear");},
+    kopi:function(){hutang+=5000;
+      print("☕ Kopi tubruk diseduh... jadi! Hutangmu sekarang Rp"+hutang.toLocaleString("id-ID")+".");},
+    menu:function(){print("Kopi tubruk 5rb · Es teh 4rb · Gorengan seribuan · Indomie+telur 12rb. Lengkapnya di app Kasir.");},
+    hutang:function(){print(hutang?"Hutangmu Rp"+hutang.toLocaleString("id-ID")+". Santai, dicatat di buku kasir.":
+      "Bersih! Nggak ada hutang. Tumben.");},
+    bayar:function(){if(hutang){print("💸 Lunas Rp"+hutang.toLocaleString("id-ID")+". Kasir senyum.");hutang=0;}
+      else print("Nggak ada yang perlu dibayar bre.");},
+    join:function(){print("Discord: discord.gg/MXEwKHPEuQ — mampir ya!");},
+    persib:function(){print("Persib vs Borneo FC, 14 Jan 2027 15:30 WIB di GBLA. Detailnya di app Jadwal Persib.");},
+    tiktok:function(){print("Buka app TikTok di desktop, itu yang paling depan.");},
+    siapa:function(){print("Kamu tamu warkop. Duduk yang lama juga boleh.");},
+    ucup:function(){print("Ucup lagi jaga warkop di depan. Ketuk dia, nanti dia dadah-dadah.");},
+    clear:function(){out.innerHTML="";}
+  };
+  body.querySelector("form").addEventListener("submit",function(e){
+    e.preventDefault();
+    var raw=input.value.trim();input.value="";
+    if(!raw)return;
+    print("tamu@warkop:~$ "+raw,true);
+    var cmd=raw.toLowerCase().split(/\s+/)[0];
+    if(CMDS[cmd])CMDS[cmd]();
+    else print("Perintah '"+cmd+"' nggak dikenal. Ketik 'help' bre.");
+  });
+  if(osW>=600)setTimeout(function(){input.focus({preventScroll:true});},80);
+},
+paint:function(body){
+  var colors=["#241207","#c93a3a","#2456a8","#2e7d46","#ffb454","#c93a72","#35d0e6","#f7f3e8"];
+  body.innerHTML='<div class="paint-tools"><b>🎨 Coret-coret</b>'+
+    colors.map(function(c,i){
+      return '<button type="button" class="swatch'+(i===0?" sel":"")+
+        '" data-c="'+c+'" style="background:'+c+'" aria-label="Warna '+c+'"></button>';
+    }).join("")+
+    '<button class="os-btn ghost" data-a="clear" type="button">Hapus</button>'+
+    '<a class="os-btn" data-a="dl" download="coretan-warkop.png">Unduh PNG</a></div>'+
+    '<canvas id="paint-cv" width="900" height="520"></canvas>';
+  var cv=body.querySelector("#paint-cv"),g=cv.getContext("2d");
+  g.fillStyle="#f7f3e8";g.fillRect(0,0,cv.width,cv.height);
+  g.lineCap="round";g.lineJoin="round";
+  var color=colors[0],drawing=false,last=null;
+  body.querySelectorAll(".swatch").forEach(function(s){
+    s.addEventListener("click",function(){
+      color=s.getAttribute("data-c");
+      body.querySelectorAll(".swatch").forEach(function(x){
+        x.classList.toggle("sel",x===s);});
+    });
+  });
+  function pos(e){
+    var r=cv.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*cv.width/r.width,
+            y:(e.clientY-r.top)*cv.height/r.height};
+  }
+  cv.addEventListener("pointerdown",function(e){
+    drawing=true;last=pos(e);
+    try{cv.setPointerCapture(e.pointerId);}catch(err){}
+    g.strokeStyle=color;g.lineWidth=color==="#f7f3e8"?26:9;
+    g.beginPath();g.moveTo(last.x,last.y);g.lineTo(last.x+0.1,last.y+0.1);g.stroke();
+  });
+  cv.addEventListener("pointermove",function(e){
+    if(!drawing)return;
+    var p=pos(e);
+    g.strokeStyle=color;g.lineWidth=color==="#f7f3e8"?26:9;
+    g.beginPath();g.moveTo(last.x,last.y);g.lineTo(p.x,p.y);g.stroke();
+    last=p;
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){
+    cv.addEventListener(ev,function(){drawing=false;});});
+  body.querySelector('[data-a="clear"]').addEventListener("click",function(){
+    g.fillStyle="#f7f3e8";g.fillRect(0,0,cv.width,cv.height);});
+  body.querySelector('[data-a="dl"]').addEventListener("click",function(e){
+    e.currentTarget.href=cv.toDataURL("image/png");});
+},
+snake:function(body){
+  body.innerHTML='<div class="snake-wrap">'+
+    '<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center">'+
+    '<b>🐍 Ular Gorengan</b><span class="snake-score">Skor: 0</span>'+
+    '<button class="os-btn" data-a="start" type="button">Mulai</button></div>'+
+    '<canvas id="snake-cv" width="360" height="360"></canvas>'+
+    '<p class="os-sub">Makan gorengan kuningnya, jangan nabrak dinding / badan sendiri. '+
+    'Pakai tombol panah, WASD, atau tombol di bawah.</p>'+
+    '<div class="dpad"><span></span><button data-d="0,-1" type="button" aria-label="Atas">↑</button><span></span>'+
+    '<button data-d="-1,0" type="button" aria-label="Kiri">←</button>'+
+    '<button data-d="0,1" type="button" aria-label="Bawah">↓</button>'+
+    '<button data-d="1,0" type="button" aria-label="Kanan">→</button></div></div>';
+  var cv=body.querySelector("#snake-cv"),g=cv.getContext("2d"),
+      scoreEl=body.querySelector(".snake-score");
+  var N=18,cell=cv.width/N,snake,dir,nextDir,food,score,iv=null;
+  function placeFood(){
+    do{food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};}
+    while(snake.some(function(s){return s.x===food.x&&s.y===food.y;}));
+  }
+  function draw(){
+    g.fillStyle="#071224";g.fillRect(0,0,cv.width,cv.height);
+    g.fillStyle="rgba(255,255,255,.05)";
+    for(var x=0;x<N;x++)for(var y=0;y<N;y++)
+      if((x+y)%2===0)g.fillRect(x*cell,y*cell,cell,cell);
+    g.fillStyle="#ffb454";
+    g.beginPath();g.arc(food.x*cell+cell/2,food.y*cell+cell/2,cell*0.38,0,7);g.fill();
+    g.fillStyle="#b96a28";
+    g.beginPath();g.arc(food.x*cell+cell/2-3,food.y*cell+cell/2-3,3,0,7);g.fill();
+    snake.forEach(function(s,i){
+      g.fillStyle=i===0?"#7CFC9A":"#2e7d46";
+      g.fillRect(s.x*cell+1.5,s.y*cell+1.5,cell-3,cell-3);
+    });
+  }
+  function reset(){
+    snake=[{x:9,y:9},{x:8,y:9},{x:7,y:9}];
+    dir={x:1,y:0};nextDir=dir;score=0;
+    scoreEl.textContent="Skor: 0";
+    placeFood();draw();
+  }
+  function step(){
+    dir=nextDir;
+    var head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
+    if(head.x<0||head.y<0||head.x>=N||head.y>=N||
+       snake.some(function(s){return s.x===head.x&&s.y===head.y;})){
+      clearInterval(iv);iv=null;
+      scoreEl.textContent="Game over! Skor: "+score+" — pencet Mulai lagi";
+      return;
+    }
+    snake.unshift(head);
+    if(head.x===food.x&&head.y===food.y){
+      score+=10;scoreEl.textContent="Skor: "+score;placeFood();
+    }else snake.pop();
+    draw();
+  }
+  function setDir(x,y){
+    if(dir.x===-x&&dir.y===-y)return;
+    nextDir={x:x,y:y};
+  }
+  body.querySelector('[data-a="start"]').addEventListener("click",function(){
+    reset();
+    if(iv)clearInterval(iv);
+    iv=setInterval(step,150);
+  });
+  body.querySelectorAll(".dpad button").forEach(function(b){
+    b.addEventListener("click",function(){
+      var d=b.getAttribute("data-d").split(",");
+      setDir(+d[0],+d[1]);});
+  });
+  function onKey(e){
+    if(osApp!=="snake")return;
+    var k=e.key.toLowerCase();
+    if(k==="arrowup"||k==="w"){setDir(0,-1);e.preventDefault();}
+    else if(k==="arrowdown"||k==="s"){setDir(0,1);e.preventDefault();}
+    else if(k==="arrowleft"||k==="a"){setDir(-1,0);e.preventDefault();}
+    else if(k==="arrowright"||k==="d"){setDir(1,0);e.preventDefault();}
+  }
+  window.addEventListener("keydown",onKey);
+  osCleanup=function(){
+    if(iv)clearInterval(iv);
+    window.removeEventListener("keydown",onKey);};
+  reset();
+},
+tamu:function(body){
+  var KEY="sahabat-ucup-buku-tamu";
+  function load(){
+    try{return JSON.parse(localStorage.getItem(KEY)||"[]");}catch(e){return[];}
+  }
+  function save(list){
+    try{localStorage.setItem(KEY,JSON.stringify(list.slice(0,60)));}catch(e){}
+  }
+  body.innerHTML='<div class="os-pad"><div class="os-h">📖 Buku Tamu</div>'+
+    '<p class="os-sub">Tulis kesanmu nongkrong di warkop ini. '+
+    'Tersimpan di browser perangkatmu.</p>'+
+    '<form id="tamu-form" style="display:grid;gap:10px;margin:14px 0">'+
+    '<input class="os-input" name="nama" maxlength="40" placeholder="Namamu" required>'+
+    '<textarea class="os-input" name="pesan" maxlength="280" rows="3" '+
+    'placeholder="Kesan / pesan buat Sahabat Ucup…" required></textarea>'+
+    '<button class="os-btn" type="submit">Tulis di Buku Tamu</button></form>'+
+    '<div id="tamu-list"></div></div>';
+  var listEl=body.querySelector("#tamu-list");
+  function render(){
+    var list=load();
+    if(!list.length){
+      listEl.innerHTML='<div class="guest"><b>Ucup (tuan rumah)</b>'+
+        "<p>Selamat datang! Jadi yang pertama nulis di buku tamu ya bre.</p></div>";
+      return;
+    }
+    listEl.innerHTML=list.map(function(e){
+      return '<div class="guest"><b>'+esc(e.nama)+"</b> <small>"+
+        esc(e.tgl)+"</small><p>"+esc(e.pesan)+"</p></div>";
+    }).join("");
+  }
+  body.querySelector("#tamu-form").addEventListener("submit",function(e){
+    e.preventDefault();
+    var f=e.currentTarget;
+    var list=load();
+    list.unshift({nama:f.nama.value.trim(),pesan:f.pesan.value.trim(),
+      tgl:new Date().toLocaleDateString("id-ID",
+        {day:"numeric",month:"long",year:"numeric"})});
+    save(list);f.reset();render();
+  });
+  render();
+}
+};
+var lidTween=null;
+function startLidTween(to,dur){
+  lidGoal=to;
+  lidTween={from:lidAngle,to:to,start:performance.now(),
+    dur:(reduced?0.01:dur)*1000};
+}
+function updateLaptopAnim(dt,t){
+  if(lidTween){
+    var tt=clamp((performance.now()-lidTween.start)/lidTween.dur,0,1);
+    lidAngle=lidTween.from+(lidTween.to-lidTween.from)*easeInOut(tt);
+    if(tt>=1)lidTween=null;
+  }
+  if(laptopLid)laptopLid.rotation.x=lidAngle;
+  /* kaca layar mati memudar seiring lid membuka ke belakang,
+     kembali pekat saat lid menutup ke depan */
+  if(laptopGlassMat){
+    var openT=clamp((LID_AJAR-lidAngle)/(LID_AJAR-LID_OPEN),0,1);
+    laptopGlassMat.opacity=1-0.88*openT;
+  }
+  updateRadioFx(t);
 }
 
 /* ---------- camera: 360 orbit, station flights ---------- */
@@ -6476,24 +8489,35 @@ function flyTo(dest,dur){
 }
 function openStation(key){
   var s=STATIONS[key];if(!s||!started)return;
+  if(typeof laptopOpen!=="undefined"&&laptopOpen)closeLaptop(false);
   var dest={target:s.target,az:s.az,el:s.el,r:fitRadius(s.fit[0],s.fit[1])};
   mode="station";
   station={key:key,az:dest.az,el:dest.el,r:dest.r};
   flyTo(dest,1.5);
 }
 function goHome(){
+  if(typeof laptopOpen!=="undefined"&&laptopOpen)closeLaptop(false);
   mode="home";station=null;
   flyTo(homeView(),1.5);
 }
+document.getElementById("laptop-back").addEventListener("click",function(){
+  if(laptopOpen)closeLaptop(true);
+});
 document.getElementById("kbd-back").addEventListener("click",function(){
+  if(laptopOpen){closeLaptop(true);return;}
   if(mode==="station")goHome();
+});
+document.getElementById("kbd-laptop").addEventListener("click",function(){
+  if(!started)enterScene();
+  openLaptop();
 });
 document.getElementById("kbd-reset").addEventListener("click",function(){
   if(!started)enterScene();
   resetAllItems();
 });
 window.addEventListener("keydown",function(e){
-  if(e.key==="Escape"&&mode==="station")goHome();
+  if(e.key==="Escape"&&laptopOpen)closeLaptop(true);
+  else if(e.key==="Escape"&&mode==="station")goHome();
 });
 
 document.querySelectorAll("[data-station]").forEach(function(b){
@@ -6505,10 +8529,17 @@ document.querySelectorAll("[data-station]").forEach(function(b){
 
 /* drag orbit / pinch / wheel — no pan, no idle drift */
 var pointers=new Map(),pinchDist=0;
-container.addEventListener("pointerdown",function(e){
+function onOsScreen(e){
+  return !!(e.target&&e.target.closest&&e.target.closest("#os-screen"));
+}
+function onUiControl(e){
+  return !!(e.target&&e.target.closest&&
+    e.target.closest("button,a,input,textarea,select,#loader"));
+}
+window.addEventListener("pointerdown",function(e){
+  if(!started||onOsScreen(e)||onUiControl(e))return;
   cancelStandIntro();
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  try{container.setPointerCapture(e.pointerId);}catch(err){}
 });
 function cancelFlight(){
   if(!tween)return;
@@ -6516,7 +8547,7 @@ function cancelFlight(){
   camGoal.target.copy(cam.target);
   camGoal.az=cam.az;camGoal.el=cam.el;camGoal.r=cam.r;
 }
-container.addEventListener("pointermove",function(e){
+window.addEventListener("pointermove",function(e){
   if(!pointers.has(e.pointerId))return;
   var prev=pointers.get(e.pointerId);
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -6533,18 +8564,22 @@ container.addEventListener("pointermove",function(e){
     var pts=Array.from(pointers.values());
     var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
     if(pinchDist>0){
-      camGoal.r=clamp(camGoal.r*pinchDist/Math.max(d,1),2.6,18);
+      camGoal.r=clamp(camGoal.r*pinchDist/Math.max(d,1),laptopOpen?0.55:2.6,18);
     }
     pinchDist=d;
   }
 });
 function endPointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinchDist=0;}
-container.addEventListener("pointerup",endPointer);
-container.addEventListener("pointercancel",endPointer);
-container.addEventListener("wheel",function(e){
+window.addEventListener("pointerup",endPointer);
+window.addEventListener("pointercancel",endPointer);
+window.addEventListener("touchmove",function(e){
+  if(pointers.size>0||grab)e.preventDefault();
+},{passive:false});
+window.addEventListener("wheel",function(e){
+  if(!started||onOsScreen(e))return; /* scroll di dalam OS tetap native */
   e.preventDefault();
   cancelFlight();
-  camGoal.r=clamp(camGoal.r*(1+Math.sign(e.deltaY)*0.07),2.6,18);
+  camGoal.r=clamp(camGoal.r*(1+Math.sign(e.deltaY)*0.07),laptopOpen?0.55:2.6,18);
 },{passive:false});
 
 /* hover + tap: standing-banner zones (highlight frame + glow),
@@ -6555,7 +8590,7 @@ function setHover(key){
   standHover=key;
   showStandHi(standPress||key,!!standPress);
   standMat.emissiveIntensity=key?0.92:0.72;
-  container.style.cursor=key?"pointer":"grab";
+  document.body.style.cursor=key?"pointer":"grab";
 }
 /* raycast the standing banner fabric; returns {key,dist} where
    key is reset/about/menu/join, or null key for plain fabric */
@@ -6607,23 +8642,26 @@ function pickLinkSticker(x,y){
     label:hits[0].object.userData.label,
     mesh:hits[0].object,dist:hits[0].distance};
 }
-container.addEventListener("pointermove",function(e){
-  if(!started||pointers.size>0){setHover(null);return;}
+window.addEventListener("pointermove",function(e){
+  if(!started||pointers.size>0||onOsScreen(e)){setHover(null);return;}
   var stand=pickStanding(e.clientX,e.clientY);
   setHover(stand?stand.key:null);
+  if(!stand&&pickLaptop(e.clientX,e.clientY)!=null){
+    document.body.style.cursor="pointer";return;
+  }
   if(!(stand&&stand.key)){
     var act=pickPanelAction(e.clientX,e.clientY);
     if((act&&act!=="panel")||pickUcup(e.clientX,e.clientY)||
        pickLinkSticker(e.clientX,e.clientY))
-      container.style.cursor="pointer";
-    else container.style.cursor="grab";
+      document.body.style.cursor="pointer";
+    else document.body.style.cursor="grab";
   }
 });
 /* press feedback on the banner zones: frame squeezes in and
    the fabric glows while the finger is down */
 var linkPress=null;
-container.addEventListener("pointerdown",function(e){
-  if(!started||(e.button&&e.button>0))return;
+window.addEventListener("pointerdown",function(e){
+  if(!started||(e.button&&e.button>0)||onOsScreen(e))return;
   var stand=pickStanding(e.clientX,e.clientY);
   if(stand&&stand.key){
     standPress=stand.key;
@@ -6688,9 +8726,9 @@ function closerBlocker(x,y,dist){
   /* banner fabric, wall panels and Ucup himself all shield the
      items behind them, so a drag starting on any of them
      orbits instead of grabbing through */
-  var blockers=[standFabric,standBack,ucupProxy].concat(panelFaces)
+  var blockers=[standFabric,standBack,ucupProxy,laptopGroup].concat(panelFaces)
     .concat(linkStickers).filter(Boolean);
-  var hits=raycaster.intersectObjects(blockers,false);
+  var hits=raycaster.intersectObjects(blockers,true);
   return hits.length&&hits[0].distance<dist-0.02;
 }
 function releaseGrab(cancelled){
@@ -6764,15 +8802,17 @@ function releaseGrab(cancelled){
     d.angVel.set(0,0,0);
   }
 }
-container.addEventListener("pointerdown",function(e){
-  if(!started)return;
+window.addEventListener("pointerdown",function(e){
+  if(!started||onOsScreen(e)||onUiControl(e))return;
   if(grab){
     /* second finger: drop the item, pinch-zoom takes over */
     if(e.pointerId!==grab.id)releaseGrab(true);
     return;
   }
   if(e.button&&e.button>0)return;
+  var lapDist=pickLaptop(e.clientX,e.clientY);
   var hit=pickDraggable(e.clientX,e.clientY);
+  if(lapDist!=null&&(!hit||lapDist<=hit.dist+0.02))return;
   if(!hit)return;
   if(closerBlocker(e.clientX,e.clientY,hit.dist))return;
   var d=hit.item;
@@ -6790,11 +8830,11 @@ container.addEventListener("pointerdown",function(e){
     offsetZ:hit.point.z-d.pivot.position.z,
     startX:e.clientX,startY:e.clientY,
     startT:performance.now(),maxMove:0};
-  container.style.cursor="grabbing";
+  document.body.style.cursor="grabbing";
 });
 var _dragPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 var _dragPoint=new THREE.Vector3();
-container.addEventListener("pointermove",function(e){
+window.addEventListener("pointermove",function(e){
   if(!grab||e.pointerId!==grab.id)return;
   var moved=Math.hypot(e.clientX-grab.startX,e.clientY-grab.startY);
   if(moved>grab.maxMove)grab.maxMove=moved;
@@ -6840,7 +8880,17 @@ window.addEventListener("pointerup",function(e){
   tapStart=null;
   /* any real drag orbits and NEVER activates a banner section */
   if(!quick||moved>6)return;
+  if(laptopOpen){
+    if(!(e.target.closest&&
+         e.target.closest("#os-screen,button,a")))closeLaptop(true);
+    return;
+  }
   if(e.target.closest&&e.target.closest("a,button"))return;
+  var lapTap=pickLaptop(e.clientX,e.clientY);
+  if(lapTap!=null){
+    var itemNear=pickDraggable(e.clientX,e.clientY);
+    if(!itemNear||lapTap<=itemNear.dist+0.02){openLaptop();return;}
+  }
   /* standing banner first: it stands in front of the walls */
   var stand=pickStanding(e.clientX,e.clientY);
   if(stand){
@@ -7309,10 +9359,33 @@ function animate(){
     tvGlow.intensity=3.0+Math.sin(elapsed*17.3)*0.35+Math.sin(elapsed*3.1)*0.4;
   }
   updateUcupAnim(dt);
+  updateLaptopAnim(dt,elapsed);
   updateMuteHint(elapsed);
   kettle.getWorldPosition(kettleWorld);
   updatePhysics(dt);
+  /* SahabatOS: pointer hanya hidup saat kamera sudah menetap
+     menghadap layar (Henry enterMonitor); miring terlalu jauh
+     layarnya memudar seperti LCD asli */
+  if(osBuilt&&osEl.screen&&osEl.screen.style.display!=="none"&&
+     laptopScreenMesh){
+    laptopScreenMesh.updateWorldMatrix(true,false);
+    laptopScreenMesh.getWorldQuaternion(_q);
+    _n.set(0,0,1).applyQuaternion(_q);
+    laptopScreenMesh.getWorldPosition(_c);
+    _v.copy(camera.position).sub(_c).normalize();
+    var facing=_n.dot(_v);
+    osEl.screen.style.opacity=
+      clamp((facing-0.06)/0.28,0,1).toFixed(3);
+    var want=laptopOpen&&!tween&&facing>0.5&&cam.r<2.4;
+    if(want!==osInteractive){
+      osInteractive=want;
+      osEl.screen.style.pointerEvents=want?"auto":"none";
+    }
+  }
   renderer.render(scene,camera);
+  /* CSS3D screen behind the alpha canvas, same camera, same
+     frame — no one-frame lag against the lid or orbit */
+  cssRenderer.render(scene,camera);
   /* frame-locked: warp the YouTube iframes + mute pill onto their
      screens with this exact frame's camera, after the WebGL render */
   updateScreens();
@@ -7322,6 +9395,9 @@ updateLoader();
 window.addEventListener("resize",function(){
   applyFov();
   renderer.setSize(window.innerWidth,window.innerHeight);
+  cssRenderer.setSize(window.innerWidth,window.innerHeight);
+  if(typeof laptopOpen!=="undefined"&&laptopOpen&&typeof sizeOS==="function")
+    sizeOS();
   /* rotation / window reshaping across a framing tier: put
      the camera back in the Jesse home framing (or refit the
      open panel). Same-tier resizes (mobile URL bar) never
@@ -7337,6 +9413,8 @@ window.addEventListener("resize",function(){
     camGoal.el=h.el;camGoal.r=h.r;
   }else if(mode==="station"&&station){
     openStation(station.key);
+  }else if(typeof laptopOpen!=="undefined"&&laptopOpen){
+    flyTo(laptopCamDest(),1.0);
   }else{
     goHome();
   }
