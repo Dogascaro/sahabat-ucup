@@ -1,0 +1,4195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Warkop Sahabat Ucup — a chill corner of Discord</title>
+<meta name="description" content="A little Indonesian warkop at night, home of the Sahabat Ucup Discord community. Come as a guest, stay as a friend.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url("assets/bricolage.woff2") format("woff2");
+  font-weight:500 800;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("assets/plexmono-500.woff2") format("woff2");
+  font-weight:500;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("assets/plexmono-600.woff2") format("woff2");
+  font-weight:600;font-display:swap}
+</style>
+<style>
+:root{
+  --ink:#f6efdd; --amber:#ffb454; --green:#4cc96f; --cyan:#35d0e6; --pink:#ff5da2;
+  --discord:#5865f2;
+  --bottom-pad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:#000;color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
+#scene{position:fixed;inset:0;touch-action:none;cursor:grab}
+#scene:active{cursor:grabbing}
+#scene canvas{display:block}
+
+
+.kbd-nav{position:fixed;top:10px;left:10px;z-index:60;display:flex;gap:8px;flex-wrap:wrap;
+  max-width:calc(100vw - 20px);pointer-events:none}
+.kbd-nav button,.kbd-nav a{font-family:inherit;font-weight:700;font-size:14px;color:transparent;
+  background:transparent;border:1px solid transparent;border-radius:999px;
+  padding:10px 16px;min-height:44px;cursor:pointer;text-decoration:none;
+  display:inline-flex;align-items:center}
+.kbd-nav:focus-within{pointer-events:auto}
+.kbd-nav:focus-within button,.kbd-nav:focus-within a{color:#fff;background:rgba(8,10,16,.92);
+  border-color:rgba(255,255,255,.5)}
+.kbd-nav button:focus-visible,.kbd-nav a:focus-visible{outline:2px solid #7CFC9A;outline-offset:2px}
+
+/* ---- loader: Mondo's own loading design (loading-final.html),
+   variant v2+v3 — breathing/blinking pixel logo, cigarette ember +
+   rising smoke, orbiting pixels, falling stars, floating stage,
+   hopping pixel blocks, percent. Wired via window.setProgress. ---- */
+#loader{position:fixed;inset:0;z-index:50;background:#000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;
+  padding:24px;text-align:center;transition:opacity .9s ease;overflow:hidden}
+#loader.gone{opacity:0;pointer-events:none}
+.ld-stage{position:relative;width:min(72vw,340px);aspect-ratio:1;
+  animation:ld-float 4s ease-in-out infinite}
+.ld-glow{position:absolute;inset:-18%;z-index:-1;
+  background:radial-gradient(circle,rgba(40,130,220,.45),transparent 62%);
+  animation:ld-glow 2.8s ease-in-out infinite}
+@keyframes ld-glow{50%{opacity:.55;transform:scale(1.06)}}
+.ld-char{position:absolute;inset:0;animation:ld-breathe 2.8s ease-in-out infinite;
+  transform-origin:50% 100%}
+.ld-char img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.ld-lid{opacity:0;animation:ld-blink 3.6s steps(1) infinite}
+.ld-puff{position:absolute;left:36.5%;top:33.5%;width:2.4%;aspect-ratio:1;
+  background:#e8ecef;opacity:0;animation:ld-smoke 2.4s steps(14) infinite}
+.ld-ember{position:absolute;left:37.4%;top:34%;width:2%;aspect-ratio:1;background:#ffb62e;
+  box-shadow:0 0 10px 3px #ff7a1a;animation:ld-ember 1.2s steps(3) infinite alternate}
+.ld-orb{position:absolute;left:50%;top:68%;width:14px;height:14px;margin:-7px;z-index:2}
+.ld-star{position:fixed;top:0;width:4px;height:4px;background:#fff;
+  animation:ld-fall linear infinite;pointer-events:none}
+.ld-bar{display:flex;gap:12px;height:14px}
+.ld-bar b{width:12px;height:12px;background:#3b8cff;animation:ld-hop .9s steps(4) infinite}
+.ld-bar b:nth-of-type(2){animation-delay:.15s;background:#2fd0e0}
+.ld-bar b:nth-of-type(3){animation-delay:.3s;background:#48c96b}
+#loader-pct{font:700 22px ui-monospace,Menlo,Consolas,monospace;color:#dfe8d8;
+  font-variant-numeric:tabular-nums;max-width:88vw}
+#loader.failed .ld-stage{opacity:.55}
+#loader.failed .ld-bar{display:none}
+#loader.failed #loader-pct{font:600 15px/1.5 "Bricolage Grotesque",system-ui,sans-serif;color:#e8e4da}
+#loader .fail-join{display:none;background:var(--discord);color:#fff;text-decoration:none;
+  font-weight:700;font-size:16px;padding:14px 26px;border-radius:999px;min-height:52px}
+#loader.failed .fail-join{display:inline-flex;align-items:center}
+@keyframes ld-breathe{50%{transform:translateY(-6px) scale(1.012,1.018)}}
+@keyframes ld-blink{0%,92%{opacity:0}93%,97%{opacity:1}98%{opacity:0}}
+@keyframes ld-ember{from{opacity:.45}to{opacity:1}}
+@keyframes ld-smoke{
+  0%{opacity:0;transform:translate(0,0)}
+  12%{opacity:.95;transform:translate(-120%,-60%)}
+  35%{opacity:.85;transform:translate(-420%,-260%) scale(1.3)}
+  55%{opacity:.7;transform:translate(-260%,-500%) scale(1.6)}
+  75%{opacity:.45;transform:translate(-520%,-720%) scale(2)}
+  100%{opacity:0;transform:translate(-340%,-1000%) scale(2.4)}}
+@keyframes ld-fall{from{transform:translateY(-10vh)}to{transform:translateY(110vh)}}
+@keyframes ld-float{50%{translate:0 -18px;rotate:3deg}}
+@keyframes ld-hop{40%{transform:translateY(-10px)}}
+@media (prefers-reduced-motion:reduce){
+  .ld-char,.ld-puff,.ld-lid,.ld-stage,.ld-star,.ld-bar b,.ld-glow{animation:none!important}
+  .ld-star{display:none}
+  #loader{transition:none}
+}
+
+/* YouTube screens glued onto the billboard / TV surfaces.
+   pointer-events:none so orbit drags pass straight through them. */
+#yt-layer{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+#yt-layer iframe{position:absolute;left:0;top:0;border:0;background:transparent;
+  pointer-events:none;opacity:0;visibility:hidden;transform-origin:0 0;
+  will-change:transform;transition:none;backface-visibility:hidden}
+#yt-billboard{width:640px;height:360px}
+#yt-tv{width:640px;height:480px}
+/* mute/unmute ICON projected onto the billboard top-right corner,
+   above the video — speaker+slash when muted, speaker+waves when on */
+#mute-pill{position:absolute;left:0;top:0;width:96px;height:96px;display:none;
+  align-items:center;justify-content:center;border-radius:50%;
+  color:#0c1a10;background:#ff5d5d;
+  box-shadow:0 0 26px rgba(255,93,93,.75);pointer-events:none;
+  transform-origin:0 0;will-change:transform;transition:none;backface-visibility:hidden}
+#mute-pill.on{background:#39ff6a;box-shadow:0 0 26px rgba(57,255,106,.75)}
+#mute-pill svg{width:60px;height:60px;display:block}
+#mute-pill .waves{display:none}
+#mute-pill.on .waves{display:block}
+#mute-pill.on .slash{display:none}
+
+</style>
+</head>
+<body>
+<div id="scene" role="img" aria-label="3D scene: a little Indonesian warkop at night with Ucup standing out front. Drag to look around, and tap the about, menu and join sections on the standing banner in the foreground to explore. Tap the Sahabat Ucup logo at the top of that banner to tidy every item back to its place."></div>
+
+
+<div id="yt-layer" aria-hidden="true">
+  <iframe id="yt-billboard" title="Sahabat Ucup billboard video" tabindex="-1"
+    src="https://www.youtube-nocookie.com/embed/UP5KgoYdA9E?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=UP5KgoYdA9E&amp;start=11&amp;controls=0&amp;playsinline=1&amp;rel=0&amp;modestbranding=1&amp;iv_load_policy=3&amp;cc_load_policy=0&amp;enablejsapi=1"
+    allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+  <iframe id="yt-tv" title="Sahabat Ucup TV video" tabindex="-1"
+    src="https://www.youtube-nocookie.com/embed/I7EHWV-0ark?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=I7EHWV-0ark&amp;controls=0&amp;playsinline=1&amp;rel=0&amp;modestbranding=1&amp;iv_load_policy=3&amp;cc_load_policy=0&amp;enablejsapi=1"
+    allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+  <div id="mute-pill"><svg viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M10 26v12h9l14 12V14L19 26z" fill="#0c1a10"/>
+    <g class="slash" stroke="#0c1a10" stroke-width="6" stroke-linecap="round">
+      <line x1="40" y1="24" x2="54" y2="40"/><line x1="54" y1="24" x2="40" y2="40"/>
+    </g>
+    <g class="waves" fill="none" stroke="#0c1a10" stroke-width="5.5" stroke-linecap="round">
+      <path d="M41 24a11 11 0 0 1 0 16"/><path d="M48 18a19 19 0 0 1 0 28"/>
+    </g>
+  </svg></div>
+</div>
+
+<nav class="kbd-nav" aria-label="Warkop banner">
+  <button type="button" id="kbd-reset">Rapikan item</button>
+  <button type="button" data-station="about">About</button>
+  <button type="button" data-station="menu">Menu</button>
+  <button type="button" data-station="join">Join</button>
+  <button type="button" id="kbd-back">Back</button>
+  <a href="https://discord.gg/MXEwKHPEuQ" target="_blank" rel="noopener">Join the Discord</a>
+</nav>
+
+<div id="loader">
+  <div class="ld-stage" aria-hidden="true"><div class="ld-glow"></div>
+    <div class="ld-char" id="ld-char">
+      <img src="assets/loading-logo.webp" alt="">
+      <img class="ld-lid" src="assets/loading-lid.webp" alt="">
+      <i class="ld-ember"></i>
+    </div>
+  </div>
+  <div class="ld-bar" role="progressbar" aria-label="Memuat" aria-valuemin="0"
+    aria-valuemax="100" aria-valuenow="0" id="loader-bar"><b></b><b></b><b></b></div>
+  <div id="loader-pct">0%</div>
+  <a class="fail-join" href="https://discord.gg/MXEwKHPEuQ" target="_blank" rel="noopener">Join the Discord instead</a>
+</div>
+
+<script src="assets/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var DISCORD="https://discord.gg/MXEwKHPEuQ";
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var loader=document.getElementById("loader");
+var loaderPct=document.getElementById("loader-pct");
+var loaderBar=document.getElementById("loader-bar");
+var started=false,entered=false,enterScheduled=false,loaderStart=performance.now();
+/* Mondo's loading: smoke puffs, falling stars, orbiting pixels.
+   Real asset progress drives it through window.setProgress(0..100),
+   exactly the API his loading HTML exposes. */
+window.setProgress=function(n){
+  n=Math.max(0,Math.min(100,n));
+  loaderPct.textContent=Math.floor(n)+"%";
+  loaderBar.setAttribute("aria-valuenow",Math.round(n));
+};
+(function(){
+  var charEl=document.getElementById("ld-char");
+  var stage=charEl.parentNode;
+  for(var i=0;i<10;i++){
+    var puff=document.createElement("i");puff.className="ld-puff";
+    puff.style.animationDelay=(-i*0.24)+"s";charEl.appendChild(puff);
+  }
+  if(reduced)return;
+  for(var j=0;j<30;j++){
+    var star=document.createElement("i");star.className="ld-star";
+    star.style.cssText="left:"+(Math.random()*100)+"vw;opacity:"+(0.2+Math.random()*0.6)+
+      ";animation-duration:"+(2+Math.random()*4)+"s;animation-delay:"+(-Math.random()*6)+"s";
+    loader.appendChild(star);
+  }
+  var orbs=[];
+  for(var k=0;k<10;k++){
+    var orb=document.createElement("i");orb.className="ld-orb";
+    stage.appendChild(orb);orbs.push(orb);
+  }
+  (function spin(t){
+    if(entered)return;
+    var R=stage.clientWidth*0.46;
+    orbs.forEach(function(o,i){
+      var a=t/450-i*0.22,x=Math.cos(a)*R,y=Math.sin(a)*R*0.24;
+      o.style.transform="translate("+x+"px,"+(y-x*0.18)+"px) scale("+(1-i*0.07)+")";
+      o.style.zIndex=Math.sin(a)>0?2:-1;
+      o.style.background=i%2?"#48c96b":"#3b8cff";
+      o.style.opacity=1-i*0.08;
+    });
+    requestAnimationFrame(spin);
+  })(0);
+})();
+function enterScene(){
+  if(entered)return;
+  entered=true;started=true;
+  if(typeof clock!=="undefined"&&clock)clock.getDelta();
+  loader.classList.add("gone");
+  setTimeout(function(){loader.style.display="none";},1000);
+  /* one gentle sweep over the standing banner's sections so
+     first-time visitors notice they can be tapped */
+  standIntroPulse();
+}
+function failLoad(msg){loader.classList.add("failed");loaderPct.textContent=msg;}
+if(typeof THREE==="undefined"){failLoad("The 3D scene could not start on this device. You can still pull up a stool on Discord.");return;}
+var container=document.getElementById("scene");
+var renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:"high-performance"});}
+catch(e){failLoad("WebGL is not available on this device, so the warkop cannot open in 3D here. You can still join us on Discord.");return;}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.22;
+container.appendChild(renderer.domElement);
+var scene=new THREE.Scene();
+scene.background=new THREE.Color(0x000000);
+scene.fog=new THREE.Fog(0x000000,20,48);
+var camera=new THREE.PerspectiveCamera(42,window.innerWidth/window.innerHeight,0.1,100);
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function smooth(t){return t*t*(3-2*t);}
+function easeInOut(t){return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;}
+/* canvas textures that redraw once webfonts (and images) arrive */
+var redrawables=[];
+function canvasTex(w,h,draw){
+  var c=document.createElement("canvas");c.width=w;c.height=h;
+  var g=c.getContext("2d");
+  draw(g,w,h);
+  var t=new THREE.CanvasTexture(c);
+  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  redrawables.push(function(){g.clearRect(0,0,w,h);draw(g,w,h);t.needsUpdate=true;});
+  return t;
+}
+function redrawAll(){redrawables.forEach(function(f){f();});}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(redrawAll);
+function std(color,rough,metal){
+  return new THREE.MeshStandardMaterial({color:color,roughness:rough==null?0.85:rough,metalness:metal||0});
+}
+function box(w,h,d,mat,x,y,z){
+  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;return m;
+}
+function cyl(rt,rb,h,mat,x,y,z,seg){
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||20),mat);
+  m.position.set(x||0,y||0,z||0);m.castShadow=true;m.receiveShadow=true;return m;
+}
+function roundRect(g,x,y,w,h,r){
+  g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
+}
+var softDot=canvasTex(64,64,function(g){
+  var r=g.createRadialGradient(32,32,2,32,32,30);
+  r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(0.4,"rgba(255,255,255,.55)");
+  r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,64,64);
+});
+var logoImg=new Image();logoImg.src="assets/logo.png";logoImg.onload=redrawAll;
+var qrImg=new Image();qrImg.src="assets/qr.png";qrImg.onload=redrawAll;
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0x8fb6ff,0x141a12,0.5));
+var moon=new THREE.DirectionalLight(0xa9c6ff,0.8);
+moon.position.set(-7,10,4);moon.castShadow=true;
+moon.shadow.mapSize.set(1024,1024);
+moon.shadow.camera.left=-9;moon.shadow.camera.right=9;
+moon.shadow.camera.top=9;moon.shadow.camera.bottom=-9;
+moon.shadow.camera.far=32;moon.shadow.bias=-0.0006;
+scene.add(moon);
+var warm=new THREE.PointLight(0xffb454,26,11,1.9);
+warm.position.set(0,2.05,1.35);scene.add(warm);
+var frontGlow=new THREE.PointLight(0xffc98a,11,10,2);
+frontGlow.position.set(0.6,2.2,4.8);scene.add(frontGlow);
+var neonGlow=new THREE.PointLight(0x3d8bff,7,7,2);
+neonGlow.position.set(0,2.7,3.1);scene.add(neonGlow);
+
+/* ground: Mondo's dirt texture (tanah.jpg, night-graded and
+   compressed for phones) mirror-tiled so the puddles, stones
+   and leaves repeat without a visible seam, then dissolved
+   into the black void by a radial fade overlay. The gradient
+   canvas below is only the placeholder until the photo loads. */
+var groundTex=canvasTex(512,512,function(g,w,h){
+  var r=g.createRadialGradient(256,256,20,256,256,256);
+  r.addColorStop(0,"#2a2140");r.addColorStop(0.35,"#1d1b3a");
+  r.addColorStop(0.62,"#12262e");r.addColorStop(0.85,"#05070d");r.addColorStop(1,"#000000");
+  g.fillStyle=r;g.fillRect(0,0,w,h);
+  for(var i=0;i<2200;i++){
+    g.fillStyle="rgba(255,255,255,"+(Math.random()*0.06)+")";
+    g.fillRect(Math.random()*w,Math.random()*h,1.6,1.6);
+  }
+});
+var groundMat=new THREE.MeshStandardMaterial({map:groundTex,
+  roughness:0.92,metalness:0});
+var ground=new THREE.Mesh(new THREE.CircleGeometry(30,56),groundMat);
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+new THREE.TextureLoader().load("assets/tanah.jpg",function(tex){
+  tex.colorSpace=THREE.SRGBColorSpace;
+  tex.wrapS=THREE.MirroredRepeatWrapping;
+  tex.wrapT=THREE.MirroredRepeatWrapping;
+  /* circle UVs span the 60 m diameter: 15x27 tiles makes one
+     photo tile ~4.0 x 2.2 m, keeping its 16:9 proportions so
+     stones and leaves stay a believable size */
+  tex.repeat.set(15,27);
+  tex.anisotropy=8;
+  groundMat.map=tex;
+  groundMat.bumpMap=tex;groundMat.bumpScale=0.04;
+  groundMat.color.set(0xd8cbb8);
+  groundMat.needsUpdate=true;
+});
+/* radial black fade: the dirt is a diorama island in the
+   black void, Jesse's Ramen style — clear over the warkop
+   yard (radius ~6 m, the same radius the item physics keeps
+   everything inside), melting to fully black by ~14 m so the
+   home framing sits in huge negative space */
+var voidFadeTex=canvasTex(256,256,function(g,w,h){
+  var r=g.createRadialGradient(128,128,10,128,128,128);
+  r.addColorStop(0,"#000000");r.addColorStop(0.20,"#000000");
+  r.addColorStop(0.27,"#5a5a5a");r.addColorStop(0.36,"#c8c8c8");
+  r.addColorStop(0.48,"#ffffff");r.addColorStop(1,"#ffffff");
+  g.fillStyle=r;g.fillRect(0,0,w,h);
+});
+var voidFade=new THREE.Mesh(new THREE.CircleGeometry(30,56),
+  new THREE.MeshBasicMaterial({color:0x000000,transparent:true,
+    alphaMap:voidFadeTex,depthWrite:false}));
+voidFade.rotation.x=-Math.PI/2;voidFade.position.y=0.008;
+voidFade.renderOrder=1;scene.add(voidFade);
+var pool=new THREE.Mesh(new THREE.CircleGeometry(3.4,40),
+  new THREE.MeshBasicMaterial({map:softDot,color:0xff9d45,transparent:true,opacity:0.24,depthWrite:false}));
+pool.rotation.x=-Math.PI/2;pool.position.set(0,0.014,2.4);pool.scale.set(1.25,0.8,1);
+pool.renderOrder=2;scene.add(pool);
+/* big typography lying flat on the ground, in-world */
+var groundWordTex=canvasTex(2048,280,function(g,w,h){
+  g.clearRect(0,0,w,h);
+  g.textAlign="center";g.textBaseline="middle";
+  g.font="800 188px 'Bricolage Grotesque',Arial,sans-serif";
+  g.strokeStyle="rgba(255,180,84,.58)";g.lineWidth=3;
+  g.strokeText("BAHAYA LATEN",w/2,h/2);
+  g.fillStyle="rgba(255,180,84,.13)";
+  g.fillText("BAHAYA LATEN",w/2,h/2);
+});
+/* placed like Jesse's ground lettering: front-right of the
+   shop, flat and foreshortened, baseline sloping down-right
+   ~10 degrees from the home camera (desktop bbox x 0.59-0.73,
+   y 0.66-0.72 of frame; Jesse: x 0.595-0.69, y 0.649-0.69).
+   On portrait/tablet screens that spot falls off the right
+   edge, so the lettering slides left into the foreground
+   there and stays fully readable (portrait bbox x 0.31-0.79,
+   y 0.76-0.80, clear of the chalkboard); it re-places when
+   a resize crosses a tier. */
+var groundWord=new THREE.Mesh(new THREE.PlaneGeometry(2.8,0.39),
+  new THREE.MeshBasicMaterial({map:groundWordTex,transparent:true,depthWrite:false}));
+groundWord.rotation.x=-Math.PI/2;groundWord.renderOrder=3;
+scene.add(groundWord);
+function placeGroundWord(){
+  var a=window.innerWidth/window.innerHeight;
+  if(a<0.75){
+    groundWord.position.set(-1.6,0.026,4.2);
+    groundWord.rotation.z=-0.6;groundWord.scale.set(0.68,0.68,1);
+  }else if(a<1.1){
+    groundWord.position.set(0.2,0.026,4.3);
+    groundWord.rotation.z=-0.7;groundWord.scale.set(0.95,0.95,1);
+  }else{
+    groundWord.position.set(1.95,0.026,3.6);
+    groundWord.rotation.z=-0.9;groundWord.scale.set(1,1,1);
+  }
+}
+placeGroundWord();
+/* stars + fireflies only — no buildings, no skyline */
+(function(){
+  var n=380,pos=new Float32Array(n*3);
+  for(var i=0;i<n;i++){
+    var a=Math.random()*Math.PI*2,e=0.2+Math.random()*1.2,r=36;
+    pos[i*3]=Math.cos(a)*Math.cos(e)*r;pos[i*3+1]=Math.sin(e)*r;
+    pos[i*3+2]=Math.sin(a)*Math.cos(e)*r;
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(geo,new THREE.PointsMaterial({map:softDot,color:0xcfe0ff,
+    size:0.13,transparent:true,opacity:0.8,depthWrite:false,fog:false})));
+})();
+var fireflies,fireBase=[];
+(function(){
+  var n=46,pos=new Float32Array(n*3);
+  for(var i=0;i<n;i++){
+    var x=(Math.random()-0.5)*12,y=0.35+Math.random()*2.1,z=-2.5+Math.random()*8;
+    fireBase.push([x,y,z,Math.random()*Math.PI*2]);
+    pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  fireflies=new THREE.Points(geo,new THREE.PointsMaterial({map:softDot,color:0xb8ff9d,
+    size:0.09,transparent:true,opacity:0.8,depthWrite:false,blending:THREE.AdditiveBlending}));
+  scene.add(fireflies);
+})();
+
+/* banner over the old "WARUNG MAKAN" sign — Sahabat Ucup logo + lettering */
+var bannerTex=canvasTex(1640,328,function(g,w,h){
+  g.fillStyle="#0a1428";g.fillRect(0,0,w,h);
+  g.strokeStyle="rgba(76,201,111,.9)";g.lineWidth=6;
+  roundRect(g,16,16,w-32,h-32,26);g.stroke();
+  /* measure first, then place logo + lettering as one centered group */
+  g.font="800 80px 'Bricolage Grotesque',Arial,sans-serif";
+  var sahabatW=g.measureText("SAHABAT ").width;
+  var ucupW=g.measureText("UCUP").width;
+  g.font="800 130px 'Bricolage Grotesque',Arial,sans-serif";
+  var textW=Math.max(g.measureText("WARKOP").width,sahabatW+ucupW);
+  var logoS=264,gap=46;
+  var startX=(w-(logoS+gap+textW))/2;
+  var textX=startX+logoS+gap;
+  if(logoImg.complete&&logoImg.naturalWidth>0){
+    g.save();g.shadowColor="rgba(61,139,255,.8)";g.shadowBlur=26;
+    g.drawImage(logoImg,startX,(h-logoS)/2,logoS,logoS);g.restore();
+  }
+  g.textAlign="left";g.textBaseline="middle";
+  g.shadowColor="#ffb454";g.shadowBlur=36;g.fillStyle="#ffd9a0";
+  g.font="800 130px 'Bricolage Grotesque',Arial,sans-serif";
+  g.fillText("WARKOP",textX,h/2-60);
+  g.shadowColor="#3d8bff";g.shadowBlur=28;g.fillStyle="#bfe0ff";
+  g.font="800 80px 'Bricolage Grotesque',Arial,sans-serif";
+  g.fillText("SAHABAT ",textX,h/2+76);
+  g.shadowColor="#4cc96f";g.fillStyle="#c9f5d6";
+  g.fillText("UCUP",textX+sahabatW,h/2+76);
+  g.shadowBlur=0;
+  /* lipatan banner: printed vinyl/cloth folds, not a stiff board.
+     Soft vertical fold shading (aligned with the geometry wave
+     below: 7 folds across), diagonal creases, a horizontal fold
+     line, edge grime and corner grommets where the ties pull. */
+  for(var fi=0;fi<7;fi++){
+    var fx=fi*(w/7);
+    var fg=g.createLinearGradient(fx,0,fx+w/7,0);
+    fg.addColorStop(0,"rgba(0,0,0,.34)");
+    fg.addColorStop(0.32,"rgba(255,255,255,.13)");
+    fg.addColorStop(0.55,"rgba(0,0,0,.05)");
+    fg.addColorStop(0.82,"rgba(0,0,0,.26)");
+    fg.addColorStop(1,"rgba(0,0,0,.34)");
+    g.fillStyle=fg;g.fillRect(fx,0,w/7+1,h);
+  }
+  g.strokeStyle="rgba(255,255,255,.10)";g.lineWidth=3;
+  for(var ci=0;ci<9;ci++){
+    var cx0=(ci*197)%w;
+    g.beginPath();g.moveTo(cx0,h);
+    g.lineTo(cx0+120+(ci%3)*60,0);g.stroke();
+  }
+  var hg=g.createLinearGradient(0,h*0.44,0,h*0.56);
+  hg.addColorStop(0,"rgba(0,0,0,0)");hg.addColorStop(0.5,"rgba(0,0,0,.20)");
+  hg.addColorStop(1,"rgba(255,255,255,.07)");
+  g.fillStyle=hg;g.fillRect(0,h*0.44,w,h*0.12);
+  var eg=g.createLinearGradient(0,h-46,0,h);
+  eg.addColorStop(0,"rgba(0,0,0,0)");eg.addColorStop(1,"rgba(0,0,0,.38)");
+  g.fillStyle=eg;g.fillRect(0,h-46,w,46);
+  [[44,44],[w-44,44],[44,h-44],[w-44,h-44]].forEach(function(p){
+    g.beginPath();g.arc(p[0],p[1],12,0,Math.PI*2);
+    g.fillStyle="#aab0b8";g.fill();
+    g.lineWidth=4;g.strokeStyle="#5c636c";g.stroke();
+    g.beginPath();g.arc(p[0],p[1],5,0,Math.PI*2);
+    g.fillStyle="#0a1428";g.fill();
+  });
+});
+/* cloth geometry: sagging between the tie points, vertical fold
+   waves that loosen toward the free bottom edge, curled bottom
+   corners — a tied vinyl banner, never a rigid board */
+var banner=new THREE.Group();
+var bannerGeo=new THREE.PlaneGeometry(3.92,0.78,56,14);
+(function(){
+  var pos=bannerGeo.attributes.position;
+  for(var i=0;i<pos.count;i++){
+    var px=pos.getX(i),py=pos.getY(i);
+    var u=px/3.92+0.5,v=py/0.78+0.5; /* u across, v bottom..top */
+    var sag=Math.sin(u*Math.PI);
+    var fold=Math.sin(u*Math.PI*2*7+0.6)*0.034*(1.18-v*0.55)
+      +Math.sin(u*Math.PI*2*13+2.1)*0.011*(1.1-v*0.4);
+    var belly=sag*0.075*(1.05-v*0.45);
+    var curl=Math.pow(Math.abs(u-0.5)*2,6)*Math.pow(1-v,2)*0.09;
+    pos.setY(i,py-0.055*sag*(0.45+v*0.75));
+    pos.setZ(i,fold+belly+curl);
+  }
+  bannerGeo.computeVertexNormals();
+})();
+var bannerBack=new THREE.Mesh(bannerGeo,
+  new THREE.MeshStandardMaterial({color:0x14263f,roughness:0.85,
+    side:THREE.DoubleSide}));
+bannerBack.position.z=-0.016;banner.add(bannerBack);
+var bannerFace=new THREE.Mesh(bannerGeo,
+  new THREE.MeshStandardMaterial({map:bannerTex,emissive:0xffffff,
+    emissiveMap:bannerTex,emissiveIntensity:0.82,roughness:0.62,
+    side:THREE.DoubleSide}));
+bannerFace.castShadow=true;banner.add(bannerFace);
+/* tie ropes from the grommet corners back to the building */
+var ropeMat=std(0xd8cdb4,0.95);
+[[-1.88,0.34,-1.7,0.26,-0.62],[1.88,0.34,1.7,0.26,-0.62],
+ [-1.88,-0.42,-1.7,-0.78,-0.72],[1.88,-0.42,1.7,-0.78,-0.72]
+].forEach(function(r){
+  var a=new THREE.Vector3(r[0],r[1],0.01);
+  var b=new THREE.Vector3(r[2],r[3],r[4]);
+  var mid=a.clone().lerp(b,0.5);mid.y-=0.045;
+  var rope=new THREE.Mesh(new THREE.TubeGeometry(
+    new THREE.QuadraticBezierCurve3(a,mid,b),12,0.011,6),ropeMat);
+  banner.add(rope);
+});
+banner.position.set(0,2.58,2.04);
+scene.add(banner);
+[-1.7,1.7].forEach(function(px){
+  var strut=box(0.05,0.05,0.55,std(0x4a3220,0.9),px,2.82,1.78);
+  scene.add(strut);
+});
+
+/* string lights */
+var bulbColors=[0xffc98a,0xffb454,0x9fd0ff,0xa9e8b8];
+var bulbGeo=new THREE.SphereGeometry(0.045,10,8);
+var wireMat=new THREE.LineBasicMaterial({color:0x11131c});
+function stringLights(a,b,sag,count){
+  var pts=[];
+  for(var i=0;i<=24;i++){
+    var t=i/24,p=new THREE.Vector3().lerpVectors(a,b,t);
+    p.y-=Math.sin(t*Math.PI)*sag;pts.push(p);
+  }
+  scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),wireMat));
+  for(var j=1;j<count;j++){
+    var t2=j/count,p2=new THREE.Vector3().lerpVectors(a,b,t2);
+    p2.y-=Math.sin(t2*Math.PI)*sag+0.07;
+    var c=bulbColors[j%bulbColors.length];
+    var bulb=new THREE.Mesh(bulbGeo,new THREE.MeshStandardMaterial({
+      color:c,emissive:c,emissiveIntensity:2.4,roughness:0.4}));
+    bulb.position.copy(p2);scene.add(bulb);
+    var halo=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,color:c,
+      transparent:true,opacity:0.35,depthWrite:false,blending:THREE.AdditiveBlending}));
+    halo.scale.set(0.34,0.34,1);halo.position.copy(p2);scene.add(halo);
+  }
+}
+var poleMat=std(0x2c2118,0.9);
+[[-3.6,3.4],[3.6,3.4]].forEach(function(p){
+  scene.add(cyl(0.035,0.045,3.15,poleMat,p[0],1.57,p[1],10));
+});
+stringLights(new THREE.Vector3(-3.6,3.12,3.4),new THREE.Vector3(-1.92,2.95,2.1),0.34,7);
+stringLights(new THREE.Vector3(3.6,3.12,3.4),new THREE.Vector3(1.92,2.95,2.1),0.34,7);
+stringLights(new THREE.Vector3(-3.6,3.12,3.4),new THREE.Vector3(3.6,3.12,3.4),0.55,15);
+
+var woodMat=std(0x6b4a2c,0.85),darkWood=std(0x4a3220,0.9);
+var snackMats=[std(0xd9903a,0.7),std(0xb96a28,0.7),std(0xe8b45a,0.7),std(0x9c5a24,0.7)];
+var snackGeo=new THREE.SphereGeometry(0.055,10,8);
+
+/* etalase gorengan (glass snack case), front-left */
+var etalase=new THREE.Group();
+etalase.add(box(1.15,0.06,0.62,woodMat,0,0.78,0));
+[[-0.52,-0.26],[0.52,-0.26],[-0.52,0.26],[0.52,0.26]].forEach(function(p){
+  etalase.add(box(0.06,0.78,0.06,darkWood,p[0],0.39,p[1]));
+});
+etalase.add(box(1.06,0.05,0.54,std(0x8a8f96,0.35,0.7),0,0.84,0));
+var glass=new THREE.Mesh(new THREE.BoxGeometry(1.06,0.52,0.54),
+  new THREE.MeshStandardMaterial({color:0xbfe0ff,transparent:true,opacity:0.16,
+    roughness:0.08,metalness:0,depthWrite:false,side:THREE.DoubleSide}));
+glass.position.y=1.12;glass.renderOrder=5;glass.userData.noOcclude=true;etalase.add(glass);
+var frameMat=std(0xb9c0c8,0.3,0.8);
+[[0,1.39,0.28,1.08,0.04,0.04],[0,1.39,-0.28,1.08,0.04,0.04],
+ [0,0.87,0.28,1.08,0.04,0.04],[0,0.87,-0.28,1.08,0.04,0.04]].forEach(function(f){
+  etalase.add(box(f[3],f[4],f[5],frameMat,f[0],f[1],f[2]));
+});
+[[-0.53,0.27],[0.53,0.27],[-0.53,-0.27],[0.53,-0.27]].forEach(function(p){
+  etalase.add(box(0.04,0.54,0.04,frameMat,p[0],1.13,p[1]));
+});
+etalase.add(box(1.0,0.025,0.48,std(0xd8dde2,0.4,0.5),0,1.13,0));
+for(var si=0;si<26;si++){
+  var shelf=si<14?0.90:1.17;
+  var snack=new THREE.Mesh(snackGeo,snackMats[si%4]);
+  snack.scale.set(1.25,0.62,0.9);
+  snack.position.set(-0.42+(si%7)*0.14+(Math.random()-0.5)*0.03,shelf,
+    (si<14?-0.14:(si%2?0.13:-0.13))+(Math.random()-0.5)*0.05);
+  snack.rotation.y=Math.random()*3;snack.castShadow=true;
+  etalase.add(snack);
+}
+etalase.position.set(-2.12,0,1.72);etalase.rotation.y=0.38;
+scene.add(etalase);
+
+/* coffee cart with kettle, right side */
+var cart=new THREE.Group();
+cart.add(box(1.05,0.62,0.6,std(0x2456a8,0.6),0,0.62,0));
+cart.add(box(1.15,0.05,0.68,woodMat,0,0.96,0));
+var cartSignTex=canvasTex(512,176,function(g,w,h){
+  g.fillStyle="#f2e8d5";g.fillRect(0,0,w,h);
+  g.textAlign="center";g.fillStyle="#173a6e";
+  g.font="800 64px 'Bricolage Grotesque',Arial,sans-serif";
+  g.fillText("KOPI",w/2,78);
+  g.fillStyle="#2e7d46";g.font="700 40px 'Bricolage Grotesque',Arial,sans-serif";
+  g.fillText("TUBRUK",w/2,132);
+});
+var cartSign=new THREE.Mesh(new THREE.PlaneGeometry(0.96,0.33),
+  new THREE.MeshStandardMaterial({map:cartSignTex,roughness:0.7}));
+cartSign.position.set(0,0.66,0.345);cart.add(cartSign);
+[[-0.42],[0.42]].forEach(function(p){
+  var wheel=cyl(0.17,0.17,0.05,std(0x1c1c20,0.8),p[0],0.17,0.33,18);
+  wheel.rotation.x=Math.PI/2;cart.add(wheel);
+  cart.add(box(0.05,0.34,0.05,darkWood,p[0],0.17,-0.24));
+});
+var kettle=new THREE.Group();
+var kettleBody=new THREE.Mesh(new THREE.SphereGeometry(0.16,20,16),std(0xc8ccd2,0.25,0.9));
+kettleBody.scale.y=0.88;kettleBody.castShadow=true;kettle.add(kettleBody);
+kettle.add(cyl(0.055,0.075,0.07,std(0x8a8f96,0.3,0.9),0,0.15,0,14));
+var spout=cyl(0.018,0.032,0.2,std(0xc8ccd2,0.25,0.9),0.17,0.05,0,10);
+spout.rotation.z=-0.85;kettle.add(spout);
+var handle=new THREE.Mesh(new THREE.TorusGeometry(0.11,0.016,8,20,Math.PI),std(0x222226,0.7));
+handle.position.y=0.1;kettle.add(handle);
+kettle.position.set(-0.24,1.2,0.05);cart.add(kettle);
+cart.add(cyl(0.14,0.16,0.09,std(0x333338,0.6,0.4),-0.24,1.03,0.05,18));
+var flame=new THREE.Mesh(new THREE.ConeGeometry(0.07,0.09,14),
+  new THREE.MeshBasicMaterial({color:0x5aa2ff,transparent:true,opacity:0.75}));
+flame.position.set(-0.24,1.0,0.05);cart.add(flame);
+var cartCups=[];
+for(var ci=0;ci<3;ci++){
+  var cup=cyl(0.045,0.035,0.07,std(0xf5f2ea,0.4),0.18+ci*0.15,1.02,0.14-(ci%2)*0.2,14);
+  cart.add(cup);cartCups.push(cup);
+  cart.add(cyl(0.04,0.04,0.012,std(0x2a1608,0.35),cup.position.x,1.052,cup.position.z,14));
+}
+cart.position.set(3.0,0,0.7);cart.rotation.y=-0.52;
+scene.add(cart);
+var steam,steamData=[];
+(function(){
+  var n=42,pos=new Float32Array(n*3);
+  for(var i=0;i<n;i++){steamData.push(Math.random());pos[i*3+1]=-10;}
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  steam=new THREE.Points(geo,new THREE.PointsMaterial({map:softDot,color:0xeaf2ff,
+    size:0.16,transparent:true,opacity:0.4,depthWrite:false}));
+  scene.add(steam);
+})();
+var kettleWorld=new THREE.Vector3();
+kettle.getWorldPosition(kettleWorld);
+
+/* wooden table group (GLB table + tabletop props land here) */
+var tableGroup=new THREE.Group();
+tableGroup.position.set(-0.85,0,3.3);tableGroup.rotation.y=0.12;
+scene.add(tableGroup);
+var plate=cyl(0.13,0.09,0.025,std(0xf5f2ea,0.4),-0.35,0.765,0.12,18);
+tableGroup.add(plate);
+for(var pi=0;pi<4;pi++){
+  var s2=new THREE.Mesh(snackGeo,snackMats[pi%4]);
+  s2.scale.set(1.2,0.6,0.9);
+  s2.position.set(-0.35+(pi%2-0.5)*0.11,0.80,0.12+(Math.floor(pi/2)-0.5)*0.11);
+  s2.castShadow=true;tableGroup.add(s2);
+}
+
+/* ---------- content stations: sticker-collage panels pasted on
+   the warkop walls (no billboards, no signpost). Buttons live
+   INSIDE the sticker surface, tapped via raycast UV. ---------- */
+var panelFaces=[];
+function panelBtn(action,x,y,w,h,cw,ch){
+  return {action:action,u0:x/cw,u1:(x+w)/cw,v0:1-(y+h)/ch,v1:1-y/ch};
+}
+/* deterministic pseudo-random so worn stickers look the same
+   every redraw (fonts/images arriving must not reshuffle damage) */
+function seedRand(seed){
+  var v=seed||7;
+  return function(){v=(v*16807)%2147483647;return (v-1)/2147483646;};
+}
+/* wear + damage inside a sticker's clipped body */
+function stickerWear(g,w,h,variant,seed){
+  var rnd=seedRand(seed),i;
+  for(i=0;i<90;i++){
+    g.fillStyle="rgba(0,0,0,"+(rnd()*0.22)+")";
+    g.fillRect(-w/2+rnd()*w,-h/2+rnd()*h,2.6,2.6);
+  }
+  for(i=0;i<26;i++){
+    g.fillStyle="rgba(255,255,255,"+(rnd()*0.16)+")";
+    g.fillRect(-w/2+rnd()*w,-h/2+rnd()*h,2.2,2.2);
+  }
+  if(variant==="faded"){
+    g.fillStyle="rgba(245,240,225,.34)";g.fillRect(-w/2,-h/2,w,h);
+    var fg=g.createLinearGradient(-w/2,-h/2,w/2,h/2);
+    fg.addColorStop(0,"rgba(255,255,255,.30)");fg.addColorStop(1,"rgba(255,255,255,0)");
+    g.fillStyle=fg;g.fillRect(-w/2,-h/2,w,h);
+  }else if(variant==="bubbled"){
+    for(i=0;i<9;i++){
+      var bx=-w/2+rnd()*w,by=-h/2+rnd()*h,br=10+rnd()*30;
+      var rg=g.createRadialGradient(bx-br*0.3,by-br*0.3,2,bx,by,br);
+      rg.addColorStop(0,"rgba(255,255,255,.42)");
+      rg.addColorStop(0.75,"rgba(255,255,255,.10)");
+      rg.addColorStop(1,"rgba(0,0,0,.18)");
+      g.fillStyle=rg;g.beginPath();g.arc(bx,by,br,0,Math.PI*2);g.fill();
+    }
+  }else if(variant==="scratch"){
+    g.strokeStyle="rgba(255,255,255,.4)";g.lineWidth=2;
+    for(i=0;i<12;i++){
+      var sx=-w/2+rnd()*w,sy=-h/2+rnd()*h;
+      g.beginPath();g.moveTo(sx,sy);
+      g.lineTo(sx+30+rnd()*90,sy+(rnd()-0.5)*36);g.stroke();
+    }
+  }
+}
+/* one sticker: white border, coloured body, content callback in
+   centred local coords, then damage (torn / peeling corner…). */
+function stickerLabel(g,cx,cy,w,h,rot,bg,variant,seed,content){
+  var bw=Math.max(9,Math.min(w,h)*0.055),r=Math.min(w,h)*0.13;
+  g.save();g.translate(cx,cy);g.rotate(rot||0);
+  g.save();
+  g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=16;g.shadowOffsetY=6;
+  g.fillStyle="#f7f3e8";roundRect(g,-w/2,-h/2,w,h,r);g.fill();
+  g.restore();
+  g.save();
+  roundRect(g,-w/2+bw,-h/2+bw,w-bw*2,h-bw*2,Math.max(4,r-bw));g.clip();
+  g.fillStyle=bg;g.fillRect(-w/2,-h/2,w,h);
+  if(content)content(g,w,h);
+  stickerWear(g,w,h,variant,seed);
+  g.restore();
+  if(variant==="torn"||variant==="torn2"){
+    /* realistic tear: a fibrous, irregular bite out of one corner.
+       The edge is a seeded random walk with micro-teeth and a
+       couple of deeper notches — never a clean geometric cut —
+       with layered paper strata, a shadowed inner lip and loose
+       fibre hairs sticking out of the rip. */
+    var rnd=seedRand(seed+3),sx=variant==="torn"?1:-1;
+    var biteW=w*(0.26+rnd()*0.1),biteH=h*(0.24+rnd()*0.12);
+    var edge=[],steps=17;
+    for(var i=0;i<=steps;i++){
+      var t=i/steps;
+      var ex=sx*w/2-sx*biteW*t;
+      var ey=h/2-biteH*(1-t);
+      /* bow the tear inward + random walk + occasional notch */
+      var bow=Math.sin(t*Math.PI)*Math.min(w,h)*0.045;
+      ex-=sx*bow*0.7;ey-=bow*0.7;
+      if(i>0&&i<steps){
+        ex+=(rnd()-0.5)*w*0.035;
+        ey+=(rnd()-0.5)*h*0.045;
+        if(rnd()>0.78){ex-=sx*w*0.03;ey-=h*0.025;}
+      }
+      edge.push([ex,ey]);
+    }
+    g.save();g.globalCompositeOperation="destination-out";
+    g.beginPath();
+    g.moveTo(edge[0][0],edge[0][1]);
+    for(var j=1;j<edge.length;j++)g.lineTo(edge[j][0],edge[j][1]);
+    g.lineTo(sx*w/2,h/2);g.closePath();g.fill();g.restore();
+    function strokeEdge(offX,offY,style,lw){
+      g.strokeStyle=style;g.lineWidth=lw;g.lineJoin="round";
+      g.beginPath();
+      g.moveTo(edge[0][0]+offX,edge[0][1]+offY);
+      for(var k=1;k<edge.length;k++)
+        g.lineTo(edge[k][0]+offX,edge[k][1]+offY);
+      g.stroke();
+    }
+    /* shadowed inner lip, then the pale paper core, then fibres */
+    strokeEdge(-sx*3,-3,"rgba(40,26,12,.45)",7);
+    strokeEdge(-sx*1.5,-1.5,"rgba(232,220,196,.95)",5);
+    strokeEdge(0,0,"rgba(255,252,240,.9)",2.2);
+    g.lineCap="round";
+    for(var f=0;f<edge.length-1;f++){
+      var hairs=2+Math.floor(rnd()*3);
+      for(var q=0;q<hairs;q++){
+        var hx=edge[f][0]+(rnd()-0.5)*8,hy=edge[f][1]+(rnd()-0.5)*8;
+        var ang=Math.atan2(1,sx)+(rnd()-0.5)*1.5;
+        var len=3+rnd()*9;
+        g.strokeStyle="rgba(250,244,226,"+(0.5+rnd()*0.45)+")";
+        g.lineWidth=1+rnd()*1.4;
+        g.beginPath();g.moveTo(hx,hy);
+        g.lineTo(hx+Math.cos(ang)*len,hy+Math.sin(ang)*len);
+        g.stroke();
+      }
+    }
+    /* paper crumbs clinging just inside the rip */
+    for(var c2=0;c2<14;c2++){
+      var ci=Math.floor(rnd()*(edge.length-1));
+      g.fillStyle="rgba(247,243,232,"+(0.35+rnd()*0.5)+")";
+      g.beginPath();
+      g.arc(edge[ci][0]-sx*(4+rnd()*16),edge[ci][1]-(4+rnd()*14),
+        1+rnd()*2.6,0,Math.PI*2);
+      g.fill();
+    }
+  }else if(variant==="peel"){
+    /* realistic peel: the corner lifts and curls. The fold line
+       is an irregular curve (not a straight diagonal), the flap
+       is the paper's pale back with a soft shadow under it, a
+       crease highlight along the fold and fibrous nicks where
+       the print layer has cracked. */
+    var prnd=seedRand(seed+5);
+    var pw=Math.min(w*0.26,h*0.34),ph=Math.min(h*0.3,w*0.4);
+    var fold=[];
+    for(var pi=0;pi<=10;pi++){
+      var pt=pi/10;
+      var fx2=w/2-pw+pw*pt+Math.sin(pt*Math.PI)*pw*0.16
+        +(pi>0&&pi<10?(prnd()-0.5)*7:0);
+      var fy2=-h/2+ph*pt-Math.sin(pt*Math.PI)*ph*0.1
+        +(pi>0&&pi<10?(prnd()-0.5)*7:0);
+      fold.push([fx2,fy2]);
+    }
+    g.save();g.globalCompositeOperation="destination-out";
+    g.beginPath();
+    g.moveTo(w/2,-h/2);
+    g.lineTo(fold[0][0],fold[0][1]);
+    for(var pj=1;pj<fold.length;pj++)g.lineTo(fold[pj][0],fold[pj][1]);
+    g.closePath();g.fill();g.restore();
+    /* curled flap: fold curve out to the reflected corner tip */
+    var tipX=w/2-pw*0.22,tipY=-h/2+ph*0.8;
+    function flapPath(offX,offY){
+      g.beginPath();
+      g.moveTo(fold[0][0]+offX,fold[0][1]+offY);
+      for(var k2=1;k2<fold.length;k2++)
+        g.lineTo(fold[k2][0]+offX,fold[k2][1]+offY);
+      g.quadraticCurveTo(w/2-pw*0.02+offX,-h/2+ph*0.42+offY,
+        tipX+offX,tipY+offY);
+      g.quadraticCurveTo(w/2-pw*0.52+offX,-h/2+ph*0.16+offY,
+        fold[0][0]+offX,fold[0][1]+offY);
+      g.closePath();
+    }
+    g.save();
+    g.shadowColor="rgba(20,12,4,.5)";g.shadowBlur=14;
+    g.shadowOffsetX=5;g.shadowOffsetY=9;
+    flapPath(0,0);g.fillStyle="#e9e0ca";g.fill();
+    g.restore();
+    var grad=g.createLinearGradient(w/2-pw,-h/2,tipX,tipY);
+    grad.addColorStop(0,"#fffdf4");
+    grad.addColorStop(0.55,"#f1e8d2");
+    grad.addColorStop(1,"#cbbd9c");
+    flapPath(0,0);g.fillStyle=grad;g.fill();
+    /* faint reversed print showing through the paper back */
+    g.save();flapPath(0,0);g.clip();
+    g.strokeStyle="rgba(90,70,40,.20)";g.lineWidth=3;
+    for(var li=0;li<5;li++){
+      g.beginPath();
+      g.moveTo(w/2-pw*0.85,-h/2+ph*(0.18+li*0.15));
+      g.lineTo(w/2-pw*0.1,-h/2+ph*(0.3+li*0.15));
+      g.stroke();
+    }
+    var curlHi=g.createLinearGradient(fold[0][0],fold[0][1],tipX,tipY);
+    curlHi.addColorStop(0,"rgba(255,255,255,.55)");
+    curlHi.addColorStop(0.4,"rgba(255,255,255,0)");
+    curlHi.addColorStop(1,"rgba(70,50,20,.28)");
+    g.fillStyle=curlHi;g.fillRect(w/2-pw,-h/2,pw,ph);
+    g.restore();
+    /* crease line + cracked-print nicks along the fold */
+    g.strokeStyle="rgba(60,44,20,.5)";g.lineWidth=2.4;g.lineJoin="round";
+    g.beginPath();g.moveTo(fold[0][0],fold[0][1]);
+    for(var pk=1;pk<fold.length;pk++)g.lineTo(fold[pk][0],fold[pk][1]);
+    g.stroke();
+    g.strokeStyle="rgba(255,255,255,.65)";g.lineWidth=1.4;
+    g.beginPath();g.moveTo(fold[0][0]-2.5,fold[0][1]+2.5);
+    for(var pm=1;pm<fold.length;pm++)
+      g.lineTo(fold[pm][0]-2.5,fold[pm][1]+2.5);
+    g.stroke();
+    for(var pn=0;pn<12;pn++){
+      var ni=Math.floor(prnd()*(fold.length-1));
+      g.strokeStyle="rgba(250,244,226,.8)";g.lineWidth=1.2;
+      g.beginPath();
+      g.moveTo(fold[ni][0],fold[ni][1]);
+      g.lineTo(fold[ni][0]-(3+prnd()*7),fold[ni][1]+(prnd()-0.5)*6);
+      g.stroke();
+    }
+  }
+  g.restore();
+}
+function miniSticker(g,cx,cy,w,h,rot,bg,fg,text,seed){
+  stickerLabel(g,cx,cy,w,h,rot,bg,seed%3===0?"faded":"none",seed,function(g2){
+    g2.fillStyle=fg;g2.textAlign="center";g2.textBaseline="middle";
+    g2.font="800 "+Math.round(h*0.42)+"px 'Bricolage Grotesque',Arial,sans-serif";
+    g2.fillText(text,0,2);
+  });
+}
+/* back / join pill, sticker style with white border */
+function drawPill(g,x,y,w,h,label,fill,fg,px){
+  g.save();
+  g.shadowColor="rgba(0,0,0,.4)";g.shadowBlur=12;g.shadowOffsetY=4;
+  g.fillStyle="#f7f3e8";roundRect(g,x-5,y-5,w+10,h+10,(h+10)/2);g.fill();
+  g.shadowBlur=0;g.shadowOffsetY=0;
+  g.fillStyle=fill;roundRect(g,x,y,w,h,h/2);g.fill();
+  g.fillStyle=fg;g.textAlign="center";g.textBaseline="middle";
+  g.font="800 "+px+"px 'Bricolage Grotesque',Arial,sans-serif";
+  g.fillText(label,x+w/2,y+h/2+2);
+  g.restore();
+}
+function boardSurface(w,h,tex,emissive,buttons){
+  var grp=new THREE.Group();
+  var shadow=new THREE.Mesh(new THREE.PlaneGeometry(w*1.03,h*1.05),
+    new THREE.MeshBasicMaterial({map:softDot,color:0x000000,transparent:true,
+      opacity:0.20,depthWrite:false}));
+  shadow.position.set(0.025,-0.03,-0.006);shadow.userData.noOcclude=true;grp.add(shadow);
+  var face=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshStandardMaterial({map:tex,transparent:true,alphaTest:0.03,
+      depthWrite:false,emissive:0xffffff,emissiveMap:tex,
+      emissiveIntensity:emissive==null?0.5:emissive,roughness:0.75}));
+  face.position.z=0.002;face.renderOrder=9;grp.add(face);
+  if(buttons&&buttons.length){
+    face.userData.buttons=buttons;
+    panelFaces.push(face);
+  }
+  return grp;
+}
+/* ABOUT — big warkop sticker pasted ONLY on the solid part of
+   the left wall. Wall geometry (warung.glb): left wall x=-1.70,
+   solid z -1.30..0.20, then the ENTRANCE opening z 0.20..1.00
+   (lintel above y 2.07), then a narrow strip z 1.00..1.30.
+   The old 2.3-wide panel spanned z -1.15..1.15 and blocked the
+   doorway; this portrait panel spans z -1.26..0.16, y 0.43..2.13,
+   so the entrance is completely clear. */
+var aboutTex=canvasTex(900,1078,function(g,w,h){
+  g.clearRect(0,0,w,h);
+  stickerLabel(g,w/2,h/2,860,1038,0,"#f7f3e8","peel",11,function(g2){
+    /* red warung band across the top, green band at the bottom */
+    g2.fillStyle="#c93a3a";g2.fillRect(-430,-519,860,118);
+    g2.fillStyle="#2e7d46";g2.fillRect(-430,452,860,67);
+    g2.textAlign="center";g2.textBaseline="middle";
+    g2.fillStyle="#ffffff";
+    g2.font="800 64px 'Bricolage Grotesque',Arial,sans-serif";
+    g2.fillText("ABOUT",0,-472);
+    g2.font="700 30px 'Bricolage Grotesque',Arial,sans-serif";
+    g2.fillStyle="#ffd9a0";
+    g2.fillText("NGOPI DULU, KENALAN DULU",0,-424);
+    if(logoImg.complete&&logoImg.naturalWidth>0){
+      g2.save();g2.shadowColor="rgba(36,18,7,.35)";g2.shadowBlur=22;
+      g2.drawImage(logoImg,-155,-348,310,310);g2.restore();
+    }
+    g2.fillStyle="#241207";
+    g2.font="800 96px 'Bricolage Grotesque',Arial,sans-serif";
+    g2.fillText("Sahabat Ucup",0,42);
+    g2.fillStyle="#a8321f";
+    g2.font="700 46px 'Bricolage Grotesque',Arial,sans-serif";
+    g2.fillText("A chill corner of Discord.",0,128);
+    g2.fillStyle="#3a2c1c";
+    g2.font="500 42px 'Bricolage Grotesque',Arial,sans-serif";
+    g2.fillText("Come as a guest,",0,196);
+    g2.fillText("stay as a friend.",0,250);
+    /* dashed price-tag perforation above the green band */
+    g2.strokeStyle="rgba(36,18,7,.45)";g2.lineWidth=4;
+    g2.setLineDash([16,12]);
+    g2.beginPath();g2.moveTo(-400,318);g2.lineTo(400,318);g2.stroke();
+    g2.setLineDash([]);
+    g2.fillStyle="#ffffff";
+    g2.font="800 38px 'Bricolage Grotesque',Arial,sans-serif";
+    g2.fillText("BUKA 24 JAM \u2605 NGOPI TERUS",0,486);
+  });
+  miniSticker(g,148,150,270,84,-0.1,"#ffb454","#241207","KOPI DULU",5);
+  miniSticker(g,742,838,250,80,0.08,"#35d0e6","#0d1a30","MAMPIR!",8);
+  drawPill(g,290,884,320,80,"\u2190 BACK","#c93a3a","#ffffff",42);
+});
+var aboutPanel=boardSurface(1.42,1.70,aboutTex,0.5,[
+  panelBtn("back",290,884,320,80,900,1078)]);
+aboutPanel.position.set(-1.715,1.28,-0.55);
+aboutPanel.rotation.set(0,-Math.PI/2,0.015);
+scene.add(aboutPanel);
+/* MENU — messy collage of overlapping, damaged game stickers
+   pasted on the back wall. Real game icons, berantakan text. */
+var GAME_LIST=[
+  ["fivem","FiveM","assets/icons/fivem.png"],
+  ["valorant","Valorant","assets/icons/valorant.png"],
+  ["samp","SAMP","assets/icons/samp.png"],
+  ["pubg","PUBG","assets/icons/pubg.png"],
+  ["roblox","Roblox","assets/icons/roblox.png"],
+  ["mlbb","Mobile Legends","assets/icons/mlbb.svg"]
+];
+var gameIconImgs={};
+GAME_LIST.forEach(function(game){
+  var img=new Image();img.src=game[2];img.onload=redrawAll;
+  gameIconImgs[game[0]]=img;
+});
+/* [cx,cy,w,h,rot,variant,bg,accent,sub,seed,namePx] — irregular
+   and overlapping on purpose, each game still identifiable */
+var MENU_STICKERS=[
+  [268,300,470,216,-0.07,"torn","#2a1a08","#f59e0b","roleplay gas!",21,68],
+  [742,282,480,226,0.06,"peel","#2b0f14","#ff4655","ranked?",22,66],
+  [292,502,440,206,0.09,"faded","#14213d","#fca311","nostalgia",23,76],
+  [748,492,460,216,-0.05,"bubbled","#241a08","#f2a900","chicken dinner",24,72],
+  [276,694,450,206,-0.04,"scratch","#1a1a1e","#e8e8e8","obby!",25,66],
+  [740,700,480,212,0.08,"torn2","#0d1b3e","#4da3ff","push rank",26,54]
+];
+var menuTex=canvasTex(1024,900,function(g,w,h){
+  g.clearRect(0,0,w,h);
+  /* no black backing board: the game stickers are die-cut and
+     pasted straight on the wall, wall shows between them */
+  GAME_LIST.forEach(function(game,i){
+    var m=MENU_STICKERS[i];
+    stickerLabel(g,m[0],m[1],m[2],m[3],m[4],m[6],m[5],m[9],function(g2,mw,mh){
+      var img=gameIconImgs[game[0]];
+      var isz=mh*0.72;
+      if(img&&img.complete&&img.naturalWidth>0){
+        g2.save();
+        g2.translate(-mw/2+isz/2+26,(i%2?8:-8));
+        g2.rotate(i%2?0.05:-0.06);
+        roundRect(g2,-isz/2,-isz/2,isz,isz,20);g2.clip();
+        g2.drawImage(img,-isz/2,-isz/2,isz,isz);
+        g2.restore();
+        g2.save();
+        g2.translate(-mw/2+isz/2+26,(i%2?8:-8));g2.rotate(i%2?0.05:-0.06);
+        g2.strokeStyle="rgba(255,255,255,.5)";g2.lineWidth=3;
+        roundRect(g2,-isz/2,-isz/2,isz,isz,20);g2.stroke();
+        g2.restore();
+      }
+      /* messy name: extra tilt, varied size, offset baseline */
+      g2.save();
+      g2.translate(-mw/2+isz+52,(i%3-1)*10);
+      g2.rotate((i%2?-1:1)*0.045);
+      g2.textAlign="left";g2.textBaseline="middle";
+      g2.fillStyle="#f6efdd";
+      g2.font="800 "+m[10]+"px 'Bricolage Grotesque',Arial,sans-serif";
+      if(game[1]==="Mobile Legends"){
+        g2.fillText("Mobile",0,-34);
+        g2.fillText("Legends",6,26);
+      }else{
+        g2.fillText(game[1],0,-16);
+      }
+      g2.fillStyle=m[7];
+      g2.font="700 34px 'Bricolage Grotesque',Arial,sans-serif";
+      g2.fillText(m[8],4,game[1]==="Mobile Legends"?72:44);
+      g2.restore();
+    });
+  });
+  /* title sticker slapped over the top, overlapping the first row */
+  stickerLabel(g,512,104,470,150,-0.045,"#ff5da2","peel",41,function(g2){
+    g2.textAlign="center";g2.textBaseline="middle";
+    g2.fillStyle="#1c0a16";
+    g2.font="800 92px 'Bricolage Grotesque',Arial,sans-serif";
+    g2.fillText("MENU",-6,-12);
+    g2.font="700 32px 'Bricolage Grotesque',Arial,sans-serif";
+    g2.fillText("game yang dimainin",8,48);
+  });
+  miniSticker(g,128,856,250,80,0.1,"#35d0e6","#0d1a30","MABAR!",7);
+  drawPill(g,372,812,300,68,"\u2190 BACK","#ff5da2","#1c0a16",40);
+});
+var menuPanel=boardSurface(1.95,1.71,menuTex,0.48,[
+  panelBtn("back",372,812,300,68,1024,900)]);
+menuPanel.position.set(0.62,1.42,-1.315);
+menuPanel.rotation.set(0,Math.PI,-0.015);
+scene.add(menuPanel);
+/* JOIN — QR sticker pasted on the back wall, left of the menu */
+var joinTex=canvasTex(800,1040,function(g,w,h){
+  g.clearRect(0,0,w,h);
+  /* no black background: a cream warkop sticker die-cut on the
+     wall, green band up top like the sachet stickers */
+  stickerLabel(g,w/2,h/2,756,996,0,"#f7f3e8","torn",51,function(g2){
+    g2.fillStyle="#2e7d46";g2.fillRect(-378,-498,756,132);
+    g2.fillStyle="#5865f2";g2.fillRect(-378,430,756,68);
+    g2.textAlign="center";
+    g2.fillStyle="#ffffff";g2.font="800 84px 'Bricolage Grotesque',Arial,sans-serif";
+    g2.fillText("JOIN US",0,-428);
+    g2.fillStyle="#fff";roundRect(g2,-270,-340,540,540,28);g2.fill();
+    g2.strokeStyle="rgba(36,18,7,.35)";g2.lineWidth=5;
+    roundRect(g2,-270,-340,540,540,28);g2.stroke();
+    if(qrImg.complete&&qrImg.naturalWidth>0)g2.drawImage(qrImg,-250,-320,500,500);
+    g2.fillStyle="#a8321f";g2.font="800 54px 'Bricolage Grotesque',Arial,sans-serif";
+    g2.fillText("SCAN TO JOIN",0,268);
+    g2.fillStyle="#3a2c1c";g2.font="600 37px 'IBM Plex Mono',monospace";
+    g2.fillText("discord.gg/MXEwKHPEuQ",0,320);
+    g2.fillStyle="#ffffff";g2.font="800 38px 'Bricolage Grotesque',Arial,sans-serif";
+    g2.fillText("MASUK DISCORD \u2605 GRATIS",0,464);
+  });
+  miniSticker(g,116,96,230,84,-0.12,"#4cc96f","#0c1a10","GRATIS!",9);
+  drawPill(g,110,828,580,82,"JOIN THE DISCORD \u2197","#5865f2","#ffffff",43);
+  drawPill(g,230,924,340,72,"\u2190 BACK","#4cc96f","#0c1a10",40);
+});
+var joinPanel=boardSurface(1.15,1.495,joinTex,0.5,[
+  panelBtn("join",150,200,500,500,800,1040),
+  panelBtn("join",110,828,580,82,800,1040),
+  panelBtn("back",230,924,340,72,800,1040)]);
+joinPanel.position.set(-1.08,1.42,-1.315);
+joinPanel.rotation.set(0,Math.PI,0.02);
+scene.add(joinPanel);
+var panelGroups=[aboutPanel,menuPanel,joinPanel];
+/* chalkboard hint, diegetic */
+var chalkTex=canvasTex(512,384,function(g,w,h){
+  g.fillStyle="#1c2420";g.fillRect(0,0,w,h);
+  g.strokeStyle="rgba(246,239,221,.5)";g.lineWidth=4;g.strokeRect(14,14,w-28,h-28);
+  g.textAlign="center";g.fillStyle="#f6efdd";
+  g.font="800 74px 'Bricolage Grotesque',Arial,sans-serif";
+  g.fillText("SERET &",w/2,130);
+  g.fillText("LEMPAR!",w/2,222);
+  g.fillStyle="#ffd9a0";g.font="700 40px 'Bricolage Grotesque',Arial,sans-serif";
+  g.fillText("tap banner kirinya juga",w/2,310);
+});
+var chalk=new THREE.Group();
+var chalkFace=boardSurface(0.72,0.54,chalkTex,0.22);
+chalkFace.position.set(0,0.3,0.05);chalkFace.rotation.x=-0.1;chalk.add(chalkFace);
+var chalkLeg=box(0.74,0.56,0.04,darkWood,0,0.27,-0.11);chalkLeg.rotation.x=0.26;chalk.add(chalkLeg);
+chalk.position.set(-1.3,0,4.98);chalk.rotation.y=-0.32;
+scene.add(chalk);
+
+
+/* ================================================================
+   MEDIA MENYUSUL — foto & video Mondo tinggal diisi di sini:
+   - Foto banner caleg: isi "src" tiap slot di MEDIA_PHOTOS
+     (mis. "assets/foto-1.jpg"), placeholder otomatis terganti.
+   - Video TV tabung: isi MEDIA_VIDEO.src (mis. "assets/video.mp4"),
+     layar otomatis pakai video itu (muted, loop).
+   ================================================================ */
+var MEDIA_PHOTOS=[
+  {src:"assets/harmoko.jpg",scene:"logo",name:"Harmoko",tag:"Departemen Penerangan",color:"#2456a8",num:1,focusY:0.22},
+  {src:"",scene:"qr",    name:"SAHABAT UCUP", tag:"Scan dulu, mampir kemudian",color:"#2e7d46",num:2},
+  {src:"",scene:"moon",  name:"BAHAYA LATEN", tag:"Pulang belakangan, santai duluan",color:"#17879c",num:3},
+  {src:"",scene:"coffee",name:"KOPI TUBRUK",  tag:"Kuat kopinya, kuat ceritanya",color:"#c93a72",num:4},
+  {src:"",scene:"sunset",name:"MAMPIR DULU",  tag:"Duduk sebentar juga boleh",color:"#d9903a",num:5}
+];
+var MEDIA_VIDEO={src:""};
+
+/* animated canvas screens (billboard, ticker, TV) — throttled redraw */
+var animatedScreens=[];
+function animatedTex(w,h,draw){
+  var c=document.createElement("canvas");c.width=w;c.height=h;
+  var g=c.getContext("2d");
+  draw(g,w,h,0);
+  var t=new THREE.CanvasTexture(c);
+  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  animatedScreens.push({g:g,w:w,h:h,draw:draw,tex:t,last:-1});
+  return t;
+}
+function drawCover(g,img,x,y,w,h,focusY){
+  var sc=Math.max(w/img.naturalWidth,h/img.naturalHeight);
+  var dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
+  var fy=focusY==null?0.5:focusY;
+  g.drawImage(img,x+(w-dw)/2,y+(h-dh)*fy,dw,dh);
+}
+/* placeholder "photo" scenes until Mondo's real photos arrive */
+function placeholderScene(g,x,y,w,h,scene){
+  g.save();
+  g.beginPath();g.rect(x,y,w,h);g.clip();
+  var i,px,py;
+  if(scene==="sunset"){
+    var sky=g.createLinearGradient(0,y,0,y+h);
+    sky.addColorStop(0,"#2b1a4d");sky.addColorStop(0.55,"#c94f6d");sky.addColorStop(1,"#ffb454");
+    g.fillStyle=sky;g.fillRect(x,y,w,h);
+    g.fillStyle="#ffe3ae";g.beginPath();g.arc(x+w/2,y+h*0.58,w*0.17,0,Math.PI*2);g.fill();
+    g.fillStyle="#241536";
+    g.beginPath();g.moveTo(x,y+h);g.lineTo(x+w*0.34,y+h*0.52);
+    g.lineTo(x+w*0.58,y+h);g.closePath();g.fill();
+    g.fillStyle="#170d28";
+    g.beginPath();g.moveTo(x+w*0.42,y+h);g.lineTo(x+w*0.74,y+h*0.6);
+    g.lineTo(x+w,y+h);g.closePath();g.fill();
+  }else if(scene==="moon"){
+    g.fillStyle="#0a1630";g.fillRect(x,y,w,h);
+    for(i=0;i<70;i++){
+      px=x+((i*137)%100)/100*w;py=y+((i*89)%100)/100*h;
+      g.fillStyle="rgba(255,255,255,"+(0.35+(i%5)*0.13)+")";
+      g.fillRect(px,py,3,3);
+    }
+    g.fillStyle="#ffe9b8";g.beginPath();g.arc(x+w*0.68,y+h*0.32,w*0.16,0,Math.PI*2);g.fill();
+    g.fillStyle="#0a1630";g.beginPath();g.arc(x+w*0.76,y+h*0.27,w*0.14,0,Math.PI*2);g.fill();
+    g.fillStyle="#0d2417";g.fillRect(x,y+h*0.82,w,h*0.18);
+    g.textAlign="center";g.fillStyle="#ffd9a0";
+    g.font="800 "+Math.round(w*0.11)+"px 'Bricolage Grotesque',Arial,sans-serif";
+    g.fillText("BAHAYA LATEN",x+w/2,y+h*0.74);
+  }else if(scene==="coffee"){
+    g.fillStyle="#241207";g.fillRect(x,y,w,h);
+    g.strokeStyle="rgba(255,217,160,.85)";g.lineWidth=Math.max(4,w*0.014);
+    g.lineCap="round";
+    for(i=0;i<3;i++){
+      px=x+w*(0.38+i*0.12);
+      g.beginPath();g.moveTo(px,y+h*0.4);
+      g.bezierCurveTo(px-w*0.05,y+h*0.32,px+w*0.05,y+h*0.26,px,y+h*0.16);g.stroke();
+    }
+    g.fillStyle="#f6efdd";
+    roundRect(g,x+w*0.24,y+h*0.44,w*0.44,h*0.3,w*0.05);g.fill();
+    g.strokeStyle="#f6efdd";g.lineWidth=Math.max(6,w*0.03);
+    g.beginPath();g.arc(x+w*0.74,y+h*0.59,w*0.1,-1.2,1.2);g.stroke();
+    g.fillStyle="#3a1e08";g.fillRect(x+w*0.27,y+h*0.47,w*0.38,h*0.07);
+    g.textAlign="center";g.fillStyle="#ffb454";
+    g.font="800 "+Math.round(w*0.13)+"px 'Bricolage Grotesque',Arial,sans-serif";
+    g.fillText("KOPI",x+w/2,y+h*0.92);
+  }else if(scene==="qr"){
+    g.fillStyle="#eaf6ec";g.fillRect(x,y,w,h);
+    if(qrImg.complete&&qrImg.naturalWidth>0){
+      var qs=Math.min(w,h)*0.92;
+      g.drawImage(qrImg,x+(w-qs)/2,y+(h-qs)/2,qs,qs);
+    }
+  }else{ /* logo on pixel checker */
+    var cell=w/8;
+    for(var cx=0;cx<8;cx++)for(var cy=0;cy<8;cy++){
+      g.fillStyle=(cx+cy)%2?"#123a6e":"#14532d";
+      g.fillRect(x+cx*cell,y+cy*(h/8),cell+1,h/8+1);
+    }
+    if(logoImg.complete&&logoImg.naturalWidth>0){
+      var ls=Math.min(w,h)*0.9;
+      g.drawImage(logoImg,x+(w-ls)/2,y+(h-ls)/2,ls,ls);
+    }
+  }
+  g.restore();
+}
+
+/* ---------- banner caleg berjejer di samping warkop ---------- */
+function calegTexture(slot){
+  var photoImg=null;
+  if(slot.src){photoImg=new Image();photoImg.src=slot.src;photoImg.onload=redrawAll;}
+  return canvasTex(512,768,function(g,w,h){
+    g.fillStyle="#f7f3e8";g.fillRect(0,0,w,h);
+    g.fillStyle=slot.color;g.fillRect(0,0,w,88);
+    g.textAlign="left";g.textBaseline="middle";g.fillStyle="#fff";
+    g.font="800 42px 'Bricolage Grotesque',Arial,sans-serif";
+    g.fillText("SAHABAT UCUP",34,46);
+    /* photo area */
+    g.save();roundRect(g,34,112,w-68,398,18);g.clip();
+    if(photoImg&&photoImg.complete&&photoImg.naturalWidth>0)
+      drawCover(g,photoImg,34,112,w-68,398,slot.focusY);
+    else placeholderScene(g,34,112,w-68,398,slot.scene);
+    g.restore();
+    g.strokeStyle=slot.color;g.lineWidth=6;
+    roundRect(g,34,112,w-68,398,18);g.stroke();
+    /* candidate-number circle */
+    g.beginPath();g.arc(w-78,140,52,0,Math.PI*2);
+    g.fillStyle="#ffb454";g.fill();
+    g.lineWidth=6;g.strokeStyle="#fff";g.stroke();
+    g.fillStyle="#241207";g.textAlign="center";
+    g.font="800 62px 'Bricolage Grotesque',Arial,sans-serif";
+    g.fillText(String(slot.num),w-78,144);
+    /* name strip */
+    g.fillStyle=slot.color;g.fillRect(0,536,w,h-536);
+    g.fillStyle="#fff";
+    g.font="800 "+(slot.name.length>9?58:88)+"px 'Bricolage Grotesque',Arial,sans-serif";
+    g.fillText(slot.name,w/2,622);
+    g.font="700 40px 'Bricolage Grotesque',Arial,sans-serif";
+    g.fillStyle="rgba(255,255,255,.95)";
+    g.fillText(slot.tag,w/2,694);
+  });
+}
+/* caleg banner pasted flat on the warkop's right wall, right beside
+   the side window (window opening: z 0..1, y 1.17..2.02 on x=1.70).
+   No freestanding poles — just paper, a slight wrinkle and tape. */
+function calegBanner(slot){
+  var grp=new THREE.Group();
+  var inner=new THREE.Group();inner.rotation.z=0.015;grp.add(inner);
+  var tex=calegTexture(slot);
+  var mat=new THREE.MeshStandardMaterial({map:tex,emissive:0xffffff,
+    emissiveMap:tex,emissiveIntensity:0.42,roughness:0.85});
+  inner.add(box(0.92,1.38,0.015,std(0xe8e2d2,0.9),0,0,-0.008));
+  var geo=new THREE.PlaneGeometry(0.92,1.38,12,16);
+  var pos=geo.attributes.position;
+  for(var i=0;i<pos.count;i++){
+    var px=pos.getX(i),py=pos.getY(i);
+    var wrinkle=0.004*Math.sin(px*9+py*5)+0.003*Math.sin(py*14);
+    var curl=Math.max(0,(px-0.28)/0.18)*Math.max(0,(-py-0.45)/0.24)*0.02;
+    pos.setZ(i,wrinkle+curl);
+  }
+  geo.computeVertexNormals();
+  var front=new THREE.Mesh(geo,mat);
+  front.position.z=0.004;front.castShadow=true;inner.add(front);
+  /* tape strips on the top corners */
+  var tapeMat=new THREE.MeshStandardMaterial({color:0xe8dcc0,roughness:0.6,
+    transparent:true,opacity:0.78});
+  [[-0.4,0.68,0.55],[0.4,0.68,-0.5]].forEach(function(t){
+    var tape=new THREE.Mesh(new THREE.PlaneGeometry(0.17,0.05),tapeMat);
+    tape.position.set(t[0],t[1],0.014);tape.rotation.z=t[2];inner.add(tape);
+  });
+  return grp;
+}
+(function(){
+  var banner=calegBanner(MEDIA_PHOTOS[0]);
+  banner.position.set(1.71,1.32,-0.5);
+  banner.rotation.y=Math.PI/2;
+  scene.add(banner);
+})();
+
+/* ---------- billboard animasi + ticker di belakang warkop ---------- */
+function framedScreen(w,h,tex,frameColor){
+  var grp=new THREE.Group();
+  grp.add(box(w+0.12,h+0.12,0.09,std(frameColor,0.55,0.35),0,0,-0.05));
+  var face=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshBasicMaterial({map:tex}));
+  face.position.z=0.001;grp.add(face);
+  var backFace=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
+    new THREE.MeshBasicMaterial({map:tex}));
+  backFace.position.z=-0.101;backFace.rotation.y=Math.PI;grp.add(backFace);
+  grp.userData.face=face;grp.userData.backFace=backFace;
+  return grp;
+}
+var billboardMuted=true;
+var lastMuteToggle=0;
+/* one source of truth for the sound icon: red+slash = muted,
+   green+waves = sound on. Every mute/unmute path (tap, player
+   ready, watchdog reload, player-reported state) goes through
+   here so the icon can never end up reversed vs the player. */
+function syncMuteIcon(){
+  var pill=document.getElementById("mute-pill");
+  if(pill)pill.classList.toggle("on",!billboardMuted);
+}
+function applyBillboardMute(){
+  syncMuteIcon();
+  ytCommand(ytBillboard,billboardMuted?"mute":"unMute");
+  if(!billboardMuted)ytCommand(ytBillboard,"setVolume",[100]);
+}
+function drawMuteIcon(g,cx,cy,r,muted){
+  g.save();
+  g.shadowColor=muted?"#ff5d5d":"#39ff6a";g.shadowBlur=22;
+  g.fillStyle=muted?"#ff5d5d":"#39ff6a";
+  g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();
+  g.shadowBlur=0;
+  g.fillStyle="#0c1a10";g.strokeStyle="#0c1a10";
+  g.lineCap="round";g.lineJoin="round";
+  /* speaker */
+  g.beginPath();
+  g.moveTo(cx-r*0.52,cy-r*0.2);g.lineTo(cx-r*0.3,cy-r*0.2);
+  g.lineTo(cx+r*0.02,cy-r*0.5);g.lineTo(cx+r*0.02,cy+r*0.5);
+  g.lineTo(cx-r*0.3,cy+r*0.2);g.lineTo(cx-r*0.52,cy+r*0.2);
+  g.closePath();g.fill();
+  if(muted){
+    g.lineWidth=r*0.17;
+    g.beginPath();
+    g.moveTo(cx+r*0.18,cy-r*0.26);g.lineTo(cx+r*0.56,cy+r*0.26);
+    g.moveTo(cx+r*0.56,cy-r*0.26);g.lineTo(cx+r*0.18,cy+r*0.26);
+    g.stroke();
+  }else{
+    g.lineWidth=r*0.15;g.fillStyle="transparent";
+    g.beginPath();g.arc(cx+r*0.08,cy,r*0.34,-0.9,0.9);g.stroke();
+    g.beginPath();g.arc(cx+r*0.08,cy,r*0.56,-0.9,0.9);g.stroke();
+  }
+  g.restore();
+}
+var billboardTex=animatedTex(768,480,function(g,w,h,t){
+  var bg=g.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,"#0b3d5c");bg.addColorStop(0.6,"#0e6e8c");bg.addColorStop(1,"#14532d");
+  g.fillStyle=bg;g.fillRect(0,0,w,h);
+  /* rotating sunburst rays */
+  g.save();g.translate(w/2,h*0.42);g.rotate(t*0.14);
+  for(var i=0;i<16;i++){
+    g.rotate(Math.PI/8);
+    g.fillStyle=i%2?"rgba(255,255,255,.10)":"rgba(255,255,255,.03)";
+    g.beginPath();g.moveTo(0,0);g.lineTo(w*0.75,-w*0.09);g.lineTo(w*0.75,w*0.09);
+    g.closePath();g.fill();
+  }
+  g.restore();
+  /* logo, gently bobbing (kept high so the centre pill stays clear) */
+  var ls=196,lx=w/2-ls/2,ly=h*0.27-ls/2+Math.sin(t*2.1)*8;
+  if(logoImg.complete&&logoImg.naturalWidth>0){
+    g.save();g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=24;
+    g.drawImage(logoImg,lx,ly,ls,ls);g.restore();
+  }
+  /* sparkles */
+  for(var j=0;j<14;j++){
+    var sx=((j*173)%100)/100*w;
+    var sy=((j*97)%100)/100*h+Math.sin(t*2.6+j*1.7)*7;
+    var ss=5+((j*7)%9);
+    g.fillStyle=j%2?"#7CFC9A":"#ffd9a0";
+    g.fillRect(sx-ss/2,sy-2,ss,4);g.fillRect(sx-2,sy-ss/2,4,ss);
+  }
+  /* bottom caption bar under the video area */
+  g.fillStyle="rgba(4,10,18,.92)";g.fillRect(0,413,w,h-413);
+  g.fillStyle="#39ff6a";g.fillRect(0,413,w,3);
+  g.textAlign="center";g.textBaseline="middle";
+  g.shadowColor="#35d0e6";g.shadowBlur=20;g.fillStyle="#ffffff";
+  g.font="800 44px 'Bricolage Grotesque',Arial,sans-serif";
+  g.fillText("SAHABAT UCUP",w/2,448);
+  g.shadowBlur=0;
+  /* mute/unmute ICON in the billboard's top-right corner (tappable).
+     Drawn here for the fallback screen; while the YouTube player is
+     up, the projected #mute-pill DOM twin sits exactly over this. */
+  drawMuteIcon(g,692,76,42,billboardMuted);
+  g.strokeStyle="rgba(124,252,154,.9)";g.lineWidth=7;
+  roundRect(g,12,12,w-24,h-24,26);g.stroke();
+});
+var tickerTex=animatedTex(1024,128,function(g,w,h,t){
+  g.fillStyle="#04070a";g.fillRect(0,0,w,h);
+  var msg="Sahabat Ucup Community \u2726 ";
+  g.font="600 58px 'IBM Plex Mono',monospace";
+  g.textAlign="left";g.textBaseline="middle";
+  var tw=g.measureText(msg).width;
+  var off=-((t*110)%tw);
+  g.shadowColor="#39ff6a";g.shadowBlur=14;g.fillStyle="#39ff6a";
+  for(var x=off-tw;x<w;x+=tw)g.fillText(msg,x,h/2+3);
+  g.shadowBlur=0;
+  g.fillStyle="rgba(0,0,0,.28)";
+  for(var y=0;y<h;y+=5)g.fillRect(0,y,w,2);
+});
+var tower=new THREE.Group();
+tower.position.set(0,0,-3.55);tower.rotation.y=Math.PI;
+var tealMat=std(0x0e3a44,0.55,0.35),tealDark=std(0x08262e,0.6,0.3);
+[-2.32,2.32].forEach(function(px){
+  tower.add(box(0.13,5.5,0.13,tealMat,px,2.75,-0.16));
+});
+tower.add(box(4.8,0.12,0.12,tealMat,0,5.42,-0.16));
+tower.add(box(4.8,0.12,0.12,tealMat,0,2.62,-0.16));
+[-2.32,2.32].forEach(function(px){
+  tower.add(box(0.34,0.1,1.5,tealDark,px,0.05,-0.16));
+});
+var billboard=framedScreen(3.35,2.1,billboardTex,0x0e3a44);
+billboard.position.set(-0.35,4.28,0);tower.add(billboard);
+[billboard.userData.face,billboard.userData.backFace].forEach(function(f){
+  f.userData.buttons=[panelBtn("mute",640,24,104,104,768,480)];
+  panelFaces.push(f);
+});
+/* neon edge strips around the billboard */
+var neonMat=new THREE.MeshStandardMaterial({color:0x35d0e6,emissive:0x35d0e6,
+  emissiveIntensity:2.2,roughness:0.4});
+[[0,1.11,3.55,0.045],[0,-1.11,3.55,0.045]].forEach(function(e){
+  var strip=box(e[2],e[3],0.045,neonMat,e[0],e[1],0.02);billboard.add(strip);
+});
+[[-1.76],[1.76]].forEach(function(e){
+  var strip=box(0.045,2.26,0.045,neonMat,e[0],0,0.02);billboard.add(strip);
+});
+[[0,1.11,3.55,0.045],[0,-1.11,3.55,0.045]].forEach(function(e){
+  var strip=box(e[2],e[3],0.045,neonMat,e[0],e[1],-0.12);billboard.add(strip);
+});
+[[-1.76],[1.76]].forEach(function(e){
+  var strip=box(0.045,2.26,0.045,neonMat,e[0],0,-0.12);billboard.add(strip);
+});
+var ticker=framedScreen(4.55,0.57,tickerTex,0x10131a);
+ticker.position.set(0,2.98,0);tower.add(ticker);
+/* TOA horn speakers flanking the billboard, mosque-loudspeaker
+   style: flared cone + driver body on a bracket, flare opening
+   facing the audience in front of the warkop (world +z). The old
+   box speaker's cones faced away from viewers — terbalik — so
+   these horns are built in world space facing +z, tilted very
+   slightly down toward the crowd, one on each tower pole.
+   Dimajukan ke depan: the mouths now sit ~0.6 m proud of the
+   billboard face (mouth z -2.85 vs screen z -3.45) so they read
+   as properly mounted in front, not set back behind the frame;
+   the bracket arm reaches back to the clamp on the tower pole
+   (pole world x = sign*2.32, z = -3.39). */
+function toaHorn(sideX){
+  var horn=new THREE.Group();
+  var cream=std(0xe8e2d2,0.5,0.15),rimMat=std(0x0e3a44,0.5,0.35);
+  /* flared cone via lathe: throat at back, wide mouth in front */
+  var pts=[];
+  for(var i=0;i<=12;i++){
+    var t=i/12;
+    pts.push(new THREE.Vector2(0.045+Math.pow(t,2.1)*0.315,t*0.52));
+  }
+  var flare=new THREE.Mesh(new THREE.LatheGeometry(pts,28),
+    new THREE.MeshStandardMaterial({color:0xe8e2d2,roughness:0.5,
+      metalness:0.15,side:THREE.DoubleSide}));
+  flare.rotation.x=Math.PI/2; /* lathe axis +y -> mouth toward +z */
+  flare.castShadow=true;horn.add(flare);
+  /* dark inner throat disc + centre bullet, recessed in the mouth */
+  var throat=new THREE.Mesh(new THREE.CircleGeometry(0.235,28),
+    std(0x2a2e33,0.85));
+  throat.position.z=0.42;horn.add(throat);
+  var bullet=new THREE.Mesh(new THREE.SphereGeometry(0.075,16,12),rimMat);
+  bullet.scale.z=1.5;bullet.position.z=0.45;horn.add(bullet);
+  /* rolled rim ring around the mouth */
+  var rim=new THREE.Mesh(new THREE.TorusGeometry(0.362,0.022,10,36),rimMat);
+  rim.position.z=0.52;horn.add(rim);
+  var stripe=new THREE.Mesh(new THREE.TorusGeometry(0.285,0.014,8,32),
+    std(0xc93a3a,0.55));
+  stripe.position.z=0.455;horn.add(stripe);
+  /* driver body behind the throat */
+  var driver=cyl(0.105,0.12,0.30,rimMat,0,0,-0.13,20);
+  driver.rotation.x=Math.PI/2;horn.add(driver);
+  var cap=cyl(0.07,0.09,0.08,std(0x08262e,0.6,0.3),0,0,-0.31,16);
+  cap.rotation.x=Math.PI/2;horn.add(cap);
+  /* bracket arm from the driver to a clamp on the tower pole
+     (pole world x = sign*2.32, z = -3.39) */
+  var sign=sideX<0?-1:1;
+  var armCurve=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0,-0.14,-0.18),
+    new THREE.Vector3(-sign*0.08,-0.24,-0.10),
+    new THREE.Vector3(-sign*0.13,-0.16,-0.02)]);
+  horn.add(new THREE.Mesh(new THREE.TubeGeometry(armCurve,10,0.032,8),
+    tealDark));
+  horn.add(box(0.17,0.24,0.17,tealDark,-sign*0.13,-0.16,-0.02));
+  horn.position.set(sideX,4.98,-3.37);
+  horn.rotation.x=0.10; /* mouth tipped a touch down to the crowd */
+  scene.add(horn);
+  return horn;
+}
+toaHorn(-2.45);
+toaHorn(2.45);
+/* speaker sound system hajatan: a stack of two black speaker
+   boxes filling the empty gap between the left TOA horn
+   (right edge x -2.07) and the billboard frame (left edge
+   x -1.39), fronts roughly flush with the screen and aimed
+   at the crowd. It hangs on its own grounded support pole
+   behind the warkop, tied back to the tower crossbar and
+   the left tower pole, clear of the screen, ticker and
+   mute icon. */
+(function(){
+  var stack=new THREE.Group();
+  var cabMat=std(0x26272e,0.85),baffleMat=std(0x33363f,0.9);
+  var coneMat=std(0x424854,0.8),capMat=std(0x6a7282,0.55,0.3);
+  var rimMat2=std(0x141519,0.7);
+  [-0.34,0.34].forEach(function(by,bi){
+    var cab=box(0.56,0.66,0.44,cabMat,0,by,0);stack.add(cab);
+    var baffle=box(0.48,0.58,0.03,baffleMat,0,by,0.225);
+    stack.add(baffle);
+    /* coloured trim stripe along the top of each box */
+    stack.add(box(0.5,0.035,0.02,std(bi?0xc93a3a:0xf59e0b,0.6),
+      0,by+0.27,0.245));
+    /* two woofers per box: rim ring, recessed cone, dust cap */
+    [-0.155,0.155].forEach(function(wy){
+      var rim=new THREE.Mesh(new THREE.TorusGeometry(0.145,0.018,10,32),
+        std(0x5a626f,0.5,0.4));
+      rim.position.set(-0.075,by+wy,0.245);rim.castShadow=true;
+      stack.add(rim);
+      var cone=new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045,0.135,0.07,24,1,true),coneMat);
+      cone.rotation.x=-Math.PI/2;
+      cone.position.set(-0.075,by+wy,0.235);stack.add(cone);
+      var cap=new THREE.Mesh(new THREE.SphereGeometry(0.052,16,12),capMat);
+      cap.scale.z=0.55;cap.position.set(-0.075,by+wy,0.218);
+      stack.add(cap);
+    });
+    /* tweeter horn beside the woofers */
+    stack.add(box(0.15,0.24,0.05,rimMat2,0.165,by,0.24));
+    stack.add(box(0.09,0.16,0.03,std(0x050607,0.9),0.165,by,0.265));
+    /* carry handles on both sides */
+    [-0.29,0.29].forEach(function(hx){
+      stack.add(box(0.03,0.17,0.2,rimMat2,hx,by,0));
+    });
+  });
+  stack.position.set(-1.72,4.72,-3.56);
+  stack.rotation.set(0.04,0.10,0); /* aimed down + toward the crowd */
+  scene.add(stack);
+  /* support: grounded pole behind the stack, foot on the dirt,
+     struts tying the stack back to the tower frame */
+  var pole=cyl(0.045,0.055,4.15,tealDark,-1.72,2.07,-3.80,12);
+  scene.add(pole);
+  scene.add(box(0.52,0.09,0.95,tealDark,-1.72,0.045,-3.80));
+  function strut(a,b){
+    var dir=new THREE.Vector3().subVectors(b,a);
+    var len=dir.length();
+    var m=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.028,len,10),
+      tealDark);
+    m.position.copy(a).addScaledVector(dir,0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
+      dir.normalize());
+    m.castShadow=true;scene.add(m);
+  }
+  strut(new THREE.Vector3(-1.72,5.30,-3.78),
+        new THREE.Vector3(-1.72,5.42,-3.39)); /* to top crossbar */
+  strut(new THREE.Vector3(-1.95,4.14,-3.76),
+        new THREE.Vector3(-2.32,3.55,-3.39)); /* to left tower pole */
+  strut(new THREE.Vector3(-1.49,4.14,-3.76),
+        new THREE.Vector3(-1.72,3.70,-3.80)); /* down to own pole */
+  /* speaker cable sagging from the stack down its pole */
+  var cableCurve=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-1.58,4.35,-3.80),
+    new THREE.Vector3(-1.50,3.60,-3.86),
+    new THREE.Vector3(-1.66,2.60,-3.84),
+    new THREE.Vector3(-1.60,1.40,-3.86),
+    new THREE.Vector3(-1.72,0.25,-3.80)]);
+  scene.add(new THREE.Mesh(
+    new THREE.TubeGeometry(cableCurve,24,0.016,6),rimMat2));
+})();
+/* satellite dish */
+var dish=new THREE.Group();
+var bowl=new THREE.Mesh(new THREE.CylinderGeometry(0.58,0.1,0.3,26,1,true),
+  new THREE.MeshStandardMaterial({color:0x1b6e7d,roughness:0.45,metalness:0.4,
+    side:THREE.DoubleSide}));
+bowl.castShadow=true;dish.add(bowl);
+var feedArm=cyl(0.018,0.018,0.55,tealDark,0,0.3,0,8);dish.add(feedArm);
+var feed=new THREE.Mesh(new THREE.SphereGeometry(0.07,12,10),tealDark);
+feed.position.y=0.58;dish.add(feed);
+dish.position.set(2.55,3.55,0.1);dish.rotation.x=1.05;dish.rotation.z=-0.35;
+tower.add(dish);
+var dishArm=cyl(0.035,0.035,0.62,tealDark,2.42,3.42,-0.05,10);
+dishArm.rotation.z=1.1;tower.add(dishArm);
+/* sagging cables */
+function cable(a,b,sag){
+  var mid=a.clone().lerp(b,0.5);mid.y-=sag;
+  var curve=new THREE.QuadraticBezierCurve3(a,mid,b);
+  var tube=new THREE.Mesh(new THREE.TubeGeometry(curve,20,0.02,6),tealDark);
+  tower.add(tube);
+}
+cable(new THREE.Vector3(1.95,5.2,0),new THREE.Vector3(-2.32,5.42,-0.1),0.55);
+cable(new THREE.Vector3(2.4,3.8,0),new THREE.Vector3(1.6,3.3,-0.05),0.3);
+var backGlow=new THREE.PointLight(0x35d0e6,9,10,2);
+backGlow.position.set(0,3.8,2.4);tower.add(backGlow);
+scene.add(tower);
+
+/* ---------- TV tabung di sudut warkop (prosedural) ---------- */
+var tvScreenTex=animatedTex(512,384,function(g,w,h,t){
+  var bg=g.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,"#1b2a6e");bg.addColorStop(0.65,"#123a6e");bg.addColorStop(1,"#14532d");
+  g.fillStyle=bg;g.fillRect(0,0,w,h);
+  /* drifting diagonal broadcast stripes */
+  g.save();g.globalAlpha=0.14;g.fillStyle="#7CFC9A";
+  for(var i=-4;i<10;i++){
+    var sx=i*90+((t*36)%90);
+    g.beginPath();g.moveTo(sx,h);g.lineTo(sx+44,h);g.lineTo(sx+44+120,0);
+    g.lineTo(sx+120,0);g.closePath();g.fill();
+  }
+  g.restore();
+  /* bouncing logo */
+  var ls=168,lx=w/2-ls/2,ly=118+Math.sin(t*2.4)*10;
+  if(logoImg.complete&&logoImg.naturalWidth>0){
+    g.drawImage(logoImg,lx,ly,ls,ls);
+  }
+  /* channel bug */
+  g.textAlign="left";g.textBaseline="middle";
+  g.fillStyle="rgba(4,7,10,.55)";roundRect(g,18,16,252,46,10);g.fill();
+  g.fillStyle="#fff";g.font="600 27px 'IBM Plex Mono',monospace";
+  g.fillText("SAHABAT UCUP TV",32,40);
+  if(Math.sin(t*4)>0){
+    g.fillStyle="#ff4d4d";g.beginPath();g.arc(w-36,39,11,0,Math.PI*2);g.fill();
+  }
+  /* lower-third */
+  g.fillStyle="#ffb454";g.fillRect(0,h-74,w,74);
+  g.fillStyle="#241207";g.textAlign="center";
+  g.font="800 44px 'Bricolage Grotesque',Arial,sans-serif";
+  g.fillText("BAHAYA LATEN",w/2,h-38);
+  /* static noise + scanlines + flicker */
+  for(var n=0;n<260;n++){
+    g.fillStyle="rgba(255,255,255,"+(Math.random()*0.16)+")";
+    g.fillRect(Math.random()*w,Math.random()*h,2.4,2.4);
+  }
+  g.fillStyle="rgba(0,0,0,.20)";
+  for(var y=0;y<h;y+=4)g.fillRect(0,y,w,1.6);
+  if((t*0.7)%1>0.965){g.fillStyle="rgba(255,255,255,.22)";g.fillRect(0,0,w,h);}
+  var vg=g.createRadialGradient(w/2,h/2,h*0.42,w/2,h/2,h*0.86);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.42)");
+  g.fillStyle=vg;g.fillRect(0,0,w,h);
+});
+var tv=new THREE.Group();
+var tvBezel=std(0x2b2f36,0.55,0.25),tvBody=std(0x3a3f47,0.65,0.2),tvRear=std(0x22262c,0.7,0.15);
+tv.add(box(0.62,0.52,0.36,tvRear,0,0,-0.48));
+tv.add(box(0.92,0.74,0.56,tvBody,0,0,-0.06));
+tv.add(box(1.02,0.82,0.17,tvBezel,0,0,0.28));
+for(var vi=0;vi<5;vi++)
+  tv.add(box(0.5,0.02,0.055,tvRear,0,0.375,-0.34+vi*0.12));
+/* curved CRT screen */
+var screenGeo=new THREE.PlaneGeometry(0.7,0.53,14,10);
+(function(){
+  var pos=screenGeo.attributes.position;
+  for(var i=0;i<pos.count;i++){
+    var px=pos.getX(i)/0.35,py=pos.getY(i)/0.265;
+    pos.setZ(i,0.055*Math.max(0,(1-px*px)) * Math.max(0,(1-py*py)));
+  }
+  screenGeo.computeVertexNormals();
+})();
+var tvScreenMat=new THREE.MeshBasicMaterial({map:tvScreenTex});
+if(MEDIA_VIDEO.src){
+  var videoEl=document.createElement("video");
+  videoEl.src=MEDIA_VIDEO.src;videoEl.muted=true;videoEl.loop=true;
+  videoEl.playsInline=true;videoEl.autoplay=true;
+  var videoTex=new THREE.VideoTexture(videoEl);
+  videoTex.colorSpace=THREE.SRGBColorSpace;
+  tvScreenMat.map=videoTex;
+  videoEl.play().catch(function(){});
+}
+var tvScreen=new THREE.Mesh(screenGeo,tvScreenMat);
+tvScreen.position.set(-0.12,0.02,0.372);tv.add(tvScreen);
+/* inner bezel lip standing proud of the glass, framing the picture:
+   the video rect is inset inside this opening so its edges always
+   read as tucked behind the frame, never as a floating plane */
+var lipMat=std(0x171a1f,0.5,0.3);
+tv.add(box(0.78,0.05,0.035,lipMat,-0.12,0.295,0.392));
+tv.add(box(0.78,0.05,0.035,lipMat,-0.12,-0.255,0.392));
+tv.add(box(0.05,0.6,0.035,lipMat,-0.485,0.02,0.392));
+tv.add(box(0.05,0.6,0.035,lipMat,0.245,0.02,0.392));
+/* knobs, buttons, speaker grille, LED */
+[[0.37,0.24,0.058],[0.37,0.05,0.046]].forEach(function(k){
+  var knob=cyl(k[2],k[2],0.055,std(0x14171c,0.5,0.4),k[0],k[1],0.385,18);
+  knob.rotation.x=Math.PI/2;tv.add(knob);
+  tv.add(box(0.012,0.045,0.012,std(0xf6efdd,0.5),k[0],k[1]+k[2]*0.55,0.415));
+});
+for(var bi=0;bi<3;bi++)
+  tv.add(box(0.07,0.035,0.03,std(0x14171c,0.5,0.3),0.3+bi*0.09,-0.13,0.375));
+for(var gi=0;gi<4;gi++)
+  tv.add(box(0.2,0.016,0.012,std(0x101216,0.7),0.37,-0.23-gi*0.045,0.37));
+var tvLed=new THREE.Mesh(new THREE.SphereGeometry(0.016,10,8),
+  new THREE.MeshStandardMaterial({color:0x39ff6a,emissive:0x39ff6a,emissiveIntensity:2.4}));
+tvLed.position.set(0.44,-0.36,0.372);tv.add(tvLed);
+/* sticker on the bezel */
+var stickerTex=canvasTex(384,96,function(g,w,h){
+  g.fillStyle="#ffb454";roundRect(g,2,2,w-4,h-4,16);g.fill();
+  g.fillStyle="#241207";g.textAlign="center";g.textBaseline="middle";
+  g.font="800 46px 'Bricolage Grotesque',Arial,sans-serif";
+  g.fillText("BAHAYA LATEN",w/2,h/2+2);
+});
+var sticker=new THREE.Mesh(new THREE.PlaneGeometry(0.34,0.085),
+  new THREE.MeshStandardMaterial({map:stickerTex,roughness:0.7}));
+sticker.position.set(-0.12,-0.345,0.37);sticker.rotation.z=-0.03;tv.add(sticker);
+/* rabbit-ear antenna — short ears, they were comically long before */
+tv.add(cyl(0.055,0.07,0.06,tvBezel,0,0.44,-0.05,14));
+[-0.44,0.4].forEach(function(tilt){
+  var ear=new THREE.Group();
+  ear.position.set(0,0.46,-0.05);ear.rotation.z=tilt;ear.rotation.x=-0.12;
+  ear.add(cyl(0.006,0.01,0.4,std(0xb9c0c8,0.3,0.85),0,0.2,0,8));
+  var tip=new THREE.Mesh(new THREE.SphereGeometry(0.02,10,8),std(0xb9c0c8,0.3,0.85));
+  tip.position.y=0.41;ear.add(tip);
+  tv.add(ear);
+});
+/* shelf plank the TV sits on */
+tv.add(box(1.16,0.06,0.98,darkWood,0,-0.46,-0.08));
+var tvGlow=new THREE.PointLight(0x7fd4ff,3.2,3.6,2);
+tvGlow.position.set(-0.1,0,1.0);tv.add(tvGlow);
+/* TV lives INSIDE the warkop, pushed back flush against the back
+   wall (mepet tembok belakang) on its cabinet, facing customers */
+var tvCabinet=new THREE.Group();
+tvCabinet.add(box(1.04,0.92,0.8,woodMat,0,0.58,0));
+tvCabinet.add(box(1.12,0.05,0.88,darkWood,0,1.045,0));
+[-0.26,0.26].forEach(function(dx){
+  tvCabinet.add(box(0.46,0.72,0.03,darkWood,dx,0.58,0.41));
+  var knob=new THREE.Mesh(new THREE.SphereGeometry(0.025,10,8),std(0xb9c0c8,0.3,0.8));
+  knob.position.set(dx+(dx<0?0.17:-0.17),0.58,0.44);tvCabinet.add(knob);
+});
+tvCabinet.position.set(0.66,0,-0.82);
+scene.add(tvCabinet);
+tv.scale.setScalar(0.85);
+tv.position.set(0.66,1.48,-0.70);tv.rotation.y=-0.14;
+scene.add(tv);
+
+/* ---------- stiker acak di depan warkop ----------
+   Cropped from Mondo's sticker sheet (assets/stickers/), pasted
+   irregularly over the counter front and the etalase glass:
+   random tilts, varied sizes, overlaps, torn/peeling/faded ones.
+   Every sticker lies flat on its surface (counter face z=1.30,
+   etalase glass front), layered by a few mm of z offset. */
+var STICKER_ASPECT={asal:0.445,buka:1.026,djarum:0.613,"djarum-faded":0.613,
+  goodday:0.57,"goodday-peel":0.57,gudang:0.641,indomie:0.648,
+  "indomie-torn":0.648,kapal:0.742,marlboro:0.563,"marlboro-torn":0.563,
+  payment:0.348,qris:1.195,sampoerna:0.609,"sampoerna-torn":0.609,
+  sosro:0.684,"sosro-faded":0.684,wifi:1.0};
+var stickerLoader=new THREE.TextureLoader();
+function stickerMesh(name,w,opacity){
+  var tex=stickerLoader.load("assets/stickers/"+name+".webp");
+  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  var mat=new THREE.MeshStandardMaterial({map:tex,transparent:true,
+    alphaTest:0.03,depthWrite:false,roughness:0.55,
+    emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.38,
+    opacity:opacity==null?1:opacity});
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,w*(STICKER_ASPECT[name]||0.65)),mat);
+}
+/* hand-drawn warkop stickers in the same style as Mondo's sheet:
+   white border, worn print, torn/peeling/faded/bubbled variants */
+var stickerSeed=100;
+function drawnSticker(lines,bg,fg,accent,opts){
+  opts=opts||{};
+  var seed=opts.seed||(stickerSeed+=7);
+  if(opts.shape==="circle"){
+    return canvasTex(384,384,function(g,w,h){
+      g.clearRect(0,0,w,h);
+      g.save();
+      g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=14;g.shadowOffsetY=5;
+      g.fillStyle="#f7f3e8";g.beginPath();g.arc(192,192,178,0,Math.PI*2);g.fill();
+      g.restore();
+      g.save();g.beginPath();g.arc(192,192,158,0,Math.PI*2);g.clip();
+      g.fillStyle=bg;g.fillRect(0,0,w,h);
+      g.textAlign="center";g.textBaseline="middle";
+      g.fillStyle=fg;g.font="800 74px 'Bricolage Grotesque',Arial,sans-serif";
+      g.fillText(lines[0],192,lines[1]?150:192);
+      if(lines[1]){
+        g.fillStyle=accent;g.font="800 62px 'Bricolage Grotesque',Arial,sans-serif";
+        g.fillText(lines[1],192,232);
+      }
+      g.translate(192,192);stickerWear(g,340,340,opts.variant,seed);
+      g.restore();
+    });
+  }
+  return canvasTex(512,256,function(g,w,h){
+    g.clearRect(0,0,w,h);
+    stickerLabel(g,w/2,h/2,488,232,0,bg,opts.variant,seed,function(g2){
+      g2.textAlign="center";g2.textBaseline="middle";
+      g2.fillStyle=fg;
+      g2.font="800 "+(lines[0].length>11?58:74)+"px 'Bricolage Grotesque',Arial,sans-serif";
+      g2.fillText(lines[0],0,lines[1]?-42:0);
+      if(lines[1]){
+        g2.fillStyle=accent;
+        g2.font="800 "+(lines[1].length>11?52:62)+"px 'Bricolage Grotesque',Arial,sans-serif";
+        g2.fillText(lines[1],0,48);
+      }
+    });
+  });
+}
+function drawnStickerMesh(tex,w,aspect){
+  var mat=new THREE.MeshStandardMaterial({map:tex,transparent:true,
+    alphaTest:0.03,depthWrite:false,roughness:0.55,
+    emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.38});
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,w*(aspect||0.5)),mat);
+}
+/* [name,x,y,width,tilt,layer] on the counter front (face z=1.30) */
+/* counter front face: x -1.70..1.70, y 0.12..1.07 (above that is
+   the open serving hatch — nothing may be pasted up there).
+   clampSticker keeps every rotated corner inside its surface. */
+function clampSticker(mesh,along,y,tilt,bounds){
+  var p=mesh.geometry.parameters;
+  var c=Math.abs(Math.cos(tilt||0)),s=Math.abs(Math.sin(tilt||0));
+  var ex=(p.width*c+p.height*s)/2,ey=(p.width*s+p.height*c)/2;
+  return [clamp(along,bounds[0]+ex,bounds[1]-ex),
+          clamp(y,bounds[2]+ey,bounds[3]-ey)];
+}
+var COUNTER_BOUNDS=[-1.66,1.66,0.16,1.03];
+/* arranged around the Persib / OI / Jason Ranti row in the
+   middle of the counter (see imageSticker below): the collage
+   fills the left, right, top and bottom edges so the three
+   hero stickers sit clean, overlapping nothing */
+var COUNTER_STICKERS=[
+  ["djarum-faded",-1.38,0.68,0.42,-0.07,1],
+  ["marlboro-torn",-1.40,0.38,0.40,0.10,2],
+  ["indomie-torn",-1.18,0.88,0.34,0.06,3],
+  ["wifi",0.95,0.90,0.24,-0.14,2],
+  ["kapal",0.92,0.58,0.30,0.04,1],
+  ["payment",-0.82,0.26,0.56,0.02,4],
+  ["qris",0.72,0.92,0.16,-0.05,2],
+  ["sosro",0.98,0.28,0.34,0.12,3],
+  ["asal",1.30,0.90,0.42,-0.04,1],
+  ["gudang",1.18,0.60,0.38,0.05,5],
+  ["goodday-peel",1.42,0.30,0.38,-0.09,2],
+  ["sampoerna-torn",-0.26,0.28,0.40,0.07,4],
+  ["buka",1.54,0.66,0.18,0.10,6]
+];
+COUNTER_STICKERS.forEach(function(s){
+  var m=stickerMesh(s[0],s[3]);
+  var xy=clampSticker(m,s[1],s[2],s[4],COUNTER_BOUNDS);
+  m.position.set(xy[0],xy[1],1.306+s[5]*0.004);
+  m.rotation.z=s[4];m.renderOrder=6+s[5];
+  scene.add(m);
+});
+var kopiSticker=drawnStickerMesh(
+  drawnSticker(["KOPI TUBRUK","5 RIBU AJA"],"#f7f3e8","#3a1e08","#c93a3a",{variant:"peel"}),0.36);
+kopiSticker.position.set(-0.84,0.95,1.33);kopiSticker.rotation.z=0.08;
+kopiSticker.renderOrder=12;scene.add(kopiSticker);
+/* etalase glass (local front z=0.27): [name,x,y,width,tilt,layer] */
+var ETALASE_STICKERS=[
+  ["djarum",0.28,1.25,0.34,0.05,1],
+  ["sosro-faded",0.30,0.99,0.32,0.10,2],
+  ["indomie",-0.30,0.99,0.30,-0.06,3]
+];
+ETALASE_STICKERS.forEach(function(s){
+  var m=stickerMesh(s[0],s[3]);
+  m.position.set(s[1],s[2],0.278+s[5]*0.004);
+  m.rotation.z=s[4];m.renderOrder=6+s[5];
+  etalase.add(m);
+});
+var gorenganSticker=drawnStickerMesh(
+  drawnSticker(["GORENGAN","SERIBUAN"],"#ffb454","#241207","#a8321f",{variant:"torn"}),0.38);
+gorenganSticker.position.set(-0.24,1.22,0.29);gorenganSticker.rotation.z=-0.08;
+gorenganSticker.renderOrder=12;etalase.add(gorenganSticker);
+
+/* ---------- standing banner (banner berdiri) ----------
+   ABOUT / MENU / JOIN live on a standing vinyl banner on a
+   simple frame in the foreground, with the same folded
+   cloth effect as the main WARKOP SAHABAT UCUP banner. The
+   Sahabat Ucup logo at its top is a button that tidies every
+   messed-up item back to its original spot. Tap a section and
+   the camera flies to its wall panel (the panels themselves
+   stay where they were). */
+/* Wall surfaces (warung.glb): front counter x -1.70..1.70 /
+   y 0.12..1.07; side walls z -1.30..1.30 / y 0.12..2.37 with an
+   entrance hole on the left (z 0.20..1.00, y <2.07) and a window
+   hole on the right (z 0..1.00, y 1.17..2.02); back wall
+   x -1.70..1.70 / y 0.12..2.42. Every placement below sits on a
+   solid segment, and clampSticker is the safety net that keeps
+   rotated corners inside the wall outline. */
+var WALL_BOUNDS={
+  front:COUNTER_BOUNDS,
+  left:[-1.26,1.26,0.16,2.33],
+  right:[-1.26,1.26,0.16,2.33],
+  back:[-1.66,1.66,0.16,2.38]
+};
+function pasteOnWall(mesh,wall,along,y,tilt,layer){
+  layer=layer||1;
+  var xy=clampSticker(mesh,along,y,tilt,WALL_BOUNDS[wall]);
+  along=xy[0];y=xy[1];
+  if(wall==="front"){mesh.position.set(along,y,1.306+layer*0.004);mesh.rotation.set(0,0,tilt);}
+  else if(wall==="left"){mesh.position.set(-1.706-layer*0.004,y,along);mesh.rotation.set(0,-Math.PI/2,tilt);}
+  else if(wall==="right"){mesh.position.set(1.706+layer*0.004,y,along);mesh.rotation.set(0,Math.PI/2,tilt);}
+  else{mesh.position.set(along,y,-1.306-layer*0.004);mesh.rotation.set(0,Math.PI,tilt);}
+  mesh.renderOrder=10+layer;
+  scene.add(mesh);
+  return mesh;
+}
+/* ABOUT / MENU / JOIN as proper warkop stickers printed on the
+   standing banner: colour bands like the sachet stickers, a
+   coffee cup / gamepad / QR motif, tape on one corner,
+   price-tag perforation, worn print. Big and readable. */
+var NAV_STICKERS=[
+  {key:"about",label:"ABOUT",sub:"kenalan dulu",band:"NGOPI DULU \u2605 BUKA 24 JAM",
+   bg:"#f7f3e8",bandBg:"#c93a3a",fg:"#241207",accent:"#c93a3a",variant:"peel",seed:61},
+  {key:"menu",label:"MENU",sub:"game yang dimainin",band:"MABAR TERUS \u2605 GORENGAN HANGAT",
+   bg:"#ffb454",bandBg:"#2e7d46",fg:"#241207",accent:"#a8321f",variant:"torn",seed:62},
+  {key:"join",label:"JOIN",sub:"masuk Discord",band:"MASUK DISCORD \u2605 GRATIS",
+   bg:"#2e7d46",bandBg:"#5865f2",fg:"#ffffff",accent:"#ffd9a0",variant:"bubbled",seed:63}
+];
+function navMotif(g2,key){
+  g2.save();g2.translate(238,26);
+  if(key==="about"){
+    /* kopi tubruk glass with steam */
+    g2.strokeStyle="#a8321f";g2.lineWidth=7;g2.lineCap="round";
+    [-26,0,26].forEach(function(sx){
+      g2.beginPath();g2.moveTo(sx,-78);
+      g2.bezierCurveTo(sx-12,-98,sx+12,-112,sx,-132);g2.stroke();
+    });
+    g2.fillStyle="#ffffff";
+    roundRect(g2,-52,-64,104,118,14);g2.fill();
+    g2.strokeStyle="#241207";g2.lineWidth=6;g2.stroke();
+    g2.fillStyle="#3a1e08";g2.fillRect(-44,-30,88,76);
+    g2.fillStyle="#c93a3a";g2.fillRect(-44,-64,88,22);
+    g2.fillStyle="#241207";
+    g2.beginPath();g2.ellipse(0,66,66,12,0,0,Math.PI*2);g2.fill();
+  }else if(key==="menu"){
+    /* gamepad */
+    g2.fillStyle="#241207";
+    roundRect(g2,-78,-42,156,92,42);g2.fill();
+    g2.fillStyle="#f7f3e8";
+    g2.fillRect(-58,-12,44,15);g2.fillRect(-43,-27,15,44);
+    [["#ff4655",38,-20],["#35d0e6",60,2],["#ffd9a0",16,2]].forEach(function(b){
+      g2.fillStyle=b[0];g2.beginPath();g2.arc(b[1],b[2],11,0,Math.PI*2);g2.fill();
+    });
+    g2.fillStyle="#a8321f";
+    g2.beginPath();g2.arc(-52,66,26,0,Math.PI*2);g2.fill();
+    g2.beginPath();g2.arc(2,74,30,0,Math.PI*2);g2.fill();
+    g2.beginPath();g2.arc(56,64,24,0,Math.PI*2);g2.fill();
+  }else{
+    /* QR-ish squares in a white box */
+    g2.fillStyle="#ffffff";roundRect(g2,-62,-78,124,124,16);g2.fill();
+    g2.fillStyle="#101828";
+    var cells=[[0,0],[1,0],[3,0],[0,1],[2,1],[4,1],[1,2],[3,2],[0,3],[2,3],[4,3],[1,4],[3,4],[4,4]];
+    cells.forEach(function(c){g2.fillRect(-50+c[0]*21,-66+c[1]*21,17,17);});
+    g2.fillStyle="#ffd9a0";
+    g2.font="800 34px 'Bricolage Grotesque',Arial,sans-serif";
+    g2.textAlign="center";g2.textBaseline="middle";
+    g2.fillText("SCAN \u2192",0,72);
+  }
+  g2.restore();
+}
+/* The standing banner: a tied vinyl sheet (same lipatan cloth
+   treatment as the main banner — printed fold shading aligned
+   with real geometry waves, sag between the tie points, curled
+   corners, grommets, edge grime, gentle sway) stretched on a
+   simple steel frame with grounded feet, left of the warkop.
+   Layout top-to-bottom: Sahabat Ucup logo button (reset),
+   then ABOUT, MENU, JOIN sticker sections. */
+var STAND_W=0.92,STAND_H=2.02,STAND_CY=1.24;
+var STAND_CANVAS=[736,1616];
+/* tappable zones in canvas pixels: [key,x0,y0,x1,y1] */
+var STAND_ZONES=[
+  ["reset",108,52,628,524],
+  ["about",48,550,688,850],
+  ["menu",48,886,688,1186],
+  ["join",48,1222,688,1522]
+];
+var standTex=canvasTex(STAND_CANVAS[0],STAND_CANVAS[1],function(g,w,h){
+  g.fillStyle="#0a1428";g.fillRect(0,0,w,h);
+  /* soft glow behind the logo button */
+  var glow=g.createRadialGradient(w/2,252,30,w/2,252,330);
+  glow.addColorStop(0,"rgba(61,139,255,.40)");
+  glow.addColorStop(0.6,"rgba(61,139,255,.12)");
+  glow.addColorStop(1,"rgba(61,139,255,0)");
+  g.fillStyle=glow;g.fillRect(0,0,w,600);
+  g.strokeStyle="rgba(76,201,111,.9)";g.lineWidth=6;
+  roundRect(g,16,16,w-32,h-32,26);g.stroke();
+  /* logo button plate at the very top: ring + transparent logo */
+  g.save();
+  g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=18;g.shadowOffsetY=6;
+  g.beginPath();g.arc(w/2,252,176,0,Math.PI*2);
+  g.fillStyle="#101f3d";g.fill();
+  g.restore();
+  g.beginPath();g.arc(w/2,252,176,0,Math.PI*2);
+  g.lineWidth=7;g.strokeStyle="#4cc96f";g.stroke();
+  g.beginPath();g.arc(w/2,252,162,0,Math.PI*2);
+  g.lineWidth=3;g.strokeStyle="rgba(255,180,84,.85)";g.stroke();
+  if(logoImg.complete&&logoImg.naturalWidth>0){
+    g.save();g.shadowColor="rgba(61,139,255,.8)";g.shadowBlur=24;
+    g.drawImage(logoImg,w/2-152,252-152,304,304);g.restore();
+  }
+  drawPill(g,178,446,380,64,"RAPIKAN LAGI","#ffb454","#241207",40);
+  /* ABOUT / MENU / JOIN sticker sections */
+  var centres=[700,1036,1372],tilts=[-0.018,0.014,-0.012];
+  NAV_STICKERS.forEach(function(nav,i){
+    stickerLabel(g,w/2,centres[i],640,300,tilts[i],nav.bg,
+      nav.variant,nav.seed,function(g2){
+      g2.fillStyle=nav.bandBg;g2.fillRect(-320,-150,640,52);
+      g2.fillStyle="#ffffff";g2.textAlign="center";
+      g2.textBaseline="middle";
+      g2.font="800 29px 'Bricolage Grotesque',Arial,sans-serif";
+      g2.fillText(nav.band,-30,-123);
+      g2.textAlign="left";
+      g2.fillStyle=nav.fg;
+      g2.font="800 96px 'Bricolage Grotesque',Arial,sans-serif";
+      g2.fillText(nav.label,-296,14);
+      g2.fillStyle=nav.accent;
+      g2.font="700 39px 'Bricolage Grotesque',Arial,sans-serif";
+      g2.fillText(nav.sub,-292,88);
+      g2.strokeStyle="rgba(36,18,7,.4)";g2.lineWidth=3;
+      g2.setLineDash([13,10]);
+      g2.beginPath();g2.moveTo(-296,128);g2.lineTo(296,128);
+      g2.stroke();g2.setLineDash([]);
+      g2.save();g2.translate(-52,4);g2.scale(0.78,0.78);
+      navMotif(g2,nav.key);g2.restore();
+    });
+    /* tape strip slapped over each sticker's top-left corner */
+    g.save();g.translate(w/2-282,centres[i]-138);g.rotate(-0.5);
+    g.fillStyle="rgba(232,220,192,.82)";g.fillRect(-52,-15,104,30);
+    g.fillStyle="rgba(255,255,255,.35)";g.fillRect(-52,-15,104,8);
+    g.restore();
+  });
+  g.textAlign="center";g.textBaseline="middle";
+  g.fillStyle="#ffd9a0";
+  g.font="800 34px 'Bricolage Grotesque',Arial,sans-serif";
+  g.fillText("\u2605 NGOPI DULU \u2605",w/2,1568);
+  /* lipatan banner: printed fold shading, same recipe as the
+     main banner — 3 vertical folds aligned with the geometry
+     wave below, diagonal creases, horizontal fold lines, edge
+     grime and corner grommets where the ties pull */
+  for(var fi=0;fi<3;fi++){
+    var fx=fi*(w/3);
+    var fg=g.createLinearGradient(fx,0,fx+w/3,0);
+    fg.addColorStop(0,"rgba(0,0,0,.30)");
+    fg.addColorStop(0.32,"rgba(255,255,255,.12)");
+    fg.addColorStop(0.55,"rgba(0,0,0,.05)");
+    fg.addColorStop(0.82,"rgba(0,0,0,.24)");
+    fg.addColorStop(1,"rgba(0,0,0,.30)");
+    g.fillStyle=fg;g.fillRect(fx,0,w/3+1,h);
+  }
+  g.strokeStyle="rgba(255,255,255,.09)";g.lineWidth=3;
+  for(var ci=0;ci<7;ci++){
+    var cx0=(ci*131)%w;
+    g.beginPath();g.moveTo(cx0,h);
+    g.lineTo(cx0+90+(ci%3)*50,0);g.stroke();
+  }
+  [538,868,1204].forEach(function(fy){
+    var hg=g.createLinearGradient(0,fy-14,0,fy+14);
+    hg.addColorStop(0,"rgba(0,0,0,0)");
+    hg.addColorStop(0.5,"rgba(0,0,0,.18)");
+    hg.addColorStop(1,"rgba(255,255,255,.06)");
+    g.fillStyle=hg;g.fillRect(0,fy-14,w,28);
+  });
+  var eg=g.createLinearGradient(0,h-52,0,h);
+  eg.addColorStop(0,"rgba(0,0,0,0)");eg.addColorStop(1,"rgba(0,0,0,.38)");
+  g.fillStyle=eg;g.fillRect(0,h-52,w,52);
+  [[44,44],[w-44,44],[44,h-44],[w-44,h-44]].forEach(function(p){
+    g.beginPath();g.arc(p[0],p[1],12,0,Math.PI*2);
+    g.fillStyle="#aab0b8";g.fill();
+    g.lineWidth=4;g.strokeStyle="#5c636c";g.stroke();
+    g.beginPath();g.arc(p[0],p[1],5,0,Math.PI*2);
+    g.fillStyle="#0a1428";g.fill();
+  });
+});
+var standingBanner=new THREE.Group();
+var standCloth=new THREE.Group();
+standCloth.position.y=STAND_CY;
+standingBanner.add(standCloth);
+/* cloth geometry: sagging top edge between the tie points,
+   vertical fold waves that loosen toward the free bottom,
+   belly, curled bottom corners — tied vinyl, never a board */
+var standGeo=new THREE.PlaneGeometry(STAND_W,STAND_H,28,48);
+(function(){
+  var pos=standGeo.attributes.position;
+  for(var i=0;i<pos.count;i++){
+    var px=pos.getX(i),py=pos.getY(i);
+    var u=px/STAND_W+0.5,v=py/STAND_H+0.5;
+    var sag=Math.sin(u*Math.PI);
+    var fold=Math.sin(u*Math.PI*2*3+0.6)*0.026*(1.18-v*0.55)
+      +Math.sin(u*Math.PI*2*7+2.1)*0.009*(1.1-v*0.4);
+    var belly=sag*0.038*(1.05-v*0.45);
+    var curl=Math.pow(Math.abs(u-0.5)*2,6)*Math.pow(1-v,2)*0.07;
+    pos.setY(i,py-0.035*sag*v*v);
+    pos.setZ(i,fold+belly+curl);
+  }
+  standGeo.computeVertexNormals();
+})();
+var standBack=new THREE.Mesh(standGeo,
+  new THREE.MeshStandardMaterial({color:0x14263f,roughness:0.85,
+    side:THREE.DoubleSide}));
+standBack.position.z=-0.016;standCloth.add(standBack);
+var standMat=new THREE.MeshStandardMaterial({map:standTex,
+  emissive:0xffffff,emissiveMap:standTex,emissiveIntensity:0.72,
+  roughness:0.62,side:THREE.DoubleSide});
+var standFabric=new THREE.Mesh(standGeo,standMat);
+standFabric.castShadow=true;standCloth.add(standFabric);
+/* hover / press highlight frame that jumps to the tapped zone */
+var standHiTex=canvasTex(256,256,function(g,w,h){
+  g.clearRect(0,0,w,h);
+  g.shadowColor="rgba(255,180,84,.95)";g.shadowBlur=22;
+  g.strokeStyle="#ffd9a0";g.lineWidth=10;
+  roundRect(g,14,14,w-28,h-28,30);g.stroke();
+  g.shadowBlur=0;g.strokeStyle="rgba(76,201,111,.9)";g.lineWidth=4;
+  roundRect(g,26,26,w-52,h-52,22);g.stroke();
+});
+var standHi=new THREE.Mesh(new THREE.PlaneGeometry(1,1),
+  new THREE.MeshBasicMaterial({map:standHiTex,transparent:true,
+    depthWrite:false,opacity:0}));
+standHi.position.z=0.085;standHi.renderOrder=24;standHi.visible=false;
+standCloth.add(standHi);
+/* simple steel frame: side poles, crossbars, grounded feet */
+var standFrameMat=std(0x2b2f36,0.45,0.7);
+var standFootMat=std(0x1c1c20,0.8);
+[-0.47,0.47].forEach(function(px){
+  var pole=cyl(0.022,0.022,2.36,standFrameMat,px,1.18,-0.05,12);
+  standingBanner.add(pole);
+  var foot=box(0.09,0.05,0.80,standFootMat,px,0.025,0.02);
+  standingBanner.add(foot);
+  [-0.34,0.38].forEach(function(pz){
+    var cap=cyl(0.045,0.045,0.052,standFootMat,px,0.026,pz,12);
+    standingBanner.add(cap);
+  });
+  var knob=new THREE.Mesh(new THREE.SphereGeometry(0.038,12,10),
+    standFrameMat);
+  knob.position.set(px,2.38,-0.05);knob.castShadow=true;
+  standingBanner.add(knob);
+});
+[2.34,0.15].forEach(function(py){
+  var bar=cyl(0.018,0.018,0.98,standFrameMat,0,py,-0.05,10);
+  bar.rotation.z=Math.PI/2;standingBanner.add(bar);
+});
+/* tie ropes from the grommet corners out to the poles */
+[[-0.42,0.97,-0.47,1.06],[0.42,0.97,0.47,1.06],
+ [-0.42,-0.97,-0.47,-1.06],[0.42,-0.97,0.47,-1.06]
+].forEach(function(r){
+  var a=new THREE.Vector3(r[0],STAND_CY+r[1],0.01);
+  var b=new THREE.Vector3(r[2],STAND_CY+r[3],-0.05);
+  var mid=a.clone().lerp(b,0.5);mid.y-=0.03;
+  var rope=new THREE.Mesh(new THREE.TubeGeometry(
+    new THREE.QuadraticBezierCurve3(a,mid,b),10,0.010,6),
+    std(0xd8cdb4,0.95));
+  standingBanner.add(rope);
+});
+/* Tall centre mast behind the cloth, like Jesse's signpost
+   pole: it rises well above the banner to a small round
+   Sahabat Ucup sign, so the assembly's silhouette spans
+   y ~0.09..0.73 of the desktop home frame (Jesse's pole:
+   top y 0.09, base y 0.72-0.73, x ~0.438) while the
+   ABOUT / MENU / JOIN stack stays down at board height.
+   Local height 4.42 (x1.3 scale = 5.75 m) puts the sign top
+   at y ~0.10 desktop / ~0.09 portrait. Braced to both frame
+   poles, grounded on its own base disc between the feet. */
+var mastSignTex=canvasTex(256,256,function(g,w,h){
+  g.clearRect(0,0,w,h);
+  g.beginPath();g.arc(128,128,122,0,Math.PI*2);
+  g.fillStyle="#101f3d";g.fill();
+  g.lineWidth=9;g.strokeStyle="#4cc96f";g.stroke();
+  g.beginPath();g.arc(128,128,106,0,Math.PI*2);
+  g.lineWidth=4;g.strokeStyle="rgba(255,180,84,.85)";g.stroke();
+  if(logoImg.complete&&logoImg.naturalWidth>0){
+    g.save();g.shadowColor="rgba(61,139,255,.8)";g.shadowBlur=18;
+    g.drawImage(logoImg,38,38,180,180);g.restore();
+  }
+});
+standingBanner.add(cyl(0.024,0.028,4.42,standFrameMat,0,2.21,-0.10,12));
+standingBanner.add(cyl(0.16,0.18,0.05,standFootMat,0,0.025,-0.10,20));
+[-0.47,0.47].forEach(function(px){
+  var a=new THREE.Vector3(0,2.62,-0.10);
+  var b=new THREE.Vector3(px,2.30,-0.05);
+  var brace=new THREE.Mesh(new THREE.TubeGeometry(
+    new THREE.QuadraticBezierCurve3(a,a.clone().lerp(b,0.5),b),
+    8,0.012,6),standFrameMat);
+  brace.castShadow=true;standingBanner.add(brace);
+});
+var mastSign=new THREE.Mesh(new THREE.CircleGeometry(0.17,36),
+  new THREE.MeshStandardMaterial({map:mastSignTex,transparent:true,
+    alphaTest:0.03,emissive:0xffffff,emissiveMap:mastSignTex,
+    emissiveIntensity:0.72,roughness:0.62,side:THREE.DoubleSide}));
+mastSign.position.set(0,4.27,-0.08);mastSign.castShadow=true;
+standingBanner.add(mastSign);
+var mastKnob=new THREE.Mesh(new THREE.SphereGeometry(0.04,12,10),
+  standFrameMat);
+mastKnob.position.set(0,4.45,-0.10);mastKnob.castShadow=true;
+standingBanner.add(mastKnob);
+/* Positioned like Jesse's Ramen's navigation signpost in its
+   initial framing (measured on jesse-zhou.com, desktop):
+   left of the shop, clearly in the foreground, overlapping
+   the shop's left edge, its base lower in frame than the
+   shop base because it stands closer to the camera, and the
+   ABOUT / MENU / JOIN stack about as tall on screen as the
+   shopfront itself. That last part is why the whole assembly
+   is scaled 1.3x (cloth 1.20 x 2.63 m, frame top 3.15 m,
+   mast sign top 5.75 m): unscaled, the stack would read much
+   shorter than the facade. Face turned toward the home
+   camera, which now sits front-left of the warkop (see
+   homeView). Grounded on the dirt, clear of the etalase
+   behind it, the table, Ucup, the chalkboard and the left
+   string-light pole just to its left. */
+standingBanner.position.set(-2.4,0,2.6);
+standingBanner.rotation.y=-0.40;
+standingBanner.scale.setScalar(1.3);
+scene.add(standingBanner);
+var standHover=null,standPress=null,standPulse=0,standIntro=[];
+function standZoneAt(uv){
+  if(!uv)return null;
+  var x=uv.x*STAND_CANVAS[0],y=(1-uv.y)*STAND_CANVAS[1];
+  for(var i=0;i<STAND_ZONES.length;i++){
+    var z=STAND_ZONES[i];
+    if(x>=z[1]&&x<=z[3]&&y>=z[2]&&y<=z[4])return z[0];
+  }
+  return null;
+}
+function showStandHi(key,pressed){
+  if(!key){standHi.visible=false;standHi.material.opacity=0;return;}
+  var z=STAND_ZONES.filter(function(s){return s[0]===key;})[0];
+  var cx=(z[1]+z[3])/2,cy=(z[2]+z[4])/2;
+  standHi.position.x=(cx/STAND_CANVAS[0]-0.5)*STAND_W;
+  standHi.position.y=(0.5-cy/STAND_CANVAS[1])*STAND_H;
+  var s=pressed?0.96:1.03;
+  standHi.scale.set(((z[3]-z[1])/STAND_CANVAS[0]*STAND_W+0.05)*s,
+    ((z[4]-z[2])/STAND_CANVAS[1]*STAND_H+0.05)*s,1);
+  standHi.visible=true;
+  standHi.material.opacity=pressed?1:0.85;
+}
+/* entry affordance, once only: the highlight frame visits
+   logo -> ABOUT -> MENU -> JOIN, then fades away. Any touch
+   cancels it (see the pointerdown orbit handler), and it
+   never fights a real hover or press. */
+function standIntroPulse(){
+  if(reduced||standIntro.length)return;
+  ["reset","about","menu","join"].forEach(function(key,i){
+    standIntro.push(setTimeout(function(){
+      if(standHover||standPress)return;
+      showStandHi(key,false);
+      standHi.material.opacity=0.55;
+    },400+i*430));
+  });
+  standIntro.push(setTimeout(function(){
+    standIntro=[];
+    if(!standHover&&!standPress)showStandHi(null);
+  },400+4*430));
+}
+function cancelStandIntro(){
+  if(!standIntro.length)return;
+  standIntro.forEach(clearTimeout);
+  standIntro=[];
+  if(!standPress)showStandHi(standHover);
+}
+
+/* Persib, OI and the Jason Ranti smile-bear, rearranged into
+   one tidy row across the middle of the counter front now that
+   the nav stickers have moved to the standing banner: equal
+   heights on a shared centreline, even gaps, slight natural
+   tilts, overlapping nothing else on the counter */
+function imageSticker(src,w,aspect,x,y,tilt){
+  var tex=stickerLoader.load(src);
+  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  var mat=new THREE.MeshStandardMaterial({map:tex,transparent:true,
+    alphaTest:0.03,depthWrite:false,roughness:0.55,
+    emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.42});
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*aspect),mat);
+  var xy=clampSticker(m,x,y,tilt,COUNTER_BOUNDS);
+  m.position.set(xy[0],xy[1],1.352);m.rotation.z=tilt;m.renderOrder=23;
+  scene.add(m);
+  return m;
+}
+imageSticker("assets/sticker-persib.png",0.36,761/582,-0.84,0.64,-0.03);
+imageSticker("assets/sticker-oi.png",0.42,421/411,-0.32,0.64,0.02);
+imageSticker("assets/sticker-bear.png",0.44,344/366,0.22,0.64,-0.02);
+
+/* the Panturas calendar poster, taped INSIDE the warkop on the
+   left interior wall, right beside the inner door (sebelah kiri
+   dekat pintu dalam). Left wall: exterior x=-1.70, interior face
+   x=-1.65, solid z -1.30..0.20, then the entrance opening
+   z 0.20..1.00. The sheet (0.60 wide) is centred at z=-0.14 so
+   it spans z -0.35..0.19 — fully on the solid wall, its front
+   edge just shy of the doorway, never blocking the entrance.
+   It faces into the room (+x), reads through the serving hatch
+   from the front-right and up close when orbiting inside the
+   door. Cropped from Mondo's photo
+   (workspace/user/files/404385_6_ubdh.jpg). */
+(function(){
+  var tex=stickerLoader.load("assets/calendar-panturas.jpg",
+    function(t){t.needsUpdate=true;});
+  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  var grp=new THREE.Group();
+  var paper=new THREE.Mesh(new THREE.PlaneGeometry(0.54,0.54*748/482),
+    new THREE.MeshStandardMaterial({map:tex,roughness:0.85,
+      emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.72}));
+  paper.rotation.z=0.03;
+  paper.renderOrder=4;
+  grp.add(paper);
+  var tapeMat=new THREE.MeshStandardMaterial({color:0xe8dcc0,roughness:0.6,
+    transparent:true,opacity:0.8});
+  [[-0.24,0.43,0.5],[0.24,0.43,-0.45]].forEach(function(t){
+    var tape=new THREE.Mesh(new THREE.PlaneGeometry(0.15,0.045),tapeMat);
+    tape.position.set(t[0],t[1],0.006);tape.rotation.z=t[2];
+    tape.renderOrder=5;grp.add(tape);
+  });
+  grp.position.set(-1.638,1.42,-0.08);
+  grp.rotation.y=Math.PI/2;
+  scene.add(grp);
+})();
+
+/* ---------- fill the building with warkop stickers ----------
+   Hand-drawn ones + more from Mondo's sheet, irregular and
+   overlapping, torn/peeling/faded/bubbled — but every sticker
+   sits on a SOLID wall segment, fully inside its bounds:
+   nothing over the left entrance (z 0.20..1.00, y <2.07),
+   nothing over the right window (z 0..1.00, y 1.17..2.02),
+   nothing above the front counter (y >1.07 is open hatch),
+   nothing covering the About/Menu/Join panels, the Harmoko
+   banner (right wall z -0.96..-0.04, y 0.63..2.01) or the
+   Persib/OI/bear row. Narrow side strips get small stickers. */
+var WALL_STICKERS=[
+  /* wall, along, y, width, tilt, kind, data… */
+  /* front counter face */
+  ["front",-1.50,0.92,0.20,0.08,"circle",["100%","HALAL"],"#2e7d46","#ffffff","#ffd9a0","bubbled"],
+  ["front",-1.16,0.32,0.36,-0.05,"drawn",["PULSA &","TOKEN"],"#2456a8","#ffffff","#ffd9a0","peel"],
+  ["front",0.28,0.27,0.42,-0.04,"drawn",["GORENGAN","HANGAT"],"#ffb454","#241207","#a8321f","faded"],
+  /* left wall, solid segment below/above the About panel */
+  ["left",-0.95,0.28,0.44,0.05,"drawn",["INDOMIE","KUAH/GORENG"],"#f7f3e8","#c93a3a","#b96a28","torn2"],
+  ["left",-0.35,0.27,0.42,-0.04,"drawn",["NASI KUCING","2 RIBU"],"#ffb454","#241207","#a8321f","faded"],
+  ["left",0.02,0.27,0.30,0.06,"sheet","sosro-faded"],
+  ["left",-0.92,2.24,0.48,-0.03,"drawn",["BAHAYA LATEN",""],"#171008","#ffb454","#ffb454","scratch"],
+  ["left",-0.28,2.24,0.28,0.04,"sheet","kapal"],
+  ["left",0.02,2.24,0.20,-0.06,"circle",["WIFI","GRATIS"],"#2456a8","#ffffff","#ffd9a0","faded"],
+  /* left narrow strip beside the entrance (z 1.00..1.30) */
+  ["left",1.15,2.12,0.22,0.05,"circle",["NGOPI!",""],"#c93a72","#ffffff","#ffffff","peel"],
+  ["left",1.15,1.82,0.22,-0.04,"sheet","djarum"],
+  ["left",1.15,1.56,0.22,0.06,"drawn",["MAMPIR","DULU"],"#17879c","#ffffff","#ffd9a0","bubbled"],
+  ["left",1.15,1.30,0.18,-0.05,"sheet","qris"],
+  ["left",1.15,0.98,0.22,0.04,"drawn",["TAMBAL","BAN 24 JAM"],"#241207","#ffb454","#f6efdd","scratch"],
+  ["left",1.15,0.70,0.20,-0.07,"sheet","goodday-peel"],
+  /* right wall: above/below Harmoko, window lintel, under window */
+  ["right",-0.50,2.19,0.56,0.03,"sheet","payment"],
+  ["right",0.35,2.20,0.56,-0.03,"drawn",["SAHABAT UCUP",""],"#0a1428","#bfe0ff","#4cc96f","faded"],
+  ["right",0.82,2.20,0.30,0.05,"sheet","asal"],
+  ["right",-0.55,0.36,0.52,0.04,"drawn",["DILARANG","HUTANG"],"#c93a3a","#ffffff","#ffd9a0","torn"],
+  ["right",-1.10,0.30,0.26,-0.06,"sheet","buka"],
+  ["right",0.15,0.98,0.34,0.05,"drawn",["SERVIS HP","DITUNGGU"],"#f7f3e8","#173a6e","#c93a3a","torn"],
+  ["right",0.85,0.98,0.34,-0.05,"drawn",["ES TEH","3 RIBU"],"#17879c","#ffffff","#ffd9a0","faded"],
+  ["right",0.35,0.26,0.40,-0.06,"sheet","goodday"],
+  ["right",1.05,0.28,0.40,0.06,"drawn",["BUKA","TERUS"],"#2e7d46","#ffffff","#ffd9a0","scratch"],
+  /* right narrow strip (z 1.00..1.30) */
+  ["right",1.15,1.78,0.22,-0.05,"drawn",["PARKIR","GRATIS"],"#2e7d46","#ffffff","#ffd9a0","bubbled"],
+  ["right",1.15,1.50,0.22,0.06,"drawn",["WC UMUM","\u2192"],"#f7f3e8","#173a6e","#c93a3a","faded"],
+  ["right",1.15,1.22,0.22,-0.04,"drawn",["ES KOPI","SUSU"],"#f7f3e8","#3a1e08","#c93a72","peel"],
+  ["right",1.15,0.92,0.22,0.05,"drawn",["KAWASAN","WAJIB NGOPI"],"#0d2a3a","#35d0e6","#f6efdd","scratch"],
+  /* back wall, low strip under the Menu/Join panels */
+  ["back",-1.35,0.30,0.44,0.05,"drawn",["SATE USUS","SERIBUAN"],"#f7f3e8","#a8321f","#b96a28","bubbled"],
+  ["back",-0.75,0.30,0.50,-0.04,"drawn",["JANGAN LUPA","NGOPI"],"#c93a72","#ffffff","#ffd9a0","torn"],
+  ["back",0.82,0.26,0.40,-0.05,"sheet","sampoerna"],
+  ["back",1.42,0.28,0.36,0.05,"drawn",["OJEK ONLINE","TITIK JEMPUT"],"#14532d","#ffffff","#7CFC9A","peel"]
+];
+WALL_STICKERS.forEach(function(w,i){
+  var mesh;
+  if(w[5]==="sheet")mesh=stickerMesh(w[6],w[3]);
+  else if(w[5]==="circle")
+    mesh=drawnStickerMesh(drawnSticker(w[6],w[7],w[8],w[9],
+      {shape:"circle",variant:w[10]}),w[3],1);
+  else
+    mesh=drawnStickerMesh(drawnSticker(w[6],w[7],w[8],w[9],
+      {variant:w[10]}),w[3]);
+  pasteOnWall(mesh,w[0],w[1],w[2],w[4],1+(i%4));
+});
+
+/* two more warkop stickers on the coffee cart body + one on its
+   side — they ride along when the cart gets dragged */
+[["TELUR GULUNG","SERIBUAN","#ffb454","#241207","#a8321f","faded",-0.26],
+ ["KOPI SACHET","2 RIBU","#3a1e08","#ffd9a0","#f6efdd","peel",0.27]].forEach(function(s){
+  var m=drawnStickerMesh(drawnSticker([s[0],s[1]],s[2],s[3],s[4],
+    {variant:s[5]}),0.42);
+  m.position.set(s[6],0.42,0.315);m.rotation.z=s[6]<0?0.05:-0.05;
+  m.renderOrder=12;cart.add(m);
+});
+var cartSideSticker=stickerMesh("marlboro",0.44);
+cartSideSticker.position.set(-0.535,0.62,0);
+cartSideSticker.rotation.y=-Math.PI/2;cartSideSticker.rotation.z=0.04;
+cartSideSticker.renderOrder=12;cart.add(cartSideSticker);
+
+/* CC BY attribution for the Pandhu Wibowo props — small plaque
+   among the stickers on the back wall, out of the front view */
+var creditTex=canvasTex(1024,104,function(g,w,h){
+  g.fillStyle="#171008";g.fillRect(0,0,w,h);
+  g.strokeStyle="rgba(255,217,160,.55)";g.lineWidth=4;
+  roundRect(g,8,8,w-16,h-16,18);g.stroke();
+  g.textAlign="center";g.textBaseline="middle";
+  g.fillStyle="#e8dcc2";g.font="600 37px 'IBM Plex Mono',monospace";
+  g.fillText("3D models: Asia 3D Assets by Pandhu Wibowo (CC BY 4.0)",w/2,h/2+2);
+});
+var creditFace=new THREE.Mesh(new THREE.PlaneGeometry(0.8,0.081),
+  new THREE.MeshStandardMaterial({map:creditTex,emissive:0xffffff,
+    emissiveMap:creditTex,emissiveIntensity:0.35,roughness:0.85}));
+creditFace.userData.buttons=[panelBtn("credit",0,0,1024,104,1024,104)];
+panelFaces.push(creditFace);
+pasteOnWall(creditFace,"back",1.05,0.50,-0.02,3);
+
+
+/* ================================================================
+   SERET & LEMPAR — every loose item in the warkop can be grabbed,
+   dragged and thrown: stools, chairs, sauce bottles, glasses,
+   cans, noodle packs, sachets, gallon, gas cylinder, kettle,
+   cups, plate, chalkboard, and even the table / cart / etalase
+   (heavy). Fixed: building, banners, billboard, TV and Ucup —
+   he is the host, tap him and he waves, dragging from him
+   orbits the camera. Physics-lite, custom, no engine: gravity
+   arc, bounce with per-item restitution, tumble/spin, rolling
+   bottles, wobble + squash on landing, dust puff on hard hits,
+   items knock each other, soft radial bounds + building AABB
+   so nothing leaves the diorama or falls through the floor.
+   Double-tap an item to pop it back to its original spot, or
+   tap the Sahabat Ucup logo on the standing banner to fly
+   every messed-up item home at once. Settled items sleep.
+   ================================================================ */
+var draggables=[];
+var dragRefMap=new WeakMap();
+var PROP_PHYSICS={
+  plastic_stool:{mass:1,bounce:0.45,friction:0.72,lift:0.20},
+  plastic_chair:{mass:1.2,bounce:0.40,friction:0.72,lift:0.20},
+  chili_sauce:{mass:0.35,bounce:0.30,friction:0.78,lift:0.13,roll:true},
+  fish_sauce:{mass:0.35,bounce:0.30,friction:0.78,lift:0.13,roll:true},
+  iced_tea_glass:{mass:0.4,bounce:0.14,friction:0.8,lift:0.13},
+  instant_noodle_cup:{mass:0.3,bounce:0.35,friction:0.75,lift:0.14},
+  condensed_milk:{mass:0.5,bounce:0.25,friction:0.8,lift:0.12,roll:true},
+  tea_bottle:{mass:0.45,bounce:0.30,friction:0.78,lift:0.13,roll:true},
+  coffee_sachets:{mass:0.25,bounce:0.18,friction:0.7,lift:0.12},
+  instant_noodle_pack:{mass:0.25,bounce:0.30,friction:0.72,lift:0.14},
+  water_gallon:{mass:6,bounce:0.07,friction:0.55,lift:0.06},
+  gas_cylinder:{mass:7,bounce:0.05,friction:0.55,lift:0.05}
+};
+function registerDraggable(obj,opts){
+  opts=opts||{};
+  if(!obj||dragRefMap.has(obj))return null;
+  obj.updateWorldMatrix(true,false);
+  var d={obj:obj,pivot:null,name:opts.name||"item",
+    mass:opts.mass||1,
+    bounce:opts.bounce==null?0.32:opts.bounce,
+    friction:opts.friction==null?0.78:opts.friction,
+    roll:!!opts.roll,lift:opts.lift==null?0.16:opts.lift,
+    letoy:0,settledAt:0,resetWait:0,
+    hanging:opts.hanging?{anchor:opts.hanging.clone(),restPos:null,
+      restLen:0,string:null}:null,
+    state:"idle",vel:new THREE.Vector3(),angVel:new THREE.Vector3(),
+    dragVel:new THREE.Vector3(),homePos:new THREE.Vector3(),
+    homeQuat:new THREE.Quaternion(),homeCenter:null,metrics:null,
+    uprightQuat:new THREE.Quaternion(),baseQuat:new THREE.Quaternion(),
+    wobble:0,wobblePhase:Math.random()*6.28,squash:0,squashVel:0,
+    supportObj:null,knockCd:0,resetFrom:null,resetT:0,shadow:null};
+  obj.getWorldPosition(d.homePos);
+  obj.getWorldQuaternion(d.homeQuat);
+  d.uprightQuat.copy(d.homeQuat);
+  dragRefMap.set(obj,d);
+  obj.userData.draggable=true;
+  draggables.push(d);
+  if(d.hanging){
+    var sg=new THREE.BufferGeometry().setFromPoints(
+      [d.hanging.anchor,d.homePos.clone()]);
+    d.hanging.string=new THREE.Line(sg,
+      new THREE.LineBasicMaterial({color:0xd8cdb4}));
+    scene.add(d.hanging.string);
+  }
+  return d;
+}
+/* wrap the item in a pivot at its bounding-box centre (world
+   transform preserved) the first time it moves, so tumbles
+   rotate around the middle, not the base */
+function ensurePivot(d){
+  if(d.pivot)return d.pivot;
+  scene.attach(d.obj);
+  var bb=new THREE.Box3().setFromObject(d.obj);
+  var centre=bb.getCenter(new THREE.Vector3());
+  var size=bb.getSize(new THREE.Vector3());
+  d.metrics={
+    halfH:Math.max(size.y/2,0.02),
+    radiusXZ:Math.max(size.x,size.z)/2,
+    bottomDist:Math.max(centre.y-bb.min.y,0.02)
+  };
+  d.metrics.supportR=clamp((d.metrics.bottomDist+d.metrics.radiusXZ)/2,
+    d.metrics.bottomDist*0.55,d.metrics.bottomDist*1.15+0.05);
+  if(!d.homeCenter){
+    var wp=new THREE.Vector3();d.obj.getWorldPosition(wp);
+    d.homeCenter=d.homePos.clone().add(centre.clone().sub(wp));
+  }
+  d.pivot=new THREE.Group();
+  d.pivot.position.copy(centre);
+  scene.add(d.pivot);
+  d.pivot.attach(d.obj);
+  if(d.hanging&&!d.hanging.restPos){
+    d.hanging.restPos=centre.clone();
+    d.hanging.restLen=Math.max(centre.distanceTo(d.hanging.anchor),0.05);
+  }
+  return d.pivot;
+}
+function itemCentre(d,out){
+  if(d.pivot)return out.copy(d.pivot.position);
+  if(d.homeCenter)return out.copy(d.homeCenter);
+  return d.obj.getWorldPosition(out);
+}
+function itemRadius(d){
+  if(d.metrics)return Math.max(d.metrics.radiusXZ,0.09);
+  return 0.22;
+}
+/* surfaces an item can land on: floor, concrete slab, counter
+   top, and the tops of the table / cart / etalase / TV cabinet
+   (skipped while that furniture itself is being moved) */
+var _surfPos=new THREE.Vector3();
+function supportHeight(x,z,self){
+  var s=0,supportObj=null;
+  if(Math.abs(x)<1.9&&Math.abs(z)<1.55){s=0.12;}
+  if(x>-1.83&&x<1.83&&z>1.08&&z<1.74&&1.12>s){s=1.12;}
+  var surfaces=[[tableGroup,0.76,0.82],[cart,1.0,0.64],
+                [etalase,1.42,0.64],[tvCabinet,1.08,0.60]];
+  for(var i=0;i<surfaces.length;i++){
+    var obj=surfaces[i][0];
+    if(self&&(obj===self.obj))continue;
+    var ref=dragRefMap.get(obj);
+    if(ref&&(ref.state==="held"||ref.state==="flying"||
+             ref.state==="resetting"))continue;
+    obj.getWorldPosition(_surfPos);
+    var dx=x-_surfPos.x,dz=z-_surfPos.z;
+    if(dx*dx+dz*dz<surfaces[i][2]*surfaces[i][2]){
+      var top=_surfPos.y+surfaces[i][1];
+      if(top>s){s=top;supportObj=obj;}
+    }
+  }
+  if(self)self._supportObj=supportObj;
+  return s;
+}
+/* dust puffs on hard landings (small sprite pool) */
+var dustPool=[];
+(function(){
+  for(var i=0;i<22;i++){
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,
+      color:0xd8cdb4,transparent:true,opacity:0,depthWrite:false}));
+    sp.visible=false;sp.userData.life=0;scene.add(sp);dustPool.push(sp);
+  }
+})();
+function spawnDust(pos,big){
+  var n=big?7:4;
+  for(var i=0;i<dustPool.length&&n>0;i++){
+    var sp=dustPool[i];
+    if(sp.userData.life>0)continue;
+    n--;
+    sp.visible=true;sp.userData.life=0.55;
+    sp.position.set(pos.x+(Math.random()-0.5)*0.3,pos.y+0.05,
+      pos.z+(Math.random()-0.5)*0.3);
+    sp.userData.vx=(Math.random()-0.5)*0.9;
+    sp.userData.vz=(Math.random()-0.5)*0.9;
+    sp.userData.big=big?1.5:1;
+    sp.scale.setScalar(0.16);
+  }
+}
+function updateDust(dt){
+  dustPool.forEach(function(sp){
+    if(sp.userData.life<=0)return;
+    sp.userData.life-=dt;
+    if(sp.userData.life<=0){sp.visible=false;sp.material.opacity=0;return;}
+    sp.position.x+=sp.userData.vx*dt;
+    sp.position.z+=sp.userData.vz*dt;
+    sp.position.y+=0.35*dt;
+    var t=1-sp.userData.life/0.55;
+    sp.scale.setScalar((0.16+t*0.55)*sp.userData.big);
+    sp.material.opacity=0.4*(1-t);
+  });
+}
+/* soft blob shadow under a held/flying item so height reads */
+function updateItemShadow(d){
+  var active=d.pivot&&(d.state==="held"||d.state==="flying"||
+    d.state==="rolling"||d.state==="resetting");
+  if(!active){
+    if(d.shadow)d.shadow.visible=false;
+    return;
+  }
+  if(!d.shadow){
+    d.shadow=new THREE.Mesh(new THREE.CircleGeometry(1,24),
+      new THREE.MeshBasicMaterial({map:softDot,color:0x000000,
+        transparent:true,opacity:0.35,depthWrite:false}));
+    d.shadow.rotation.x=-Math.PI/2;d.shadow.renderOrder=3;
+    scene.add(d.shadow);
+  }
+  var p=d.pivot.position;
+  var sup=supportHeight(p.x,p.z,d);
+  var height=Math.max(p.y-d.metrics.bottomDist-sup,0);
+  var r=itemRadius(d)*(1.25+height*0.35);
+  d.shadow.visible=true;
+  d.shadow.position.set(p.x,sup+0.015,p.z);
+  d.shadow.scale.set(r,r,1);
+  d.shadow.material.opacity=clamp(0.42-height*0.14,0.1,0.42);
+}
+function knockItem(d,dirX,dirZ,power){
+  ensurePivot(d);
+  if(d.hanging){
+    d.state="swinging";
+    d.vel.x+=dirX*clamp(power,0,2.4);
+    d.vel.z+=dirZ*clamp(power,0,2.4);
+    d.vel.y=0;
+    return;
+  }
+  var m=Math.max(d.mass,0.3);
+  d.state="flying";d.supportObj=null;
+  var kick=clamp(power/m,0,4.5);
+  d.vel.x+=dirX*kick;
+  d.vel.z+=dirZ*kick;
+  d.vel.y=Math.max(d.vel.y,clamp(1.5/m,0.35,2.4));
+  d.angVel.set((Math.random()-0.5)*7/m, (Math.random()-0.5)*4/m,
+    (Math.random()-0.5)*7/m);
+  d.squashVel-=2.5;
+}
+/* items resting on furniture that just got grabbed lose their
+   support and tumble off */
+function dropRiders(surfaceObj){
+  draggables.forEach(function(d){
+    if(d.supportObj===surfaceObj&&d.state==="settled"){
+      knockItem(d,(Math.random()-0.5), (Math.random()-0.5),0.5);
+    }
+  });
+}
+function startSettle(d){
+  if(d.hanging){d.state="swinging";return;}
+  d.state="settling";d.wobble=1;d.settledAt=performance.now();
+  var yaw=new THREE.Quaternion()
+    .setFromAxisAngle(new THREE.Vector3(0,1,0),
+      (Math.random()-0.5)*1.4);
+  d.uprightQuat.copy(yaw).multiply(d.homeQuat);
+  d.baseQuat.copy(d.pivot.quaternion);
+  d.supportObj=d._supportObj||null;
+}
+function resetItem(d,wait){
+  ensurePivot(d);
+  d.vel.set(0,0,0);d.angVel.set(0,0,0);d.dragVel.set(0,0,0);
+  d.letoy=0;d.supportObj=null;
+  if(d.hanging){d.state="swinging";d.hanging.calm=true;return;}
+  d.state="resetting";d.resetT=0;d.resetWait=wait||0;
+  d.resetFrom={pos:d.pivot.position.clone(),
+    quat:d.pivot.quaternion.clone()};
+}
+/* logo button on the standing banner: every draggable, thrown
+   or hanging item flies back to its original position and
+   rotation — velocities cleared, hanging strips settle on
+   their strings. Items that never moved (or already sit at
+   home) stay put; the rest stagger home in a loose wave,
+   furniture first so riders land on it. */
+function resetAllItems(){
+  if(typeof grab!=="undefined"&&grab){
+    grab=null;suppressTapUntil=performance.now()+90;
+  }
+  var wave=0;
+  draggables.forEach(function(d){
+    d.vel.set(0,0,0);d.angVel.set(0,0,0);d.dragVel.set(0,0,0);
+    if(!d.pivot){d.state="idle";return;}
+    if(d.hanging){
+      if(d.state!=="settled"||
+         (d.hanging.restPos&&
+          d.pivot.position.distanceTo(d.hanging.restPos)>0.01))
+        resetItem(d);
+      return;
+    }
+    var displaced=!d.homeCenter||
+      d.pivot.position.distanceTo(d.homeCenter)>0.02||
+      d.pivot.quaternion.angleTo(new THREE.Quaternion())>0.02;
+    if(!displaced&&(d.state==="settled"||d.state==="idle")){
+      d.state="settled";return;
+    }
+    resetItem(d,Math.min(wave*0.035,0.5));
+    wave++;
+  });
+  standPulse=1;
+  if(typeof startWave==="function")startWave();
+}
+var _axis=new THREE.Vector3(),_dq=new THREE.Quaternion(),
+    _c1=new THREE.Vector3(),_c2=new THREE.Vector3();
+function stepItem(d,dt){
+  var p=d.pivot.position;
+  if(d.state==="swinging"&&d.hanging){
+    /* hanging item pulled, never broken: spring-pendulum around
+       its rest pose, elastic stretch capped at 1.5x rest length,
+       swings and settles back under its anchor */
+    var hg=d.hanging;
+    /* extra damping while a reset is calming it down */
+    var damp=hg.calm?4.6:1.7;
+    var ax=(hg.restPos.x-p.x)*30-d.vel.x*damp;
+    var ay=(hg.restPos.y-p.y)*30-d.vel.y*damp;
+    var az=(hg.restPos.z-p.z)*30-d.vel.z*damp;
+    d.vel.x+=ax*dt;d.vel.y+=ay*dt;d.vel.z+=az*dt;
+    p.addScaledVector(d.vel,dt);
+    var hv=_c1.copy(p).sub(hg.anchor);
+    var hl=hv.length(),maxL=hg.restLen*1.5;
+    if(hl>maxL){
+      p.copy(hg.anchor).addScaledVector(hv.normalize(),maxL);
+      var vr=d.vel.dot(hv);
+      if(vr>0)d.vel.addScaledVector(hv,-vr);
+    }
+    /* tilt along the hang direction, like a strip on a string */
+    var tiltX=clamp((p.z-hg.restPos.z)*0.9,-0.5,0.5);
+    var tiltZ=clamp(-(p.x-hg.restPos.x)*0.9,-0.5,0.5);
+    _dq.setFromEuler(new THREE.Euler(tiltX,0,tiltZ));
+    _dq.multiply(d.homeQuat);
+    d.pivot.quaternion.slerp(_dq,Math.min(dt*8,1));
+    if(p.distanceTo(hg.restPos)<0.006&&d.vel.length()<0.05){
+      p.copy(hg.restPos);d.vel.set(0,0,0);hg.calm=false;
+      d.pivot.quaternion.copy(d.homeQuat);
+      d.state="settled";d.settledAt=performance.now();
+    }
+    return;
+  }
+  if(d.state==="flying"||d.state==="rolling"){
+    if(d.state==="flying")d.vel.y-=12*dt;
+    p.addScaledVector(d.vel,dt);
+    /* tumble / roll rotation */
+    var av=d.angVel.length();
+    if(av>0.001){
+      _axis.copy(d.angVel).normalize();
+      _dq.setFromAxisAngle(_axis,av*dt);
+      d.pivot.quaternion.premultiply(_dq);
+    }
+    /* soft radial bounds keep everything in the diorama */
+    var rr=Math.hypot(p.x,p.z);
+    if(rr>6.0){
+      var nx=p.x/rr,nz=p.z/rr;
+      p.x=nx*6.0;p.z=nz*6.0;
+      var vr=d.vel.x*nx+d.vel.z*nz;
+      if(vr>0){d.vel.x-=1.5*vr*nx;d.vel.z-=1.5*vr*nz;}
+    }
+    if(p.y>4.6){p.y=4.6;d.vel.y=Math.min(d.vel.y,0);}
+    /* building walls: push out of the warkop box (the counter
+       top strip at the front stays landable) */
+    var rad=itemRadius(d)*0.8;
+    var inCounterZone=p.z>1.02&&p.y>0.95;
+    if(!inCounterZone&&Math.abs(p.x)<1.72+rad&&
+       p.z>-1.32-rad&&p.z<1.32+rad&&p.y<2.35){
+      var pushL=(p.x-(-1.72-rad)),pushR=((1.72+rad)-p.x);
+      var pushB=(p.z-(-1.32-rad)),pushF=((1.32+rad)-p.z);
+      var m=Math.min(pushL,pushR,pushB,pushF);
+      if(m===pushL){p.x=-1.72-rad;d.vel.x=-Math.abs(d.vel.x)*0.4;}
+      else if(m===pushR){p.x=1.72+rad;d.vel.x=Math.abs(d.vel.x)*0.4;}
+      else if(m===pushB){p.z=-1.32-rad;d.vel.z=-Math.abs(d.vel.z)*0.4;}
+      else{p.z=1.32+rad;d.vel.z=Math.abs(d.vel.z)*0.4;}
+      d.angVel.multiplyScalar(0.6);
+    }
+    var sup=supportHeight(p.x,p.z,d);
+    var floorY=sup+d.metrics.supportR;
+    if(d.state==="rolling"){
+      p.y=floorY;
+      var sp=Math.hypot(d.vel.x,d.vel.z);
+      var dec=Math.max(sp-2.6*dt,0);
+      if(sp>0.001){d.vel.x*=dec/sp;d.vel.z*=dec/sp;}
+      if(sp>0.05){
+        _axis.set(d.vel.z,0,-d.vel.x).normalize();
+        d.angVel.copy(_axis).multiplyScalar(
+          sp/Math.max(d.metrics.supportR,0.04));
+      }
+      if(dec<0.45)startSettle(d);
+    }else if(p.y<=floorY&&d.vel.y<=0){
+      var impact=-d.vel.y;
+      p.y=floorY;
+      if(impact>1.15){
+        d.vel.y=impact*d.bounce;
+        d.vel.x*=d.friction;d.vel.z*=d.friction;
+        d.angVel.multiplyScalar(0.55);
+        d.squashVel-=clamp(impact*0.9,0,4.5);
+        if(impact>2.1)spawnDust(p,d.mass>3);
+        if(d.vel.y<0.9){
+          d.vel.y=0;
+          var hsp=Math.hypot(d.vel.x,d.vel.z);
+          if(d.roll&&hsp>0.85)d.state="rolling";
+          else startSettle(d);
+        }
+      }else{
+        d.vel.y=0;
+        var hsp2=Math.hypot(d.vel.x,d.vel.z);
+        if(d.roll&&hsp2>0.85)d.state="rolling";
+        else startSettle(d);
+      }
+    }
+  }else if(d.state==="settling"){
+    var sup2=supportHeight(p.x,p.z,d);
+    var restY=sup2+d.metrics.bottomDist;
+    /* if the support vanished (furniture moved), fall again */
+    if(p.y-restY>0.35){d.state="flying";d.vel.y=0;return;}
+    p.y+=(restY-p.y)*Math.min(dt*10,1);
+    p.x+=d.vel.x*dt;p.z+=d.vel.z*dt;
+    d.vel.x*=Math.pow(0.001,dt);d.vel.z*=Math.pow(0.001,dt);
+    var k=1-Math.pow(0.0005,dt);
+    d.baseQuat.slerp(d.uprightQuat,k);
+    d.wobble*=Math.pow(0.02,dt);
+    var wob=Math.sin(elapsed*16+d.wobblePhase)*0.09*d.wobble;
+    _dq.setFromAxisAngle(_axis.set(1,0,0.6).normalize(),wob);
+    d.pivot.quaternion.copy(d.baseQuat).multiply(_dq);
+    if(d.wobble<0.02&&Math.abs(p.y-restY)<0.01){
+      d.state="settled";
+      p.y=restY;
+      d.pivot.quaternion.copy(d.uprightQuat);
+      d.vel.set(0,0,0);d.angVel.set(0,0,0);
+      d.supportObj=d._supportObj||null;
+    }
+  }else if(d.state==="resetting"){
+    if(d.resetWait>0){d.resetWait-=dt;return;}
+    d.resetT+=dt/0.55;
+    var t=clamp(d.resetT,0,1),e=easeInOut(t);
+    p.lerpVectors(d.resetFrom.pos,d.homeCenter,e);
+    p.y+=Math.sin(t*Math.PI)*0.55;
+    d.pivot.quaternion.slerpQuaternions(
+      d.resetFrom.quat,new THREE.Quaternion(),e);
+    if(t>=1){
+      p.copy(d.homeCenter);
+      d.pivot.quaternion.identity();
+      d.uprightQuat.copy(d.homeQuat);
+      var sup3=supportHeight(p.x,p.z,d);
+      /* while a reset-all wave is still flying, trust the home
+         spot: the table/cart it belongs on is on its way back */
+      var waveFlying=draggables.some(function(o){
+        return o!==d&&o.state==="resetting";});
+      if(!waveFlying&&p.y-d.metrics.bottomDist-sup3>0.3){
+        d.state="flying";d.vel.set(0,0,0);
+      }else{
+        d.state="settled";d.settledAt=performance.now();
+        d.supportObj=d._supportObj||null;
+      }
+      d.squashVel-=2;
+    }
+  }
+}
+function updatePhysics(dt){
+  if(dt<=0)return;
+  var now=performance.now();
+  /* held item follows its drag target with mass-based lag */
+  if(grab&&grab.item.state==="held"){
+    var d=grab.item,p=d.pivot.position;
+    var prevX=p.x,prevY=p.y,prevZ=p.z;
+    /* heavy furniture lags behind the hand, the rest tracks */
+    var k=1-Math.exp(-dt*(d.mass>3?6.5:15));
+    p.lerp(grab.target,k);
+    if(d.hanging){
+      /* tarik, bukan putus: the strip stretches elastically from
+         its anchor but the string never lets it detach */
+      var hv2=_c1.copy(p).sub(d.hanging.anchor);
+      var hl2=hv2.length(),maxL2=d.hanging.restLen*1.5;
+      if(hl2>maxL2)
+        p.copy(d.hanging.anchor).addScaledVector(
+          hv2.normalize(),maxL2);
+      d.letoy=clamp(hl2/d.hanging.restLen-1,0,0.5);
+    }
+    if(dt>0){
+      var ivx=(p.x-prevX)/dt,ivy=(p.y-prevY)/dt,ivz=(p.z-prevZ)/dt;
+      d.dragVel.x+=(ivx-d.dragVel.x)*0.45;
+      d.dragVel.y+=(ivy-d.dragVel.y)*0.45;
+      d.dragVel.z+=(ivz-d.dragVel.z)*0.45;
+    }
+    /* lean into the drag direction; hanging strips tilt on
+       their string instead */
+    var sp=Math.hypot(d.dragVel.x,d.dragVel.z);
+    if(sp>0.05&&!d.hanging){
+      _axis.set(d.dragVel.z,0,-d.dragVel.x).normalize();
+      _dq.setFromAxisAngle(_axis,clamp(sp*0.055,0,0.32));
+      _dq.multiply(d.homeQuat);
+      d.pivot.quaternion.slerp(_dq,Math.min(dt*9,1));
+    }else if(d.hanging){
+      var htX=clamp((p.z-d.hanging.restPos.z)*0.9,-0.5,0.5);
+      var htZ=clamp(-(p.x-d.hanging.restPos.x)*0.9,-0.5,0.5);
+      _dq.setFromEuler(new THREE.Euler(htX,0,htZ));
+      _dq.multiply(d.homeQuat);
+      d.pivot.quaternion.slerp(_dq,Math.min(dt*8,1));
+    }else{
+      d.pivot.quaternion.slerp(d.homeQuat,Math.min(dt*7,1));
+    }
+  }
+  var steps=Math.max(1,Math.ceil(dt/(1/60)));
+  var sdt=dt/steps;
+  for(var s=0;s<steps;s++){
+    draggables.forEach(function(d){
+      if(d.pivot&&(d.state==="flying"||d.state==="rolling"||
+         d.state==="settling"||d.state==="resetting"||
+         d.state==="swinging"))
+        stepItem(d,sdt);
+    });
+  }
+  /* item-vs-item knocks: a held/flying item shoves others */
+  draggables.forEach(function(a){
+    if(!a.pivot||a.hanging||
+       (a.state!=="held"&&a.state!=="flying"))return;
+    var aSpeed=a.state==="held"
+      ?Math.hypot(a.dragVel.x,a.dragVel.z)
+      :Math.hypot(a.vel.x,a.vel.z);
+    if(aSpeed<0.7)return;
+    itemCentre(a,_c1);
+    draggables.forEach(function(b){
+      if(b===a||now<b.knockCd)return;
+      if(b.state==="held"||b.state==="resetting")return;
+      /* nested children ride with their furniture, don't knock */
+      var node=b.obj,inside=false;
+      while(node){if(node===a.obj){inside=true;break;}node=node.parent;}
+      if(inside)return;
+      itemCentre(b,_c2);
+      var dx=_c2.x-_c1.x,dz=_c2.z-_c1.z;
+      var dist=Math.hypot(dx,dz);
+      var minD=itemRadius(a)+itemRadius(b);
+      if(dist<minD&&Math.abs(_c2.y-_c1.y)<0.85){
+        b.knockCd=now+350;
+        var inv=dist>0.001?1/dist:0;
+        knockItem(b,dx*inv,dz*inv,
+          clamp(aSpeed*0.85,0.7,4.2)*Math.min(a.mass,2.2));
+        a.vel.multiplyScalar(0.82);
+      }
+    });
+  });
+  /* squash & stretch spring + letoy stretch + blob shadows */
+  draggables.forEach(function(d){
+    if(d.pivot){
+      d.squashVel+=(-d.squash*90-d.squashVel*11)*dt;
+      d.squash+=d.squashVel*dt;
+      var sq=clamp(d.squash,-0.55,0.55);
+      if(d.state==="settled"||d.state==="idle")
+        d.letoy*=Math.pow(0.001,dt);
+      var lt=clamp(d.letoy,0,0.5);
+      d.pivot.scale.set(1+sq*0.10-lt*0.35,
+        1-sq*0.16+lt*(d.hanging?0.8:0.9),
+        1+sq*0.10-lt*0.35);
+    }
+    if(d.hanging&&d.hanging.string){
+      var top=_c1;
+      if(d.pivot)top.copy(d.pivot.position)
+        .y+=d.metrics.bottomDist*d.pivot.scale.y;
+      else top.copy(d.homePos).y+=0.44;
+      var sp2=d.hanging.string.geometry.attributes.position;
+      sp2.setXYZ(0,d.hanging.anchor.x,d.hanging.anchor.y,
+        d.hanging.anchor.z);
+      sp2.setXYZ(1,top.x,top.y,top.z);
+      sp2.needsUpdate=true;
+    }
+    updateItemShadow(d);
+  });
+  updateDust(dt);
+}
+
+
+/* procedural furniture + small items join the draggable set */
+registerDraggable(tableGroup,{name:"meja",mass:5,bounce:0.08,friction:0.55,lift:0.05});
+registerDraggable(cart,{name:"gerobak kopi",mass:6,bounce:0.06,friction:0.55,lift:0.05});
+registerDraggable(etalase,{name:"etalase",mass:6,bounce:0.06,friction:0.55,lift:0.05});
+registerDraggable(chalk,{name:"papan kapur",mass:1.5,bounce:0.25,friction:0.7,lift:0.14});
+registerDraggable(kettle,{name:"cerek",mass:1.8,bounce:0.2,friction:0.7,lift:0.14});
+cartCups.forEach(function(cup){
+  registerDraggable(cup,{name:"gelas kopi",mass:0.3,bounce:0.2,friction:0.8,lift:0.12});
+});
+registerDraggable(plate,{name:"piring gorengan",mass:0.4,bounce:0.15,friction:0.8,lift:0.1});
+/* ---------- etalase + interior dressing (hidup kayak foto
+   referensi warkop asli Mondo): rows of bottled drinks, jars,
+   cigarette packs and snack packs in the glass etalase, an
+   interior shelf stacked with real-textured Indomie packs,
+   Kapal Api sachets and Teajus strips, poster collage behind,
+   ORDER HERE sign, and Teajus sachet strips hanging in the
+   serving hatch (pullable, elastic — see hanging physics).
+   Textures cropped from Mondo's own product photos. ---------- */
+function markDressing(obj){
+  obj.traverse(function(o){
+    o.castShadow=false;
+    if(o.isMesh)o.raycast=function(){};
+  });
+  return obj;
+}
+function productTex(src){
+  var t=stickerLoader.load(src);
+  t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;
+  return t;
+}
+var indomieTex=productTex("assets/indomie-pack.jpg");
+var kapalTex=productTex("assets/kapal-api.jpg");
+function indomiePack(w){
+  var h=w*503/604;
+  var front=new THREE.MeshStandardMaterial({map:indomieTex,
+    emissive:0xffffff,emissiveMap:indomieTex,emissiveIntensity:0.34,
+    roughness:0.6});
+  var side=std(0xc1272d,0.65);
+  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,w*0.2),
+    [side,side,side,side,front,front]);
+  return markDressing(m);
+}
+function kapalSachet(w){
+  var m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*229/187),
+    new THREE.MeshStandardMaterial({map:kapalTex,side:THREE.DoubleSide,
+      emissive:0xffffff,emissiveMap:kapalTex,emissiveIntensity:0.34,
+      roughness:0.6}));
+  return markDressing(m);
+}
+var bottleBodyGeo=new THREE.CylinderGeometry(0.033,0.035,0.15,14);
+var bottleNeckGeo=new THREE.CylinderGeometry(0.013,0.031,0.055,12);
+var bottleCapGeo=new THREE.CylinderGeometry(0.016,0.016,0.025,12);
+var bottleLabelGeo=new THREE.CylinderGeometry(0.036,0.036,0.07,14);
+function drinkBottle(color,label){
+  var b=new THREE.Group();
+  var body=new THREE.Mesh(bottleBodyGeo,
+    new THREE.MeshStandardMaterial({color:color,roughness:0.25,
+      transparent:true,opacity:0.92}));
+  body.position.y=0.075;body.castShadow=true;b.add(body);
+  var neck=new THREE.Mesh(bottleNeckGeo,body.material);
+  neck.position.y=0.175;b.add(neck);
+  var cap=new THREE.Mesh(bottleCapGeo,std(0xc93a3a,0.5));
+  cap.position.y=0.212;b.add(cap);
+  var lab=new THREE.Mesh(bottleLabelGeo,std(label,0.6));
+  lab.position.y=0.08;b.add(lab);
+  return markDressing(b);
+}
+function drinkCan(color){
+  var c=new THREE.Group();
+  var body=cyl(0.032,0.032,0.115,std(color,0.35,0.6),0,0.058,0,16);
+  c.add(body);
+  c.add(cyl(0.028,0.032,0.012,std(0xc8ccd2,0.3,0.85),0,0.12,0,16));
+  var band=cyl(0.033,0.033,0.04,std(0xf7f3e8,0.55),0,0.06,0,16);
+  c.add(band);
+  return markDressing(c);
+}
+function snackJar(content,lid){
+  var j=new THREE.Group();
+  var inner=cyl(0.052,0.052,0.11,std(content,0.8),0,0.06,0,16);
+  j.add(inner);
+  var glassJar=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.058,0.058,0.14,18),
+    new THREE.MeshStandardMaterial({color:0xd8ecff,transparent:true,
+      opacity:0.28,roughness:0.1,depthWrite:false}));
+  glassJar.position.y=0.07;glassJar.renderOrder=4;j.add(glassJar);
+  j.add(cyl(0.06,0.06,0.028,std(lid,0.5),0,0.152,0,18));
+  return markDressing(j);
+}
+function cigPack(color){
+  var p=new THREE.Group();
+  p.add(box(0.056,0.088,0.026,std(color,0.6),0,0.044,0));
+  p.add(box(0.058,0.03,0.028,std(0xf7f3e8,0.6),0,0.052,0));
+  p.add(box(0.058,0.016,0.028,std(0x241207,0.6),0,0.012,0));
+  return markDressing(p);
+}
+var DRINK_COLORS=[[0x7a3b12,0xf2e8d5],[0x2e7d46,0xf7f3e8],
+  [0xc1272d,0xffffff],[0xd9903a,0x173a6e],[0x3a1e08,0xffb454],
+  [0x17879c,0xffffff],[0x8a2a4a,0xf2e8d5],[0x2456a8,0xffd9a0]];
+/* --- glass etalase: bottled drinks front, cans + jars, cig
+   packs and Indomie on the top shelf, gorengan behind --- */
+for(var bi2=0;bi2<8;bi2++){
+  var bot=drinkBottle(DRINK_COLORS[bi2][0],DRINK_COLORS[bi2][1]);
+  bot.position.set(-0.42+bi2*0.12,0.868,0.145);
+  bot.rotation.y=bi2*0.7;
+  etalase.add(bot);
+}
+for(var ci3=0;ci3<5;ci3++){
+  var can=drinkCan([0xc1272d,0x2e7d46,0xd9903a,0x2456a8,0xc93a72][ci3]);
+  can.position.set(-0.44+ci3*0.11,0.868,-0.02);
+  etalase.add(can);
+}
+[[0.34,-0.03,0xd9903a,0xc93a3a],[0.46,0.02,0x9c5a24,0x2e7d46]
+].forEach(function(j){
+  var jar=snackJar(j[2],j[3]);
+  jar.position.set(j[0],0.868,j[1]);
+  etalase.add(jar);
+});
+for(var gi2=0;gi2<7;gi2++){
+  var cig=cigPack([0xc1272d,0xf7f3e8,0x2456a8,0x2e7d46,
+    0xd9903a,0x171008,0xc93a72][gi2]);
+  cig.position.set(-0.42+gi2*0.085,1.145,-0.17);
+  cig.rotation.y=(gi2%3-1)*0.12;
+  etalase.add(cig);
+}
+for(var ii=0;ii<3;ii++){
+  var ip=indomiePack(0.17);
+  ip.position.set(0.22+ii*0.13,1.145+0.071,0.15);
+  ip.rotation.y=-0.08+ii*0.07;
+  etalase.add(ip);
+}
+var etalaseJar=snackJar(0xe8b45a,0x2456a8);
+etalaseJar.position.set(-0.44,1.145,0.14);
+etalase.add(etalaseJar);
+
+/* --- interior shelf against the back wall, left of the TV --- */
+var shelfUnit=new THREE.Group();
+shelfUnit.position.set(-0.62,0.12,-1.02);
+scene.add(shelfUnit);
+var posterTex=canvasTex(640,800,function(g,w,h){
+  g.fillStyle="#8a5a34";g.fillRect(0,0,w,h);
+  var ads=[["KOPI","TUBRUK","#f7f3e8","#3a1e08"],["ES TEH","3 RIBU","#17879c","#ffffff"],
+    ["GORENGAN","SERIBUAN","#ffb454","#241207"],["INDOMIE","KUAH","#c1272d","#ffffff"],
+    ["PULSA","TOKEN","#2456a8","#ffffff"],["NASI","KUCING","#2e7d46","#ffffff"],
+    ["SATE","USUS","#c93a72","#ffffff"],["BUKA","24 JAM","#171008","#ffb454"]];
+  ads.forEach(function(ad,i){
+    miniSticker(g,110+(i%3)*215,105+Math.floor(i/3)*250,195,150,
+      (i%3-1)*0.06,ad[2],ad[3],ad[0],40+i);
+    miniSticker(g,110+(i%3)*215,190+Math.floor(i/3)*250,170,64,
+      (1-i%3)*0.05,ad[3],ad[2],ad[1],60+i);
+  });
+});
+var shelfBack=new THREE.Mesh(new THREE.PlaneGeometry(1.06,1.36),
+  new THREE.MeshStandardMaterial({map:posterTex,roughness:0.85,
+    emissive:0xffffff,emissiveMap:posterTex,emissiveIntensity:0.22}));
+shelfBack.position.set(0,0.68,-0.17);shelfUnit.add(shelfBack);
+[-0.53,0.53].forEach(function(sx){
+  shelfUnit.add(box(0.045,1.36,0.36,woodMat,sx,0.68,0));
+});
+[0.06,0.48,0.9,1.32].forEach(function(sy){
+  shelfUnit.add(box(1.1,0.04,0.37,woodMat,0,sy,0));
+});
+/* bottom shelf: Indomie stack + jars */
+for(var si2=0;si2<4;si2++){
+  var sp3=indomiePack(0.24);
+  sp3.position.set(-0.32+(si2%2)*0.03,0.08+0.1+si2*0.045,0.02);
+  sp3.rotation.x=-Math.PI/2+0.12;
+  sp3.rotation.z=(si2%2?0.06:-0.05);
+  shelfUnit.add(sp3);
+}
+[[0.08,0xd9903a,0xc93a3a],[0.26,0x9c5a24,0x2e7d46],
+ [0.44,0xe8b45a,0x2456a8]].forEach(function(j){
+  var jar2=snackJar(j[1],j[2]);
+  jar2.position.set(j[0],0.08,0.03);
+  shelfUnit.add(jar2);
+});
+/* middle shelf: Kapal Api sachets in a row, cans, cig packs */
+for(var ki=0;ki<5;ki++){
+  var ks=kapalSachet(0.135);
+  ks.position.set(-0.42+ki*0.15,0.5+0.083,0.06);
+  ks.rotation.z=(ki%3-1)*0.05;
+  ks.rotation.y=(ki%2?0.1:-0.08);
+  shelfUnit.add(ks);
+}
+shelfUnit.add(box(0.78,0.07,0.05,darkWood,-0.12,0.535,0.1));
+for(var ci4=0;ci4<3;ci4++){
+  var can2=drinkCan([0xc1272d,0xd9903a,0x2e7d46][ci4]);
+  can2.position.set(0.3+ci4*0.1,0.5,0.05);
+  shelfUnit.add(can2);
+}
+/* top shelf: Indomie row standing, bottles behind */
+for(var ii2=0;ii2<4;ii2++){
+  var ip2=indomiePack(0.21);
+  ip2.position.set(-0.4+ii2*0.23,0.92+0.088,0.07);
+  ip2.rotation.y=(ii2%2?0.06:-0.05);
+  ip2.rotation.z=(ii2%3-1)*0.03;
+  shelfUnit.add(ip2);
+}
+for(var bi3=0;bi3<5;bi3++){
+  var bot2=drinkBottle(DRINK_COLORS[bi3][0],DRINK_COLORS[bi3][1]);
+  bot2.position.set(-0.42+bi3*0.21,0.92,-0.09);
+  shelfUnit.add(bot2);
+}
+markDressing(shelfUnit);
+/* ORDER HERE sign above the shelf, like the reference photo */
+var orderTex=canvasTex(512,160,function(g,w,h){
+  g.fillStyle="#171008";g.fillRect(0,0,w,h);
+  g.strokeStyle="#f6efdd";g.lineWidth=6;g.strokeRect(10,10,w-20,h-20);
+  g.textAlign="center";g.textBaseline="middle";g.fillStyle="#f6efdd";
+  g.font="800 72px 'Bricolage Grotesque',Arial,sans-serif";
+  g.fillText("ORDER HERE",w/2,h/2+4);
+});
+var orderSign=new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.194),
+  new THREE.MeshStandardMaterial({map:orderTex,roughness:0.8,
+    emissive:0xffffff,emissiveMap:orderTex,emissiveIntensity:0.4}));
+orderSign.position.set(-0.62,1.54,-0.84);
+orderSign.rotation.z=-0.02;
+scene.add(orderSign);
+/* counter-top dressing: Indomie stack left, Kapal Api fan and
+   bottled drinks right, all on the serving counter (y=1.12) */
+for(var si3=0;si3<3;si3++){
+  var cp=indomiePack(0.22);
+  cp.position.set(-1.44,1.12+0.092+si3*0.012,1.4-si3*0.035);
+  cp.rotation.y=0.14-si3*0.1;
+  cp.rotation.x=-0.1;
+  scene.add(cp);
+}
+var kapalRack=box(0.34,0.09,0.07,darkWood,1.02,1.165,1.44);
+scene.add(kapalRack);
+for(var ki2=0;ki2<4;ki2++){
+  var ks2=kapalSachet(0.125);
+  ks2.position.set(0.9+ki2*0.085,1.12+0.085,1.44);
+  ks2.rotation.z=(ki2-1.5)*0.09;
+  ks2.rotation.y=-0.12+ki2*0.06;
+  scene.add(ks2);
+}
+for(var bi4=0;bi4<3;bi4++){
+  var bot3=drinkBottle(DRINK_COLORS[bi4+3][0],DRINK_COLORS[bi4+3][1]);
+  bot3.position.set(1.3+bi4*0.13,1.12,1.36);
+  scene.add(bot3);
+}
+/* Teajus sachet strips hanging in the hatch edges — hanging
+   items: pull them and they stretch/swing, never detach */
+var TEAJUS_STRIPS=[
+  ["lemon",-1.34,2.12,1.16],["melati",-1.06,2.12,1.16],
+  ["madu",1.06,2.12,1.16],["apel",1.34,2.12,1.16],
+  ["gula",-0.06,1.5,-0.8]];
+TEAJUS_STRIPS.forEach(function(ts){
+  var tex=productTex("assets/teajus-"+ts[0]+".jpg");
+  var geo=new THREE.PlaneGeometry(0.17,0.5,1,8);
+  var pos=geo.attributes.position;
+  for(var vi=0;vi<pos.count;vi++){
+    var py=pos.getY(vi);
+    pos.setZ(vi,Math.sin((py/0.5+0.5)*Math.PI)*0.02);
+  }
+  geo.computeVertexNormals();
+  var strip=new THREE.Mesh(geo,
+    new THREE.MeshStandardMaterial({map:tex,side:THREE.DoubleSide,
+      emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.36,
+      roughness:0.55}));
+  strip.castShadow=true;
+  var grp=new THREE.Group();
+  grp.add(strip);
+  grp.position.set(ts[1],ts[2]-0.28,ts[3]);
+  scene.add(grp);
+  registerDraggable(grp,{name:"rentengan Teajus "+ts[0],mass:0.25,
+    bounce:0.1,friction:0.8,lift:0.05,
+    hanging:new THREE.Vector3(ts[1],ts[2],ts[3])});
+});
+
+
+/* ---------- models + props ---------- */
+var gltfLoader=new THREE.GLTFLoader();
+var loadState={warung:0,ucup:0,propsDone:0,propsTotal:0,warungOk:false,ucupOk:false};
+function updateLoader(){
+  var propP=loadState.propsTotal?loadState.propsDone/loadState.propsTotal:1;
+  var p=loadState.warung*0.45+loadState.ucup*0.4+propP*0.15;
+  var pct=Math.min(100,Math.round(p*100));
+  window.setProgress(pct);
+  if(loadState.warungOk&&loadState.ucupOk&&loadState.propsDone>=loadState.propsTotal
+     &&!enterScheduled){
+    enterScheduled=true;
+    window.setProgress(100);
+    /* let Mondo's loading breathe a moment, then straight in */
+    var wait=Math.max(0,1400-(performance.now()-loaderStart));
+    setTimeout(enterScene,wait);
+  }
+}
+var warungScene=null;
+gltfLoader.load("assets/warung.glb",function(gltf){
+  gltf.scene.traverse(function(o){
+    if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}
+  });
+  warungScene=gltf.scene;
+  scene.add(gltf.scene);
+  loadState.warung=1;loadState.warungOk=true;updateLoader();
+},function(xhr){
+  if(xhr.total){loadState.warung=clamp(xhr.loaded/xhr.total,0,1);updateLoader();}
+},function(){
+  failLoad("The warkop model could not be loaded. Check your connection, or pull up a stool on Discord right away.");
+});
+/* Pandhu Wibowo props (CC BY 4.0) — real-world scale, floor origin */
+var PROP_PLACEMENTS={
+  wooden_table:[{parent:tableGroup,x:0,y:0,z:0,ry:0}],
+  plastic_stool:[
+    {x:-1.95,y:0,z:3.45,ry:0.7},{x:0.28,y:0,z:3.55,ry:-0.9},
+    {x:2.05,y:0,z:3.45,ry:1.4},{x:1.85,y:0,z:-2.75,ry:2.4},
+    {x:-3.15,y:0,z:-1.9,ry:0.3}],
+  plastic_chair:[
+    {x:-0.8,y:0,z:4.35,ry:Math.PI},{x:-1.6,y:0,z:-2.7,ry:2.7},
+    {x:3.15,y:0,z:4.05,ry:-2.2}],
+  chili_sauce:[
+    {parent:tableGroup,x:0.42,y:0.75,z:-0.14,ry:0.4},
+    {parent:cart,x:0.42,y:0.99,z:-0.16,ry:1.2}],
+  fish_sauce:[
+    {parent:tableGroup,x:0.55,y:0.75,z:0.02,ry:-0.5},
+    {parent:tableGroup,x:-0.62,y:0.75,z:0.24,ry:0.8}],
+  iced_tea_glass:[
+    {parent:tableGroup,x:-0.08,y:0.75,z:-0.18,ry:0},
+    {parent:tableGroup,x:0.18,y:0.75,z:0.22,ry:0}],
+  instant_noodle_cup:[{parent:tableGroup,x:-0.5,y:0.75,z:-0.15,ry:0.6}],
+  condensed_milk:[
+    {parent:cart,x:0.3,y:0.99,z:0.18,ry:0},
+    {parent:tableGroup,x:0.6,y:0.75,z:-0.22,ry:0}],
+  tea_bottle:[
+    {parent:cart,x:0.52,y:0.99,z:0.05,ry:0},
+    {parent:tableGroup,x:-0.66,y:0.75,z:-0.18,ry:0}],
+  coffee_sachets:[
+    {x:1.9,y:1.52,z:2.14,ry:0.1,s:2.1},
+    {x:-1.9,y:1.52,z:2.14,ry:-0.08,s:2.1}],
+  instant_noodle_pack:[
+    {parent:tableGroup,x:0.02,y:0.75,z:-0.3,ry:0.9},
+    {parent:cart,x:-0.45,y:0.99,z:-0.18,ry:0.4}],
+  water_gallon:[
+    {x:-2.85,y:0,z:0.55,ry:0.4},{x:2.5,y:0,z:-1.35,ry:1.1}],
+  gas_cylinder:[
+    {x:2.32,y:0,z:0.1,ry:0.7},{x:-2.45,y:0,z:-0.85,ry:0.2}]
+};
+Object.keys(PROP_PLACEMENTS).forEach(function(name){
+  loadState.propsTotal++;
+  gltfLoader.load("assets/props/"+name+".glb",function(gltf){
+    var src=gltf.scene;
+    src.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+    PROP_PLACEMENTS[name].forEach(function(pl,i){
+      var obj=i===0?src:src.clone(true);
+      obj.position.set(pl.x,pl.y,pl.z);
+      obj.rotation.y=pl.ry||0;
+      if(pl.s)obj.scale.setScalar(pl.s);
+      (pl.parent||scene).add(obj);
+      /* every loose prop is draggable/throwable (the wooden
+         table itself rides with tableGroup, registered above) */
+      if(name!=="wooden_table"&&PROP_PHYSICS[name]){
+        var cfg=PROP_PHYSICS[name];
+        var opts={name:name,mass:cfg.mass,
+          bounce:cfg.bounce,friction:cfg.friction,lift:cfg.lift,
+          roll:cfg.roll};
+        if(name==="coffee_sachets")
+          opts.hanging=new THREE.Vector3(pl.x,2.20,pl.z);
+        registerDraggable(obj,opts);
+      }
+    });
+    loadState.propsDone++;updateLoader();
+  },undefined,function(){
+    loadState.propsDone++;updateLoader();
+  });
+});
+/* Ucup — phone-safe pair: geometry-only GLB + separate baseline JPEG
+   applied as a plain material map (proven recipe from the portfolio). */
+var ucup=null,ucupProxy=null,ucupBaseY=0;
+var restPose=[],mixer=null,waveAction=null;
+var wave={active:false,finished:false};
+var ucupTexImg=new Image();
+ucupTexImg.src="assets/ucup-basecolor-v6.jpg";
+function setupRig(model,animations){
+  restPose=[];
+  model.traverse(function(o){
+    if(!o.isBone)return;
+    restPose.push({bone:o,pos:o.position.clone(),quat:o.quaternion.clone(),scale:o.scale.clone()});
+  });
+  mixer=new THREE.AnimationMixer(model);
+  var clip=null;
+  (animations||[]).forEach(function(a){if(a.name==="Wave")clip=a;});
+  if(!clip&&animations&&animations.length)clip=animations[0];
+  if(clip){
+    waveAction=mixer.clipAction(clip);
+    waveAction.setLoop(THREE.LoopOnce,1);
+    waveAction.clampWhenFinished=true;
+    mixer.addEventListener("finished",function(e){
+      if(e.action===waveAction)wave.finished=true;
+    });
+  }
+}
+function resetBones(){
+  for(var i=0;i<restPose.length;i++){
+    var r=restPose[i];
+    r.bone.position.copy(r.pos);r.bone.quaternion.copy(r.quat);r.bone.scale.copy(r.scale);
+  }
+}
+function startWave(){
+  if(reduced||!waveAction||wave.active)return false;
+  wave.active=true;wave.finished=false;
+  waveAction.stop();waveAction.reset();waveAction.enabled=true;
+  waveAction.timeScale=1;waveAction.setEffectiveWeight(0);waveAction.play();
+  return true;
+}
+function updateUcupAnim(dt){
+  if(reduced||!wave.active||!mixer||!waveAction)return;
+  var dur=waveAction.getClip().duration,t=waveAction.time;
+  var w=Math.min(smooth(clamp(t/0.25,0,1)),smooth(clamp((dur-t)/0.3,0,1)));
+  waveAction.setEffectiveWeight(w);
+  mixer.update(dt);
+  if(wave.finished||t>=dur-0.001){
+    wave.active=false;wave.finished=false;
+    waveAction.stop();resetBones();
+  }
+}
+gltfLoader.load("assets/ucup-rigged-v6.glb",function(gltf){
+  var model=gltf.scene;
+  var box3=new THREE.Box3().setFromObject(model);
+  var size=box3.getSize(new THREE.Vector3());
+  var centre=box3.getCenter(new THREE.Vector3());
+  model.position.set(-centre.x,-box3.min.y,-centre.z);
+  var ucupMat=new THREE.MeshStandardMaterial({
+    color:0xffffff,metalness:0,roughness:0.9,side:THREE.DoubleSide});
+  function applyTex(tex){
+    tex.flipY=false;tex.colorSpace=THREE.SRGBColorSpace;
+    tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+    tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    tex.needsUpdate=true;
+    ucupMat.map=tex;ucupMat.needsUpdate=true;
+  }
+  function retryTex(){
+    new THREE.TextureLoader().load("assets/ucup-basecolor-v6.jpg?retry=1",applyTex,undefined,function(){
+      ucupMat.color.set(0x9fb4c8);
+    });
+  }
+  if(ucupTexImg.complete&&ucupTexImg.naturalWidth>0)applyTex(new THREE.Texture(ucupTexImg));
+  else if(ucupTexImg.complete)retryTex();
+  else{ucupTexImg.onload=function(){applyTex(new THREE.Texture(ucupTexImg));};ucupTexImg.onerror=retryTex;}
+  model.traverse(function(o){
+    if(!o.isMesh)return;
+    o.frustumCulled=false;o.castShadow=true;o.material=ucupMat;
+  });
+  setupRig(model,gltf.animations);
+  ucup=new THREE.Group();
+  var inner=new THREE.Group();inner.add(model);ucup.add(inner);
+  ucup.scale.setScalar(1.28*1.15/Math.max(size.y,0.001));
+  ucup.position.set(0.85,0,2.85);
+  ucup.rotation.y=-0.18; /* turned a touch toward the home camera */
+  ucupProxy=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),new THREE.MeshBasicMaterial());
+  ucupProxy.scale.set(0.35,0.71,0.35);
+  ucupProxy.position.set(0.85,0.75,2.85);
+  ucupProxy.visible=false;
+  scene.add(ucup);scene.add(ucupProxy);
+  /* Ucup is NOT draggable: he stays host at his spot, a tap
+     makes him wave and a drag starting on him orbits */
+  loadState.ucup=1;loadState.ucupOk=true;updateLoader();
+},function(xhr){
+  if(xhr.total){loadState.ucup=clamp(xhr.loaded/xhr.total,0,1);updateLoader();}
+},function(){
+  loadState.ucup=1;loadState.ucupOk=true;updateLoader();
+});
+/* never trap anyone on the loader */
+setTimeout(function(){
+  if(loadState.warungOk&&!entered){
+    loadState.ucupOk=true;loadState.propsDone=loadState.propsTotal;updateLoader();
+  }
+},25000);
+
+/* ---------- camera: 360 orbit, station flights ---------- */
+function aspect(){return window.innerWidth/window.innerHeight;}
+function homeTier(){var a=aspect();return a<0.75?0:(a<1.1?1:2);}
+function applyFov(){
+  var t=homeTier();
+  camera.fov=t===0?60:(t===1?50:42);
+  camera.aspect=aspect();camera.updateProjectionMatrix();
+}
+applyFov();
+/* Home framing: sama persis dengan kamera awal Jesse's
+   Ramen (jesse-zhou.com, measured on desktop 1920x959).
+   Camera front-LEFT of the shop, azimuth -25 degrees from
+   the facade normal, looking diagonally right-back so the
+   facade dominates with a narrow left side slice visible;
+   elevation 15 degrees down toward the shop's mid/base
+   (tops of awning, counter and stools visible, never
+   top-down); vertical FOV 42 on desktop. The subject sits
+   small in huge black negative space, upper-middle of
+   frame, with empty foreground ground below the banner.
+   Projected desktop fractions (aspect 2.0) vs Jesse's:
+   shopfront x 0.445-0.618 / y 0.380-0.671 (Jesse
+   0.47-0.61 / 0.37-0.67); whole cluster incl. billboard
+   and horns y 0.138-0.671 (Jesse 0.15-0.67), combined
+   banner+shop x 0.354-0.618 (Jesse 0.367-0.618); standing
+   banner x 0.398-0.469 (Jesse boards 0.40-0.477), cloth
+   stack y ~0.42-0.69 (Jesse boards 0.40-0.68), banner base
+   y 0.730 vs shop base 0.671 (Jesse 0.72-0.73 vs 0.67) —
+   the banner overlaps the shop's left edge and stands
+   closer to the camera, exactly like the signpost, and its
+   centre mast with the round logo sign rises to y ~0.10 at
+   x ~0.43, matching his tall pole (top y 0.09, x 0.438).
+   Same target/azimuth/elevation on every screen shape;
+   only the radius adapts so banner + warkop + Ucup always
+   fit and the banner stays readable: portrait phones pull
+   in to r ~11 at aspect 0.46 (banner ~0.31 of frame width,
+   shop x 0.27-0.97, Ucup inside), tablets r ~12, desktop
+   r 14.8. Verified by projection across aspects 0.40..2.40.
+   Recomputed from the live aspect on entry, on return home,
+   and when a resize crosses a tier (rotation). */
+function homeView(){
+  var a=aspect();
+  var r=a<0.75?clamp(5.06/a,10.2,13.0)
+    :(a<1.1?clamp(10.8/a,11.0,13.5):14.8);
+  return {target:new THREE.Vector3(-0.1,1.5,0.5),
+    az:-0.436,el:0.262,r:r};
+}
+var HOME=homeView(),lastHomeTier=homeTier();
+var cam={target:HOME.target.clone(),az:HOME.az,el:HOME.el,r:HOME.r};
+var camGoal={target:HOME.target.clone(),az:HOME.az,el:HOME.el,r:HOME.r};
+var mode="home";           /* home | station */
+var station=null;          /* {key,az,el,r} limits while open */
+var tween=null;
+function fitRadius(w,h){
+  var tan=Math.tan(camera.fov*Math.PI/360);
+  var r=Math.max((h/2+0.35)/tan,(w/2+0.35)/(tan*aspect()));
+  return clamp(r,3.1,9.5);
+}
+var STATIONS={
+  about:{target:new THREE.Vector3(-1.72,1.28,-0.55),az:-Math.PI/2,el:0.08,fit:[1.6,1.95]},
+  menu:{target:new THREE.Vector3(0.62,1.42,-1.32),az:Math.PI,el:0.08,fit:[2.05,1.8]},
+  join:{target:new THREE.Vector3(-1.08,1.42,-1.32),az:Math.PI,el:0.08,fit:[1.25,1.6]}
+};
+function flyTo(dest,dur){
+  var dAz=dest.az-cam.az;
+  dAz=Math.atan2(Math.sin(dAz),Math.cos(dAz));
+  tween={start:performance.now(),dur:(reduced?0.01:(dur||1.5))*1000,
+    from:{target:cam.target.clone(),az:cam.az,el:cam.el,r:cam.r},
+    to:{target:dest.target.clone(),az:cam.az+dAz,el:dest.el,r:dest.r}};
+}
+function openStation(key){
+  var s=STATIONS[key];if(!s||!started)return;
+  var dest={target:s.target,az:s.az,el:s.el,r:fitRadius(s.fit[0],s.fit[1])};
+  mode="station";
+  station={key:key,az:dest.az,el:dest.el,r:dest.r};
+  flyTo(dest,1.5);
+}
+function goHome(){
+  mode="home";station=null;
+  flyTo(homeView(),1.5);
+}
+document.getElementById("kbd-back").addEventListener("click",function(){
+  if(mode==="station")goHome();
+});
+document.getElementById("kbd-reset").addEventListener("click",function(){
+  if(!started)enterScene();
+  resetAllItems();
+});
+window.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&mode==="station")goHome();
+});
+
+document.querySelectorAll("[data-station]").forEach(function(b){
+  b.addEventListener("click",function(){
+    if(!started)enterScene();
+    openStation(b.getAttribute("data-station"));
+  });
+});
+
+/* drag orbit / pinch / wheel — no pan, no idle drift */
+var pointers=new Map(),pinchDist=0;
+container.addEventListener("pointerdown",function(e){
+  cancelStandIntro();
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{container.setPointerCapture(e.pointerId);}catch(err){}
+});
+function cancelFlight(){
+  if(!tween)return;
+  tween=null;
+  camGoal.target.copy(cam.target);
+  camGoal.az=cam.az;camGoal.el=cam.el;camGoal.r=cam.r;
+}
+container.addEventListener("pointermove",function(e){
+  if(!pointers.has(e.pointerId))return;
+  var prev=pointers.get(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(grab&&e.pointerId===grab.id){
+    /* dragging an item, not orbiting */
+  }else if(pointers.size===1){
+    var dx=e.clientX-prev.x,dy=e.clientY-prev.y;
+    if(tween&&(Math.abs(dx)+Math.abs(dy))>2)cancelFlight();
+    if(tween)return;
+    camGoal.az-=dx*0.0042;
+    camGoal.el=clamp(camGoal.el+dy*0.0032,0.05,1.12);
+  }else if(pointers.size===2){
+    cancelFlight();
+    var pts=Array.from(pointers.values());
+    var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+    if(pinchDist>0){
+      camGoal.r=clamp(camGoal.r*pinchDist/Math.max(d,1),2.6,18);
+    }
+    pinchDist=d;
+  }
+});
+function endPointer(e){pointers.delete(e.pointerId);if(pointers.size<2)pinchDist=0;}
+container.addEventListener("pointerup",endPointer);
+container.addEventListener("pointercancel",endPointer);
+container.addEventListener("wheel",function(e){
+  e.preventDefault();
+  cancelFlight();
+  camGoal.r=clamp(camGoal.r*(1+Math.sign(e.deltaY)*0.07),2.6,18);
+},{passive:false});
+
+/* hover + tap: standing-banner zones (highlight frame + glow),
+   panel buttons, and Ucup's wave */
+var raycaster=new THREE.Raycaster();
+function setHover(key){
+  if(standHover===key&&!standPress)return;
+  standHover=key;
+  showStandHi(standPress||key,!!standPress);
+  standMat.emissiveIntensity=key?0.92:0.72;
+  container.style.cursor=key?"pointer":"grab";
+}
+/* raycast the standing banner fabric; returns {key,dist} where
+   key is reset/about/menu/join, or null key for plain fabric */
+function pickStanding(x,y){
+  var ndc=new THREE.Vector2((x/window.innerWidth)*2-1,-(y/window.innerHeight)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  var hits=raycaster.intersectObject(standFabric,false);
+  if(!hits.length)return null;
+  /* the printed face only answers from the front; from behind
+     it is plain vinyl and taps just orbit */
+  var n=new THREE.Vector3(0,0,1)
+    .applyQuaternion(standFabric.getWorldQuaternion(new THREE.Quaternion()));
+  var toCam=camera.position.clone()
+    .sub(standFabric.getWorldPosition(new THREE.Vector3()));
+  if(n.dot(toCam)<=0)return null;
+  return {key:standZoneAt(hits[0].uv),dist:hits[0].distance};
+}
+function pickUcup(x,y){
+  if(!ucupProxy)return false;
+  var ndc=new THREE.Vector2((x/window.innerWidth)*2-1,-(y/window.innerHeight)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  return raycaster.intersectObject(ucupProxy,false).length>0;
+}
+function pickPanelAction(x,y){
+  var ndc=new THREE.Vector2((x/window.innerWidth)*2-1,-(y/window.innerHeight)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  var hits=raycaster.intersectObjects(panelFaces,false);
+  if(!hits.length||!hits[0].uv)return null;
+  var uv=hits[0].uv,btns=hits[0].object.userData.buttons||[];
+  for(var i=0;i<btns.length;i++){
+    var b=btns[i];
+    if(uv.x>=b.u0&&uv.x<=b.u1&&uv.y>=b.v0&&uv.y<=b.v1)return b.action;
+  }
+  return "panel";
+}
+container.addEventListener("pointermove",function(e){
+  if(!started||pointers.size>0){setHover(null);return;}
+  var stand=pickStanding(e.clientX,e.clientY);
+  setHover(stand?stand.key:null);
+  if(!(stand&&stand.key)){
+    var act=pickPanelAction(e.clientX,e.clientY);
+    if((act&&act!=="panel")||pickUcup(e.clientX,e.clientY))
+      container.style.cursor="pointer";
+    else container.style.cursor="grab";
+  }
+});
+/* press feedback on the banner zones: frame squeezes in and
+   the fabric glows while the finger is down */
+container.addEventListener("pointerdown",function(e){
+  if(!started||(e.button&&e.button>0))return;
+  var stand=pickStanding(e.clientX,e.clientY);
+  if(stand&&stand.key){
+    standPress=stand.key;
+    showStandHi(standPress,true);
+    standMat.emissiveIntensity=1.05;
+  }
+});
+function clearStandPress(){
+  if(!standPress)return;
+  standPress=null;
+  showStandHi(standHover,false);
+  standMat.emissiveIntensity=standHover?0.92:0.72;
+}
+window.addEventListener("pointerup",function(){
+  setTimeout(clearStandPress,160);
+},{passive:true});
+window.addEventListener("pointercancel",clearStandPress,
+  {passive:true});
+
+/* ---------- grab / drag / throw input ----------
+   Pointer down on a loose item grabs it (orbit is suppressed
+   for that pointer only); dragging empty space still orbits;
+   a second finger cancels the grab and pinch-zoom takes over;
+   tap (<6px) on a standing-banner section opens its panel,
+   tap on an item makes it hop, double-tap pops it back home.
+   Ucup is never grabbed: a drag starting on him orbits. */
+var grab=null,suppressTapUntil=0;
+var lastItemTap={item:null,t:0};
+function pickDraggable(x,y){
+  var ndc=new THREE.Vector2((x/window.innerWidth)*2-1,
+    -(y/window.innerHeight)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  var roots=draggables.map(function(d){return d.pivot||d.obj;});
+  var hits=raycaster.intersectObjects(roots,true);
+  if(!hits.length)return null;
+  var node=hits[0].object;
+  while(node&&!dragRefMap.has(node))node=node.parent;
+  if(!node)return null;
+  return {item:dragRefMap.get(node),dist:hits[0].distance,
+    point:hits[0].point};
+}
+function closerBlocker(x,y,dist){
+  var ndc=new THREE.Vector2((x/window.innerWidth)*2-1,
+    -(y/window.innerHeight)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  /* banner fabric, wall panels and Ucup himself all shield the
+     items behind them, so a drag starting on any of them
+     orbits instead of grabbing through */
+  var blockers=[standFabric,standBack,ucupProxy].concat(panelFaces)
+    .filter(Boolean);
+  var hits=raycaster.intersectObjects(blockers,false);
+  return hits.length&&hits[0].distance<dist-0.02;
+}
+function releaseGrab(cancelled){
+  if(!grab)return;
+  var d=grab.item;
+  var moved=grab.maxMove;
+  var quick=performance.now()-grab.startT<550;
+  grab=null;
+  suppressTapUntil=performance.now()+90;
+  if(cancelled){
+    if(d.hanging){d.state="swinging";d.vel.copy(d.dragVel)
+      .clampLength(0,2.5);d.vel.y=0;return;}
+    var sup=supportHeight(d.pivot.position.x,d.pivot.position.z,d);
+    if(d.pivot.position.y-d.metrics.bottomDist-sup<0.3)startSettle(d);
+    else{d.state="flying";d.vel.set(0,0,0);d.angVel.set(0,0,0);}
+    return;
+  }
+  if(moved<7&&quick){
+    /* tap on an item: hop; double-tap: back to its spot */
+    var now=performance.now();
+    if(lastItemTap.item===d&&now-lastItemTap.t<480){
+      lastItemTap={item:null,t:0};
+      resetItem(d);
+      return;
+    }
+    lastItemTap={item:d,t:now};
+    if(d.hanging){
+      d.state="swinging";
+      d.vel.set((Math.random()-0.5)*1.6,0,(Math.random()-0.5)*1.6);
+      return;
+    }
+    if(d.mass<3.2){
+      d.state="flying";d.supportObj=null;
+      d.vel.set((Math.random()-0.5)*0.5,
+        1.8/Math.sqrt(d.mass),(Math.random()-0.5)*0.5);
+      d.angVel.set((Math.random()-0.5)*5,
+        (Math.random()-0.5)*6,(Math.random()-0.5)*5);
+    }else{
+      startSettle(d);
+    }
+    return;
+  }
+  if(d.hanging){
+    /* pulled strip released: elastic snap-back + pendulum swing,
+       it can never be thrown or detached */
+    d.state="swinging";
+    d.vel.copy(d.dragVel).clampLength(0,3.2);
+    d.vel.y=0;
+    return;
+  }
+  /* throw: release velocity, heavier items fly less */
+  var speed=Math.hypot(d.dragVel.x,d.dragVel.z);
+  var scale=clamp(1.7/d.mass,0.32,1.15);
+  d.vel.x=clamp(d.dragVel.x*scale,-9,9);
+  d.vel.z=clamp(d.dragVel.z*scale,-9,9);
+  d.vel.y=speed>2.2?clamp((speed-2)*0.55,0,3.4):0;
+  var sup2=supportHeight(d.pivot.position.x,d.pivot.position.z,d);
+  var height=d.pivot.position.y-d.metrics.bottomDist-sup2;
+  if(speed<0.7&&height<0.32){
+    d.vel.x*=0.4;d.vel.z*=0.4;d.vel.y=0;
+    startSettle(d);
+    return;
+  }
+  d.state="flying";d.supportObj=null;
+  var spin=clamp(speed*0.95,0,7.5)/Math.sqrt(Math.max(d.mass,0.3));
+  if(speed>0.1){
+    _axis.set(d.vel.z,0,-d.vel.x).normalize();
+    d.angVel.copy(_axis).multiplyScalar(spin);
+    d.angVel.y+=(Math.random()-0.5)*spin*0.7;
+  }else{
+    d.angVel.set(0,0,0);
+  }
+}
+container.addEventListener("pointerdown",function(e){
+  if(!started)return;
+  if(grab){
+    /* second finger: drop the item, pinch-zoom takes over */
+    if(e.pointerId!==grab.id)releaseGrab(true);
+    return;
+  }
+  if(e.button&&e.button>0)return;
+  var hit=pickDraggable(e.clientX,e.clientY);
+  if(!hit)return;
+  if(closerBlocker(e.clientX,e.clientY,hit.dist))return;
+  var d=hit.item;
+  ensurePivot(d);
+  dropRiders(d.obj);
+  cancelFlight();
+  setHover(null);
+  d.state="held";d.supportObj=null;
+  d.vel.set(0,0,0);d.angVel.set(0,0,0);d.dragVel.set(0,0,0);
+  d.squashVel-=3.2; /* little pop on grab */
+  grab={id:e.pointerId,item:d,
+    target:d.pivot.position.clone(),
+    planeY:d.pivot.position.y,
+    offsetX:hit.point.x-d.pivot.position.x,
+    offsetZ:hit.point.z-d.pivot.position.z,
+    startX:e.clientX,startY:e.clientY,
+    startT:performance.now(),maxMove:0};
+  container.style.cursor="grabbing";
+});
+var _dragPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+var _dragPoint=new THREE.Vector3();
+container.addEventListener("pointermove",function(e){
+  if(!grab||e.pointerId!==grab.id)return;
+  var moved=Math.hypot(e.clientX-grab.startX,e.clientY-grab.startY);
+  if(moved>grab.maxMove)grab.maxMove=moved;
+  var d=grab.item;
+  var ndc=new THREE.Vector2((e.clientX/window.innerWidth)*2-1,
+    -(e.clientY/window.innerHeight)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  _dragPlane.constant=-grab.planeY;
+  if(!raycaster.ray.intersectPlane(_dragPlane,_dragPoint))return;
+  var tx=_dragPoint.x-grab.offsetX;
+  var tz=_dragPoint.z-grab.offsetZ;
+  var rr=Math.hypot(tx,tz);
+  if(rr>5.8){tx*=5.8/rr;tz*=5.8/rr;}
+  var sup=supportHeight(tx,tz,d);
+  var ty=Math.max(sup+d.metrics.bottomDist+d.lift,
+    Math.min(grab.planeY+d.lift,2.4));
+  grab.target.set(tx,clamp(ty,0.1,3.0),tz);
+});
+window.addEventListener("pointerup",function(e){
+  if(grab&&e.pointerId===grab.id)releaseGrab(false);
+},{passive:true});
+window.addEventListener("pointercancel",function(e){
+  if(grab&&e.pointerId===grab.id)releaseGrab(true);
+},{passive:true});
+
+var tapStart=null;
+window.addEventListener("pointerdown",function(e){
+  if(!e.isPrimary){tapStart=null;return;}
+  tapStart={x:e.clientX,y:e.clientY,t:performance.now(),maxMove:0};
+},{passive:true});
+window.addEventListener("pointermove",function(e){
+  if(!tapStart)return;
+  var d=Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y);
+  if(d>tapStart.maxMove)tapStart.maxMove=d;
+},{passive:true});
+window.addEventListener("pointercancel",function(){tapStart=null;},{passive:true});
+window.addEventListener("pointerup",function(e){
+  if(performance.now()<suppressTapUntil){tapStart=null;return;}
+  if(!tapStart||!started||!e.isPrimary)return;
+  var moved=Math.max(tapStart.maxMove,
+    Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y));
+  var quick=performance.now()-tapStart.t<600;
+  tapStart=null;
+  /* any real drag orbits and NEVER activates a banner section */
+  if(!quick||moved>6)return;
+  if(e.target.closest&&e.target.closest("a,button"))return;
+  /* standing banner first: it stands in front of the walls */
+  var stand=pickStanding(e.clientX,e.clientY);
+  if(stand){
+    if(stand.key==="reset"){resetAllItems();return;}
+    if(stand.key){setHover(stand.key);openStation(stand.key);return;}
+    return;
+  }
+  var act=pickPanelAction(e.clientX,e.clientY);
+  if(act==="back"){goHome();return;}
+  if(act==="join"){window.open(DISCORD,"_blank","noopener");return;}
+  if(act==="mute"){toggleBillboardMute();return;}
+  if(act==="credit"){
+    window.open("https://github.com/PandhuWibowo/asia-3d-assets","_blank","noopener");
+    return;
+  }
+  if(act==="panel")return;
+  /* tap Ucup: he waves (he cannot be dragged) */
+  if(pickUcup(e.clientX,e.clientY)){startWave();return;}
+  /* tapping empty space while a panel is open returns home */
+  if(mode==="station")goHome();
+},{passive:true});
+
+
+/* ---------- YouTube screens glued to 3D surfaces ----------
+   Iframes cannot be WebGL textures, so each frame we project the
+   screen rectangle's corners and warp the iframe onto that quad
+   with a CSS matrix3d homography. pointer-events:none keeps orbit
+   drags working right over the videos. */
+var ytBillboard=document.getElementById("yt-billboard");
+var ytTv=document.getElementById("yt-tv");
+/* Watchdog state per player: Mondo saw the billboard video pause /
+   stick mid-play and never continue, so unexpected PAUSED/ENDED/
+   CUED states and frozen currentTime all get resumed. Subtitles
+   stay off: cc_load_policy=0 in the embed + captions module
+   unloaded on ready. */
+var ytPlayers=[
+  {frame:ytBillboard,videoId:"UP5KgoYdA9E",start:11,ready:false,state:-1,
+   time:0,lastAdvance:performance.now(),stateSince:performance.now(),retries:0},
+  {frame:ytTv,videoId:"I7EHWV-0ark",start:0,ready:false,state:-1,
+   time:0,lastAdvance:performance.now(),stateSince:performance.now(),retries:0}
+];
+function ytCommand(frame,func,args){
+  try{
+    frame.contentWindow.postMessage(
+      JSON.stringify({event:"command",func:func,args:args||[]}),"*");
+  }catch(err){}
+}
+function ytResume(p){
+  if(!p.ready||document.hidden)return;
+  if(p.state===0)ytCommand(p.frame,"seekTo",[p.start,true]);
+  ytCommand(p.frame,"playVideo");
+}
+function ytHandshake(frame){
+  try{frame.contentWindow.postMessage(
+    JSON.stringify({event:"listening",id:frame.id}),"*");}catch(err){}
+}
+ytPlayers.forEach(function(p){
+  p.frame.addEventListener("load",function(){ytHandshake(p.frame);});
+  var tries=0;
+  var iv=setInterval(function(){
+    if(p.ready||++tries>40){clearInterval(iv);return;}
+    ytHandshake(p.frame);
+  },500);
+});
+window.addEventListener("message",function(e){
+  var host="";try{host=new URL(e.origin).hostname;}catch(err){return;}
+  if(!/youtube(-nocookie)?\.com$/.test(host))return;
+  ytPlayers.forEach(function(p){
+    if(e.source!==p.frame.contentWindow)return;
+    var data=e.data;
+    try{if(typeof data==="string")data=JSON.parse(data);}catch(err){return;}
+    if(!data)return;
+    if(data.event==="onReady"&&!p.ready){
+      p.ready=true;
+      /* no auto subtitles, ever */
+      ytCommand(p.frame,"unloadModule",["captions"]);
+      ytCommand(p.frame,"setOption",["captions","track",{}]);
+      if(p.frame===ytBillboard)applyBillboardMute();
+      else ytCommand(p.frame,"mute");
+      ytCommand(p.frame,"playVideo");
+    }
+    var info=data.info||{};
+    var newState=null;
+    if(data.event==="onStateChange"&&typeof info==="number")newState=info;
+    if(data.event==="infoDelivery"){
+      if(typeof info.playerState==="number")newState=info.playerState;
+      if(typeof info.currentTime==="number"){
+        if(Math.abs(info.currentTime-p.time)>0.05)
+          p.lastAdvance=performance.now();
+        p.time=info.currentTime;
+      }
+      /* trust the player's own mute report: if it disagrees with
+         our state (autoplay policy, reload reset, a tap we
+         missed), the icon follows the player, not our guess.
+         A short grace window after a tap lets the command land. */
+      if(p.frame===ytBillboard&&typeof info.muted==="boolean"&&
+         info.muted!==billboardMuted&&
+         performance.now()-lastMuteToggle>1200){
+        billboardMuted=info.muted;
+        syncMuteIcon();
+      }
+    }
+    if(newState!==null&&newState!==p.state){
+      p.state=newState;p.stateSince=performance.now();
+      if(newState===1){p.lastAdvance=performance.now();p.retries=0;}
+      /* nobody here ever presses pause: PAUSED/ENDED/CUED are
+         stalls, so resume (ENDED loops back to the start point) */
+      if(newState===2||newState===0||newState===5)
+        setTimeout(function(){ytResume(p);},300);
+    }
+  });
+});
+/* periodic watchdog: catches silent stalls the state events miss */
+setInterval(function(){
+  if(document.hidden)return;
+  var now=performance.now();
+  ytPlayers.forEach(function(p){
+    if(!p.ready)return;
+    if(p.state===2||p.state===0||p.state===5||p.state===-1){
+      ytResume(p);
+    }else if(p.state===1&&now-p.lastAdvance>7000){
+      /* playing on paper, frozen in fact */
+      p.retries++;p.lastAdvance=now;
+      if(p.retries>=3){
+        p.retries=0;
+        ytCommand(p.frame,"loadVideoById",
+          [{videoId:p.videoId,startSeconds:Math.max(p.start,p.time)}]);
+        setTimeout(function(){
+          if(p.frame===ytBillboard)applyBillboardMute();
+          else ytCommand(p.frame,"mute");
+          ytCommand(p.frame,"unloadModule",["captions"]);
+          ytCommand(p.frame,"playVideo");
+        },600);
+      }else{
+        ytCommand(p.frame,"seekTo",[p.time+0.4,true]);
+        ytCommand(p.frame,"playVideo");
+      }
+    }else if(p.state===3&&now-p.stateSince>14000){
+      p.stateSince=now;
+      ytCommand(p.frame,"seekTo",[p.time+0.1,true]);
+      ytCommand(p.frame,"playVideo");
+    }
+  });
+},2000);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)
+    setTimeout(function(){ytPlayers.forEach(ytResume);},350);
+});
+function toggleBillboardMute(){
+  billboardMuted=!billboardMuted;
+  lastMuteToggle=performance.now();
+  applyBillboardMute();
+  ytResume(ytPlayers[0]);
+}
+syncMuteIcon();
+function solveHomography(src,dst){
+  var A=[],b=[],i;
+  for(i=0;i<4;i++){
+    var x=src[i][0],y=src[i][1],u=dst[i][0],v=dst[i][1];
+    A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);
+    A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);
+  }
+  for(var col=0;col<8;col++){
+    var piv=col;
+    for(var r=col+1;r<8;r++)
+      if(Math.abs(A[r][col])>Math.abs(A[piv][col]))piv=r;
+    if(Math.abs(A[piv][col])<1e-12)return null;
+    var tmp=A[col];A[col]=A[piv];A[piv]=tmp;
+    var tb=b[col];b[col]=b[piv];b[piv]=tb;
+    for(var r2=0;r2<8;r2++){
+      if(r2===col)continue;
+      var f=A[r2][col]/A[col][col];
+      for(var c2=col;c2<8;c2++)A[r2][c2]-=f*A[col][c2];
+      b[r2]-=f*b[col];
+    }
+  }
+  var h=[];
+  for(i=0;i<8;i++)h.push(b[i]/A[i][i]);
+  return h;
+}
+var _v=new THREE.Vector3(),_n=new THREE.Vector3(),_c=new THREE.Vector3(),
+    _q=new THREE.Quaternion();
+/* Project one DOM rectangle (video iframe / mute pill) onto a screen
+   plane. Called AFTER renderer.render() in the same rAF with the
+   final camera matrices, so the DOM layer is frame-locked to the
+   WebGL frame the user sees — no floating/lagging video on orbit.
+   Iframes are faded with opacity/visibility ONLY, never
+   display:none (that can pause the player). */
+function hideScreen(el){
+  if(el===mutePillEl){el.style.display="none";return;}
+  el.style.opacity="0";el.style.visibility="hidden";
+}
+function placeScreen(el,mesh,rect,fadeLo,fadeHi,W,H,occ){
+  mesh.updateWorldMatrix(true,false);
+  mesh.getWorldQuaternion(_q);
+  _n.set(0,0,1).applyQuaternion(_q);
+  mesh.getWorldPosition(_c);
+  _v.copy(camera.position).sub(_c).normalize();
+  var dot=_n.dot(_v);
+  /* oblique-angle discipline: past ~55-65 degrees from the screen
+     normal the DOM plane would read as a floating rectangle, so
+     fade it out and let the animated canvas screen take over */
+  var opacity=clamp((dot-fadeLo)/(fadeHi-fadeLo),0,1)*(occ==null?1:occ);
+  if(opacity<=0.01){hideScreen(el);return false;}
+  var local=[[rect[0],rect[3]],[rect[2],rect[3]],
+             [rect[2],rect[1]],[rect[0],rect[1]]];
+  var dst=[];
+  for(var i=0;i<4;i++){
+    _v.set(local[i][0],local[i][1],rect[4]);
+    mesh.localToWorld(_v);
+    _v.project(camera);
+    if(_v.z>1||_v.z<-1){hideScreen(el);return false;}
+    dst.push([(_v.x*0.5+0.5)*window.innerWidth,
+              (-_v.y*0.5+0.5)*window.innerHeight]);
+  }
+  var h=solveHomography([[0,0],[W,0],[W,H],[0,H]],dst);
+  if(!h){hideScreen(el);return false;}
+  if(el===mutePillEl)el.style.display="flex";
+  else el.style.visibility="visible";
+  el.style.opacity=opacity;
+  el.style.transform="matrix3d("+
+    h[0]+","+h[3]+",0,"+h[6]+","+
+    h[1]+","+h[4]+",0,"+h[7]+","+
+    "0,0,1,0,"+h[2]+","+h[5]+",0,1)";
+  return true;
+}
+/* Real occlusion: raycast from the camera to 5 sample points on
+   the screen; if the building / Ucup / props block more than one
+   sample, the iframe hides completely (canvas screen shows), so
+   video never bleeds through objects in front of it. One blocked
+   corner fades it hard. Recomputed every 6th frame. */
+var occRay=new THREE.Raycaster();
+var occFrame=0,occBillboard=1,occTv=1;
+var _occP=new THREE.Vector3(),_occD=new THREE.Vector3();
+function occlusionFactor(mesh,rect){
+  var occluders=[warungScene,ucupProxy,banner,standingBanner,tvCabinet]
+    .concat(panelGroups)
+    .concat(draggables.filter(function(d){
+      return d.mass>3||(d.pivot&&d.state!=="settled"&&d.state!=="idle");
+    }).map(function(d){return d.pivot||d.obj;}))
+    .filter(Boolean);
+  var cx=(rect[0]+rect[2])/2,cy=(rect[1]+rect[3])/2;
+  var hw=(rect[2]-rect[0])/2*0.55,hh=(rect[3]-rect[1])/2*0.55;
+  var pts=[[cx,cy],[cx-hw,cy-hh],[cx+hw,cy-hh],[cx-hw,cy+hh],[cx+hw,cy+hh]];
+  var visible=0;
+  mesh.updateWorldMatrix(true,false);
+  for(var i=0;i<pts.length;i++){
+    _occP.set(pts[i][0],pts[i][1],rect[4]+0.01);
+    mesh.localToWorld(_occP);
+    _occD.copy(_occP).sub(camera.position);
+    var dist=_occD.length();
+    occRay.set(camera.position,_occD.normalize());
+    occRay.far=dist-0.09;
+    var hits=occRay.intersectObjects(occluders,true);
+    var blocked=false;
+    for(var j=0;j<hits.length;j++){
+      if(!hits[j].object.userData.noOcclude){blocked=true;break;}
+    }
+    if(!blocked)visible++;
+  }
+  var ratio=visible/pts.length;
+  return ratio>=0.99?1:(ratio>=0.8?0.4:0);
+}
+var mutePillEl=document.getElementById("mute-pill");
+function updateScreens(){
+  if(!started){
+    hideScreen(ytBillboard);hideScreen(ytTv);hideScreen(mutePillEl);
+    return;
+  }
+  camera.updateMatrixWorld();
+  /* billboard: whichever face is turned toward the camera */
+  var face=billboard.userData.face,back=billboard.userData.backFace;
+  face.updateWorldMatrix(true,false);
+  face.getWorldQuaternion(_q);
+  _n.set(0,0,1).applyQuaternion(_q);
+  face.getWorldPosition(_c);
+  _v.copy(camera.position).sub(_c).normalize();
+  var bbMesh=_n.dot(_v)>=0?face:back;
+  var bbRect=[-1.55,-0.74,1.55,0.99,0.004];
+  var pillRect=[1.161,0.534,1.527,0.902,0.012];
+  var tvRect=[-0.315,-0.228,0.315,0.228,0.004];
+  if(++occFrame%6===0){
+    occBillboard=occlusionFactor(bbMesh,bbRect);
+    occTv=occlusionFactor(tvScreen,tvRect);
+  }
+  if(ytPlayers[0].ready){
+    var bbShown=placeScreen(ytBillboard,bbMesh,bbRect,0.16,0.34,640,360,occBillboard);
+    /* icon only above a live, visible player; the fallback texture
+       icon already shows when the player is not up yet */
+    if(bbShown)placeScreen(mutePillEl,bbMesh,pillRect,0.16,0.30,96,96,occBillboard);
+    else hideScreen(mutePillEl);
+  }else{
+    hideScreen(ytBillboard);hideScreen(mutePillEl);
+  }
+  /* TV: rect inset inside the bezel-lip opening, faded out beyond
+     ~58 degrees and hidden whenever Ucup/building block the tube */
+  if(ytPlayers[1].ready)
+    placeScreen(ytTv,tvScreen,tvRect,0.50,0.70,640,480,occTv);
+  else hideScreen(ytTv);
+}
+
+/* ---------- loop ---------- */
+var clock=new THREE.Clock();
+var elapsed=0;
+function animate(){
+  requestAnimationFrame(animate);
+  if(!started)return;
+  var dt=Math.min(clock.getDelta(),0.05);
+  elapsed+=dt;
+  if(tween){
+    var tt=clamp((performance.now()-tween.start)/tween.dur,0,1);
+    var k=easeInOut(tt);
+    cam.target.lerpVectors(tween.from.target,tween.to.target,k);
+    cam.az=tween.from.az+(tween.to.az-tween.from.az)*k;
+    cam.el=tween.from.el+(tween.to.el-tween.from.el)*k;
+    cam.r=tween.from.r+(tween.to.r-tween.from.r)*k;
+    camGoal.target.copy(cam.target);camGoal.az=cam.az;camGoal.el=cam.el;camGoal.r=cam.r;
+    if(tt>=1)tween=null;
+  }else{
+    var kk=reduced?1:1-Math.pow(0.0018,dt);
+    cam.target.lerp(camGoal.target,kk);
+    cam.az+=(camGoal.az-cam.az)*kk;
+    cam.el+=(camGoal.el-cam.el)*kk;
+    cam.r+=(camGoal.r-cam.r)*kk;
+  }
+  camera.position.set(
+    cam.target.x+Math.sin(cam.az)*Math.cos(cam.el)*cam.r,
+    cam.target.y+Math.sin(cam.el)*cam.r,
+    cam.target.z+Math.cos(cam.az)*Math.cos(cam.el)*cam.r);
+  camera.lookAt(cam.target);
+  if(!reduced){
+    var fp=fireflies.geometry.attributes.position;
+    for(var i=0;i<fireBase.length;i++){
+      var b=fireBase[i];
+      fp.setXYZ(i,
+        b[0]+Math.sin(elapsed*0.5+b[3])*0.45,
+        b[1]+Math.sin(elapsed*0.8+b[3]*2)*0.18,
+        b[2]+Math.cos(elapsed*0.4+b[3])*0.45);
+    }
+    fp.needsUpdate=true;
+    fireflies.material.opacity=0.55+Math.sin(elapsed*1.7)*0.25;
+    var sp=steam.geometry.attributes.position;
+    for(var j=0;j<steamData.length;j++){
+      var t=(elapsed*0.28+steamData[j])%1;
+      sp.setXYZ(j,
+        kettleWorld.x+Math.sin(t*9+j)*0.05*t,
+        kettleWorld.y+0.2+t*0.85,
+        kettleWorld.z+Math.cos(t*7+j)*0.04*t);
+    }
+    sp.needsUpdate=true;
+    flame.scale.y=1+Math.sin(elapsed*11)*0.18;
+    warm.intensity=26+Math.sin(elapsed*7.3)*0.9+Math.sin(elapsed*13.7)*0.5;
+    neonGlow.intensity=7+Math.sin(elapsed*2.1)*0.8;
+    /* banner cloth sway: gentle breathing of the tied vinyl,
+       main banner and standing banner alike */
+    banner.rotation.x=Math.sin(elapsed*0.9)*0.018;
+    banner.rotation.z=Math.sin(elapsed*0.63+1.2)*0.007;
+    banner.position.y=2.58+Math.sin(elapsed*0.9+0.5)*0.008;
+    standCloth.rotation.x=Math.sin(elapsed*0.9+0.7)*0.012;
+    standCloth.rotation.y=Math.sin(elapsed*0.63+1.9)*0.010;
+    if(standPulse>0){
+      /* logo-button tap feedback: a glow pulse over the fabric */
+      standPulse=Math.max(0,standPulse-dt*1.6);
+      standMat.emissiveIntensity=0.72+
+        Math.sin(standPulse*Math.PI)*0.55;
+      if(standPulse===0&&!standHover&&!standPress)
+        standMat.emissiveIntensity=0.72;
+    }
+    if(ucup){
+      ucup.position.y=ucupBaseY+Math.sin(elapsed*1.6)*0.008;
+      if(ucupProxy)
+        ucupProxy.position.set(ucup.position.x,
+          ucup.position.y+0.75,ucup.position.z);
+    }
+    for(var ai=0;ai<animatedScreens.length;ai++){
+      var scr=animatedScreens[ai];
+      if(elapsed-scr.last>0.08){
+        scr.last=elapsed;
+        scr.g.clearRect(0,0,scr.w,scr.h);
+        scr.draw(scr.g,scr.w,scr.h,elapsed);
+        scr.tex.needsUpdate=true;
+      }
+    }
+    tvGlow.intensity=3.0+Math.sin(elapsed*17.3)*0.35+Math.sin(elapsed*3.1)*0.4;
+  }
+  updateUcupAnim(dt);
+  kettle.getWorldPosition(kettleWorld);
+  updatePhysics(dt);
+  renderer.render(scene,camera);
+  /* frame-locked: warp the YouTube iframes + mute pill onto their
+     screens with this exact frame's camera, after the WebGL render */
+  updateScreens();
+}
+animate();
+updateLoader();
+window.addEventListener("resize",function(){
+  applyFov();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  /* rotation / window reshaping across a framing tier: put
+     the camera back in the Jesse home framing (or refit the
+     open panel). Same-tier resizes (mobile URL bar) never
+     move the camera. */
+  var t=homeTier();
+  if(t===lastHomeTier)return;
+  lastHomeTier=t;
+  placeGroundWord();
+  if(!started){
+    var h=homeView();
+    cam.target.copy(h.target);cam.az=h.az;cam.el=h.el;cam.r=h.r;
+    camGoal.target.copy(h.target);camGoal.az=h.az;
+    camGoal.el=h.el;camGoal.r=h.r;
+  }else if(mode==="station"&&station){
+    openStation(station.key);
+  }else{
+    goHome();
+  }
+});
+})();
+</script>
+</body>
+</html>
