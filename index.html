@@ -118,63 +118,9 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
 #mute-pill.on .waves{display:block}
 #mute-pill.on .slash{display:none}
 
-/* floating mute/unmute hint for first entry: a retro
-   red-blue-yellow sticker (gaya referensi Mondo) that pops
-   in under the billboard speaker icon, wiggles with an arrow
-   pointing at it for 2-3 seconds, then pops out. Positioned
-   each frame from the icon's projected screen spot (see
-   updateScreens); pointer-events none so it never blocks
-   orbit/taps, and any tap/drag dismisses it early. */
-#mute-hint{position:fixed;left:0;top:0;z-index:30;width:208px;
-  pointer-events:none;opacity:0;visibility:hidden;
-  transform:translate(72vw,16vh) translate(-88%,16px);
-  will-change:transform,opacity}
-#mute-hint.show{opacity:1;visibility:visible}
-#mute-hint .mh-card{position:relative;background:#f6efdd;
-  border:5px solid #fffdf4;border-radius:18px;
-  box-shadow:0 14px 30px rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.25);
-  padding:12px 14px 13px;transform:rotate(-3deg);
-  font-family:"Bricolage Grotesque",system-ui,sans-serif;
-  text-align:center}
-#mute-hint.show .mh-card{animation:mh-pop .55s cubic-bezier(.2,1.6,.4,1) both,
-  mh-wiggle 1.15s ease-in-out .6s infinite}
-#mute-hint.bye{opacity:0;transition:opacity .32s ease}
-#mute-hint.bye .mh-card{animation:mh-out .32s ease-in both}
-#mute-hint .mh-big{font-weight:800;font-size:30px;line-height:.98;
-  letter-spacing:.01em}
-#mute-hint .mh-big .b{color:#1d4fa3}
-#mute-hint .mh-big .r{color:#d92b20}
-#mute-hint .mh-panel{margin-top:9px;background:#ffc61a;
-  border:3px solid #1d4fa3;border-radius:10px;padding:7px 8px 8px;
-  display:flex;align-items:center;gap:8px;text-align:left}
-#mute-hint .mh-panel svg{flex:0 0 auto;width:30px;height:30px}
-#mute-hint .mh-sub{font-weight:800;font-size:14.5px;line-height:1.18;
-  color:#173a6e}
-#mute-hint .mh-pill{position:absolute;left:-14px;bottom:-13px;
-  background:#1d4fa3;color:#fff;font-weight:800;font-size:13px;
-  padding:4px 13px 5px;border-radius:999px;transform:rotate(-5deg);
-  box-shadow:0 4px 10px rgba(0,0,0,.35)}
-#mute-hint .mh-spark{position:absolute;color:#d92b20;font-size:20px;
-  font-weight:800;line-height:1}
-#mute-hint .mh-arrow{position:absolute;top:-46px;right:2px;width:52px;
-  height:52px;overflow:visible}
-#mute-hint.show .mh-arrow{animation:mh-bob .58s ease-in-out infinite alternate}
-@keyframes mh-pop{
-  0%{transform:rotate(-9deg) scale(.45);opacity:0}
-  60%{transform:rotate(-1deg) scale(1.1);opacity:1}
-  100%{transform:rotate(-3deg) scale(1);opacity:1}}
-@keyframes mh-wiggle{
-  0%,100%{transform:rotate(-3.6deg) translateY(0)}
-  50%{transform:rotate(-1.6deg) translateY(-4px)}}
-@keyframes mh-out{
-  to{transform:rotate(2deg) scale(.55) translateY(10px);opacity:0}}
-@keyframes mh-bob{from{transform:translate(0,5px) rotate(-4deg)}
-  to{transform:translate(3px,-4px) rotate(3deg)}}
-@media (prefers-reduced-motion:reduce){
-  #mute-hint.show .mh-card,#mute-hint.bye .mh-card,
-  #mute-hint.show .mh-arrow{animation:none}
-  #mute-hint{transition:opacity .3s ease}
-}
+/* floating mute/unmute hint is a real 3D object in the
+   scene now (see the muteHint3D builder by the billboard),
+   not a DOM sticker, so it has no CSS here. */
 
 </style>
 </head>
@@ -198,37 +144,6 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
       <path d="M41 24a11 11 0 0 1 0 16"/><path d="M48 18a19 19 0 0 1 0 28"/>
     </g>
   </svg></div>
-</div>
-
-<div id="mute-hint" aria-hidden="true">
-  <div class="mh-card">
-    <svg class="mh-arrow" viewBox="0 0 52 52" aria-hidden="true">
-      <path d="M6 48 C 22 40, 34 28, 40 10" fill="none"
-        stroke="#173a6e" stroke-width="9" stroke-linecap="round"/>
-      <path d="M6 48 C 22 40, 34 28, 40 10" fill="none"
-        stroke="#ffc61a" stroke-width="5" stroke-linecap="round"/>
-      <path d="M28 8 L41 6 L43 20" fill="none" stroke="#173a6e"
-        stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M28 8 L41 6 L43 20" fill="none" stroke="#ffc61a"
-        stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-    <span class="mh-spark" style="top:6px;left:10px">&#10022;</span>
-    <span class="mh-spark" style="top:34px;right:12px;color:#1d4fa3">&#10022;</span>
-    <div class="mh-big"><span class="b">SUARA</span><br>
-      <span class="r">DI SINI!</span></div>
-    <div class="mh-panel">
-      <svg viewBox="0 0 64 64" aria-hidden="true">
-        <path d="M10 26v12h9l14 12V14L19 26z" fill="#173a6e"/>
-        <g fill="none" stroke="#d92b20" stroke-width="5.5"
-          stroke-linecap="round">
-          <path d="M41 24a11 11 0 0 1 0 16"/>
-          <path d="M48 18a19 19 0 0 1 0 28"/>
-        </g>
-      </svg>
-      <div class="mh-sub">tap ikon speaker di atas buat mute / unmute</div>
-    </div>
-    <span class="mh-pill">pun jadi rame</span>
-  </div>
 </div>
 
 <nav class="kbd-nav" aria-label="Warkop banner">
@@ -276,28 +191,28 @@ var loader=document.getElementById("loader");
 var loaderPct=document.getElementById("loader-pct");
 var loaderBar=document.getElementById("loader-bar");
 var started=false,entered=false,enterScheduled=false,loaderStart=performance.now();
-/* floating mute/unmute sticker hint, shown once on entry for
-   2-3 seconds (see #mute-hint CSS); positioned from the mute
-   icon's projected spot in updateScreens while active */
-var muteHintEl=document.getElementById("mute-hint");
+/* floating mute/unmute hint, shown once on entry for
+   2-3 seconds: a real 3D retro sticker card hovering above
+   the billboard with a 3D arrow pointing down at the speaker
+   icon (built by the muteHint3D builder next to the
+   billboard, animated by updateMuteHint in the main loop).
+   Any tap/drag/scroll/key dismisses it early. */
 var muteHintActive=false,muteHintTimers=[];
+var muteHintGroup=null,muteHintPhase="hidden",muteHintT0=0;
 function hideMuteHint(){
-  if(!muteHintActive)return;
-  muteHintActive=false;
+  if(!muteHintActive||muteHintPhase==="out")return;
+  muteHintPhase="out";muteHintT0=performance.now();
   muteHintTimers.forEach(clearTimeout);muteHintTimers=[];
   window.removeEventListener("pointerdown",hideMuteHint,true);
   window.removeEventListener("wheel",hideMuteHint,true);
   window.removeEventListener("keydown",hideMuteHint,true);
-  muteHintEl.classList.add("bye");
-  setTimeout(function(){
-    muteHintEl.classList.remove("show","bye");
-  },reduced?60:340);
+  if(!muteHintGroup){muteHintActive=false;muteHintPhase="hidden";}
 }
 function showMuteHint(){
-  if(muteHintActive)return;
-  muteHintActive=true;
-  muteHintEl.classList.remove("bye");
-  muteHintEl.classList.add("show");
+  if(muteHintActive||!muteHintGroup)return;
+  muteHintActive=true;muteHintPhase="in";
+  muteHintT0=performance.now();
+  muteHintGroup.visible=true;
   /* hilang sendiri setelah ~2,6 detik; tap/drag/scroll/key
      duluan juga langsung menghilangkannya */
   muteHintTimers.push(setTimeout(hideMuteHint,2600));
@@ -354,8 +269,8 @@ function enterScene(){
   /* one gentle sweep over the standing banner's sections so
      first-time visitors notice they can be tapped */
   standIntroPulse();
-  /* stiker melayang penunjuk mute/unmute, muncul sebentar
-     setelah loading selesai lalu hilang sendiri */
+  /* teks 3D melayang di atas billboard penunjuk mute/unmute,
+     muncul sebentar setelah loading selesai lalu hilang */
   setTimeout(showMuteHint,500);
 }
 function failLoad(msg){loader.classList.add("failed");loaderPct.textContent=msg;}
@@ -1555,6 +1470,272 @@ var neonMat=new THREE.MeshStandardMaterial({color:0x35d0e6,emissive:0x35d0e6,
 [[-1.76],[1.76]].forEach(function(e){
   var strip=box(0.045,2.26,0.045,neonMat,e[0],0,-0.12);billboard.add(strip);
 });
+/* ---------- teks 3D melayang penunjuk mute/unmute ----------
+   Mondo: "teks melayangnya 3d melayang di atas billboard
+   mengarahkan ke mute/unmute" — so the hint is a real object
+   in the scene, not a screen-space sticker: an extruded
+   retro sticker card (gaya referensi merah-biru-kuning)
+   hovering above the billboard, a chunky speaker badge on
+   its left edge, sparkles floating beside it, and a curved
+   3D tube arrow dropping from under the card to the speaker
+   icon in the billboard's top-right corner, with a pulsing
+   ring around that icon. Orbiting swings it in true
+   perspective; it pops in on entry, bobs/sways while up,
+   then shrinks away (updateMuteHint, driven from animate).
+   Mute icon world spot: pill centre (1.344,0.718) on the
+   camera-facing billboard face -> world (1.694,4.998,-3.449).
+   Card centre (-0.25,5.98,-2.45) sits ~0.55 m above the
+   billboard top edge (y 5.39) and ~1 m proud of its face;
+   projected home framing keeps the whole card on screen
+   from portrait phones to desktop. */
+var mhCard,mhArrow,mhRing,mhRingMat,mhMats=[],mhStars=[];
+var MH_Y=5.98;
+var mhTip=new THREE.Vector3(1.67,5.24,-3.40);
+var mhDir=new THREE.Vector3(0.024,-0.242,-0.049).normalize();
+(function buildMuteHint3D(){
+  var W=2.85,H=0.92;
+  function mhMat(mat){mat.transparent=true;mhMats.push(mat);return mat;}
+  function basic(color){
+    return mhMat(new THREE.MeshBasicMaterial({color:color,
+      toneMapped:false}));
+  }
+  muteHintGroup=new THREE.Group();
+  muteHintGroup.visible=false;
+  scene.add(muteHintGroup);
+
+  /* card face texture: die-cut retro sticker, text + strip */
+  var cardTex=canvasTex(1240,400,function(g,w,h){
+    g.clearRect(0,0,w,h);
+    g.save();
+    g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=16;
+    g.shadowOffsetY=8;
+    roundRect(g,12,12,w-24,h-24,62);
+    g.fillStyle="#fffdf4";g.fill();
+    g.restore();
+    roundRect(g,36,36,w-72,h-72,44);
+    g.fillStyle="#f6efdd";g.fill();
+    g.lineWidth=7;g.strokeStyle="#1d4fa3";g.stroke();
+    /* sparkles in the corners */
+    function spark(cx,cy,r,color){
+      g.fillStyle=color;g.beginPath();
+      g.moveTo(cx,cy-r);
+      g.quadraticCurveTo(cx+r*0.18,cy-r*0.18,cx+r,cy);
+      g.quadraticCurveTo(cx+r*0.18,cy+r*0.18,cx,cy+r);
+      g.quadraticCurveTo(cx-r*0.18,cy+r*0.18,cx-r,cy);
+      g.quadraticCurveTo(cx-r*0.18,cy-r*0.18,cx,cy-r);
+      g.fill();
+    }
+    spark(108,86,27,"#d92b20");
+    spark(w-96,82,24,"#1d4fa3");
+    spark(w-70,196,16,"#d92b20");
+    /* SUARA (biru) DI SINI! (merah), shifted right for the badge */
+    var fs=152;
+    g.textAlign="left";g.textBaseline="middle";
+    function bigFont(){g.font="800 "+fs+"px 'Bricolage Grotesque',Arial,sans-serif";}
+    bigFont();
+    while(g.measureText("SUARA DI SINI!").width>950&&fs>60){
+      fs-=6;bigFont();
+    }
+    var wSuara=g.measureText("SUARA ").width;
+    var wTotal=wSuara+g.measureText("DI SINI!").width;
+    var tx=672-wTotal/2;
+    g.fillStyle="#1d4fa3";g.fillText("SUARA ",tx,156);
+    g.fillStyle="#d92b20";g.fillText("DI SINI!",tx+wSuara,156);
+    /* yellow instruction strip */
+    roundRect(g,304,250,w-384,94,26);
+    g.fillStyle="#ffc61a";g.fill();
+    g.lineWidth=6;g.strokeStyle="#1d4fa3";g.stroke();
+    var ss=52,sub="tap ikon speaker buat mute / unmute";
+    g.font="800 "+ss+"px 'Bricolage Grotesque',Arial,sans-serif";
+    while(g.measureText(sub).width>w-452&&ss>28){
+      ss-=3;g.font="800 "+ss+"px 'Bricolage Grotesque',Arial,sans-serif";
+    }
+    g.textAlign="center";g.fillStyle="#173a6e";
+    g.fillText(sub,304+(w-384)/2,300);
+    /* blue pill, sticker-on-sticker at the bottom-left */
+    g.save();g.translate(168,354);g.rotate(-0.09);
+    roundRect(g,-120,-35,240,70,35);
+    g.fillStyle="#1d4fa3";g.fill();
+    g.lineWidth=5;g.strokeStyle="#fffdf4";g.stroke();
+    g.font="800 39px 'Bricolage Grotesque',Arial,sans-serif";
+    g.fillStyle="#ffffff";g.fillText("pun jadi rame",0,3);
+    g.restore();
+  });
+
+  mhCard=new THREE.Group();
+  mhCard.position.set(-0.25,MH_Y,-2.45);
+  muteHintGroup.add(mhCard);
+  /* extruded plate behind the face: the card's real thickness */
+  function roundedShape(w,h,r){
+    var sh=new THREE.Shape(),x=-w/2,y=-h/2;
+    sh.moveTo(x+r,y);
+    sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);
+    sh.lineTo(x+w,y+h-r);sh.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    sh.lineTo(x+r,y+h);sh.quadraticCurveTo(x,y+h,x,y+h-r);
+    sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);
+    return sh;
+  }
+  var plate=new THREE.Mesh(
+    new THREE.ExtrudeGeometry(roundedShape(W+0.05,H+0.05,0.17),
+      {depth:0.085,bevelEnabled:true,bevelThickness:0.022,
+       bevelSize:0.022,bevelSegments:2,curveSegments:10}),
+    mhMat(new THREE.MeshStandardMaterial({color:0xfff6e0,
+      roughness:0.55,metalness:0.05})));
+  plate.geometry.translate(0,0,-0.0425);
+  plate.castShadow=true;plate.frustumCulled=false;
+  mhCard.add(plate);
+  var faceMat=mhMat(new THREE.MeshBasicMaterial({map:cardTex,
+    toneMapped:false,depthWrite:false}));
+  var face=new THREE.Mesh(new THREE.PlaneGeometry(W,H),faceMat);
+  face.position.z=0.072;face.renderOrder=42;face.frustumCulled=false;
+  mhCard.add(face);
+  var back=new THREE.Mesh(new THREE.PlaneGeometry(W,H),faceMat);
+  back.position.z=-0.072;back.rotation.y=Math.PI;
+  back.renderOrder=42;back.frustumCulled=false;
+  mhCard.add(back);
+
+  /* chunky speaker badge disc overlapping the left edge */
+  var badgeTex=canvasTex(256,256,function(g,w,h){
+    g.fillStyle="#ffc61a";g.fillRect(0,0,w,h);
+    g.beginPath();g.arc(128,128,112,0,Math.PI*2);
+    g.fillStyle="#f6efdd";g.fill();
+    g.lineWidth=13;g.strokeStyle="#173a6e";g.stroke();
+    g.fillStyle="#173a6e";
+    g.beginPath();
+    g.moveTo(58,104);g.lineTo(88,104);g.lineTo(128,66);
+    g.lineTo(128,190);g.lineTo(88,152);g.lineTo(58,152);
+    g.closePath();g.fill();
+    g.strokeStyle="#d92b20";g.lineWidth=15;g.lineCap="round";
+    g.beginPath();g.arc(138,128,34,-0.85,0.85);g.stroke();
+    g.beginPath();g.arc(138,128,58,-0.85,0.85);g.stroke();
+  });
+  var badgeSide=mhMat(new THREE.MeshStandardMaterial({
+    color:0x173a6e,roughness:0.5,metalness:0.1}));
+  var badgeCap=mhMat(new THREE.MeshBasicMaterial({map:badgeTex,
+    toneMapped:false}));
+  var badge=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.21,0.21,0.09,36),
+    [badgeSide,badgeCap,badgeSide]);
+  badge.rotation.x=Math.PI/2;
+  badge.position.set(-1.32,0.10,0.10);
+  badge.castShadow=true;badge.frustumCulled=false;
+  badge.renderOrder=43;
+  mhCard.add(badge);
+
+  /* extruded sparkles floating beside the card */
+  function sparkle(r,color,x,y,z,spin){
+    var sh=new THREE.Shape();
+    sh.moveTo(0,r);
+    sh.quadraticCurveTo(r*0.18,r*0.18,r,0);
+    sh.quadraticCurveTo(r*0.18,-r*0.18,0,-r);
+    sh.quadraticCurveTo(-r*0.18,-r*0.18,-r,0);
+    sh.quadraticCurveTo(-r*0.18,r*0.18,0,r);
+    var m=new THREE.Mesh(
+      new THREE.ExtrudeGeometry(sh,{depth:0.045,bevelEnabled:true,
+        bevelThickness:0.012,bevelSize:0.012,bevelSegments:1,
+        curveSegments:8}),basic(color));
+    m.geometry.translate(0,0,-0.0225);
+    m.position.set(x,y,z);m.frustumCulled=false;m.renderOrder=43;
+    m.userData.spin=spin;m.userData.baseRot=spin*2.1;
+    mhCard.add(m);mhStars.push(m);
+  }
+  sparkle(0.15,0xd92b20,-1.60,0.16,0.04,0.9);
+  sparkle(0.13,0xffc61a,1.58,0.20,0.04,-1.2);
+  sparkle(0.11,0x1d4fa3,1.52,-0.40,0.08,1.5);
+
+  /* curved 3D arrow: from under the card's bottom-right,
+     sweeping down-back to a cone tip just above the mute
+     icon. Built relative to the tip so pop/pulse scale and
+     nudge it about the point it is aiming at. Navy outline
+     tube behind a slimmer yellow tube offset toward camera. */
+  mhArrow=new THREE.Group();
+  mhArrow.position.copy(mhTip);
+  muteHintGroup.add(mhArrow);
+  var arrowPts=[
+    new THREE.Vector3(0.72,5.64,-2.54),
+    new THREE.Vector3(0.98,5.44,-2.88),
+    new THREE.Vector3(1.34,5.38,-3.16),
+    new THREE.Vector3(1.62,5.40,-3.33)
+  ].map(function(v){return v.sub(mhTip);});
+  var arrowCurve=new THREE.CatmullRomCurve3(arrowPts);
+  var outline=new THREE.Mesh(
+    new THREE.TubeGeometry(arrowCurve,28,0.060,12),basic(0x173a6e));
+  outline.frustumCulled=false;outline.renderOrder=40;
+  mhArrow.add(outline);
+  var shaft=new THREE.Mesh(
+    new THREE.TubeGeometry(arrowCurve,28,0.041,12),basic(0xffc61a));
+  shaft.position.set(0,0.012,0.026);
+  shaft.frustumCulled=false;shaft.renderOrder=41;
+  mhArrow.add(shaft);
+  function arrowHead(radius,len,color,zOff,order){
+    var cone=new THREE.Mesh(
+      new THREE.ConeGeometry(radius,len,24),basic(color));
+    cone.quaternion.setFromUnitVectors(
+      new THREE.Vector3(0,1,0),mhDir);
+    cone.position.copy(mhDir).multiplyScalar(-len/2);
+    cone.position.z+=zOff;
+    cone.frustumCulled=false;cone.renderOrder=order;
+    mhArrow.add(cone);
+  }
+  arrowHead(0.145,0.34,0x173a6e,0,40);
+  arrowHead(0.115,0.32,0xffc61a,0.026,41);
+
+  /* pulsing ring around the mute icon itself */
+  mhRingMat=new THREE.MeshBasicMaterial({color:0xffc61a,
+    toneMapped:false,transparent:true,opacity:0,depthWrite:false});
+  mhRing=new THREE.Mesh(new THREE.TorusGeometry(0.295,0.026,10,44),
+    mhRingMat);
+  mhRing.position.set(1.694,4.998,-3.40);
+  mhRing.frustumCulled=false;mhRing.renderOrder=41;
+  muteHintGroup.add(mhRing);
+})();
+function easeOutBack(p){
+  var c=1.70158,q=p-1;
+  return 1+(c+1)*q*q*q+c*q*q;
+}
+function updateMuteHint(t){
+  if(!muteHintGroup||muteHintPhase==="hidden")return;
+  var age=(performance.now()-muteHintT0)/1000;
+  var scale=1,opacity=1,yOff=0;
+  if(muteHintPhase==="in"){
+    var p=clamp(age/0.55,0,1);
+    scale=reduced?1:Math.max(0.01,easeOutBack(p));
+    opacity=clamp(age/0.22,0,1);
+    yOff=reduced?0:-0.24*(1-p)*(1-p);
+    if(p>=1)muteHintPhase="hold";
+  }else if(muteHintPhase==="out"){
+    var q=clamp(age/0.32,0,1);
+    opacity=1-q;
+    scale=reduced?1:1-0.28*q*q;
+    yOff=reduced?0:-0.14*q;
+    if(q>=1){
+      muteHintGroup.visible=false;
+      muteHintPhase="hidden";muteHintActive=false;
+      return;
+    }
+  }
+  var bob=reduced?0:Math.sin(t*2.4)*0.045;
+  mhCard.position.y=MH_Y+yOff+bob;
+  mhCard.scale.setScalar(scale);
+  mhCard.rotation.y=-0.20+(reduced?0:Math.sin(t*1.7)*0.055);
+  mhCard.rotation.x=-0.07+(reduced?0:Math.sin(t*2.1+0.6)*0.030);
+  mhCard.rotation.z=-0.035+(reduced?0:Math.sin(t*1.9+1.2)*0.018);
+  mhArrow.scale.setScalar(scale);
+  var pulse=reduced?0:(0.5+0.5*Math.sin(t*5.2))*0.045;
+  mhArrow.position.set(
+    mhTip.x+mhDir.x*pulse,
+    mhTip.y+mhDir.y*pulse+yOff*0.4,
+    mhTip.z+mhDir.z*pulse);
+  var ringPulse=reduced?1:1+0.09*Math.sin(t*5.2);
+  mhRing.scale.setScalar(Math.max(0.01,scale*ringPulse));
+  mhRingMat.opacity=opacity*(reduced?0.85:
+    0.55+0.35*Math.sin(t*5.2));
+  for(var i=0;i<mhStars.length;i++){
+    mhStars[i].rotation.z=mhStars[i].userData.baseRot+
+      (reduced?0:t*mhStars[i].userData.spin);
+  }
+  for(var j=0;j<mhMats.length;j++)mhMats[j].opacity=opacity;
+}
 var ticker=framedScreen(4.55,0.57,tickerTex,0x10131a);
 ticker.position.set(0,2.98,0);tower.add(ticker);
 /* TOA horn speakers flanking the billboard, mosque-loudspeaker
@@ -6975,23 +7156,6 @@ function updateScreens(){
   }else{
     hideScreen(ytBillboard);hideScreen(mutePillEl);
   }
-  /* mute hint sticker tracks the speaker icon's screen spot
-     (pill centre on the billboard face) while it is up, even
-     before the player is ready and the DOM icon is hidden —
-     the fallback texture icon sits at the same corner */
-  if(muteHintActive){
-    _v.set(1.344,0.718,0.012);
-    bbMesh.localToWorld(_v);
-    _v.project(camera);
-    if(_v.z<1&&_v.z>-1){
-      var hx=clamp((_v.x*0.5+0.5)*window.innerWidth,
-        196,window.innerWidth-8);
-      var hy=clamp((-_v.y*0.5+0.5)*window.innerHeight,
-        54,window.innerHeight-190);
-      muteHintEl.style.transform=
-        "translate("+hx+"px,"+hy+"px) translate(-88%,16px)";
-    }
-  }
   /* TV: rect inset inside the bezel-lip opening, faded out beyond
      ~58 degrees and hidden whenever Ucup/building block the tube */
   if(ytPlayers[1].ready)
@@ -7089,6 +7253,7 @@ function animate(){
     tvGlow.intensity=3.0+Math.sin(elapsed*17.3)*0.35+Math.sin(elapsed*3.1)*0.4;
   }
   updateUcupAnim(dt);
+  updateMuteHint(elapsed);
   kettle.getWorldPosition(kettleWorld);
   updatePhysics(dt);
   renderer.render(scene,camera);
