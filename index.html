@@ -118,6 +118,64 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
 #mute-pill.on .waves{display:block}
 #mute-pill.on .slash{display:none}
 
+/* floating mute/unmute hint for first entry: a retro
+   red-blue-yellow sticker (gaya referensi Mondo) that pops
+   in under the billboard speaker icon, wiggles with an arrow
+   pointing at it for 2-3 seconds, then pops out. Positioned
+   each frame from the icon's projected screen spot (see
+   updateScreens); pointer-events none so it never blocks
+   orbit/taps, and any tap/drag dismisses it early. */
+#mute-hint{position:fixed;left:0;top:0;z-index:30;width:208px;
+  pointer-events:none;opacity:0;visibility:hidden;
+  transform:translate(72vw,16vh) translate(-88%,16px);
+  will-change:transform,opacity}
+#mute-hint.show{opacity:1;visibility:visible}
+#mute-hint .mh-card{position:relative;background:#f6efdd;
+  border:5px solid #fffdf4;border-radius:18px;
+  box-shadow:0 14px 30px rgba(0,0,0,.5),0 3px 0 rgba(0,0,0,.25);
+  padding:12px 14px 13px;transform:rotate(-3deg);
+  font-family:"Bricolage Grotesque",system-ui,sans-serif;
+  text-align:center}
+#mute-hint.show .mh-card{animation:mh-pop .55s cubic-bezier(.2,1.6,.4,1) both,
+  mh-wiggle 1.15s ease-in-out .6s infinite}
+#mute-hint.bye{opacity:0;transition:opacity .32s ease}
+#mute-hint.bye .mh-card{animation:mh-out .32s ease-in both}
+#mute-hint .mh-big{font-weight:800;font-size:30px;line-height:.98;
+  letter-spacing:.01em}
+#mute-hint .mh-big .b{color:#1d4fa3}
+#mute-hint .mh-big .r{color:#d92b20}
+#mute-hint .mh-panel{margin-top:9px;background:#ffc61a;
+  border:3px solid #1d4fa3;border-radius:10px;padding:7px 8px 8px;
+  display:flex;align-items:center;gap:8px;text-align:left}
+#mute-hint .mh-panel svg{flex:0 0 auto;width:30px;height:30px}
+#mute-hint .mh-sub{font-weight:800;font-size:14.5px;line-height:1.18;
+  color:#173a6e}
+#mute-hint .mh-pill{position:absolute;left:-14px;bottom:-13px;
+  background:#1d4fa3;color:#fff;font-weight:800;font-size:13px;
+  padding:4px 13px 5px;border-radius:999px;transform:rotate(-5deg);
+  box-shadow:0 4px 10px rgba(0,0,0,.35)}
+#mute-hint .mh-spark{position:absolute;color:#d92b20;font-size:20px;
+  font-weight:800;line-height:1}
+#mute-hint .mh-arrow{position:absolute;top:-46px;right:2px;width:52px;
+  height:52px;overflow:visible}
+#mute-hint.show .mh-arrow{animation:mh-bob .58s ease-in-out infinite alternate}
+@keyframes mh-pop{
+  0%{transform:rotate(-9deg) scale(.45);opacity:0}
+  60%{transform:rotate(-1deg) scale(1.1);opacity:1}
+  100%{transform:rotate(-3deg) scale(1);opacity:1}}
+@keyframes mh-wiggle{
+  0%,100%{transform:rotate(-3.6deg) translateY(0)}
+  50%{transform:rotate(-1.6deg) translateY(-4px)}}
+@keyframes mh-out{
+  to{transform:rotate(2deg) scale(.55) translateY(10px);opacity:0}}
+@keyframes mh-bob{from{transform:translate(0,5px) rotate(-4deg)}
+  to{transform:translate(3px,-4px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){
+  #mute-hint.show .mh-card,#mute-hint.bye .mh-card,
+  #mute-hint.show .mh-arrow{animation:none}
+  #mute-hint{transition:opacity .3s ease}
+}
+
 </style>
 </head>
 <body>
@@ -142,6 +200,37 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
   </svg></div>
 </div>
 
+<div id="mute-hint" aria-hidden="true">
+  <div class="mh-card">
+    <svg class="mh-arrow" viewBox="0 0 52 52" aria-hidden="true">
+      <path d="M6 48 C 22 40, 34 28, 40 10" fill="none"
+        stroke="#173a6e" stroke-width="9" stroke-linecap="round"/>
+      <path d="M6 48 C 22 40, 34 28, 40 10" fill="none"
+        stroke="#ffc61a" stroke-width="5" stroke-linecap="round"/>
+      <path d="M28 8 L41 6 L43 20" fill="none" stroke="#173a6e"
+        stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M28 8 L41 6 L43 20" fill="none" stroke="#ffc61a"
+        stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="mh-spark" style="top:6px;left:10px">&#10022;</span>
+    <span class="mh-spark" style="top:34px;right:12px;color:#1d4fa3">&#10022;</span>
+    <div class="mh-big"><span class="b">SUARA</span><br>
+      <span class="r">DI SINI!</span></div>
+    <div class="mh-panel">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M10 26v12h9l14 12V14L19 26z" fill="#173a6e"/>
+        <g fill="none" stroke="#d92b20" stroke-width="5.5"
+          stroke-linecap="round">
+          <path d="M41 24a11 11 0 0 1 0 16"/>
+          <path d="M48 18a19 19 0 0 1 0 28"/>
+        </g>
+      </svg>
+      <div class="mh-sub">tap ikon speaker di atas buat mute / unmute</div>
+    </div>
+    <span class="mh-pill">pun jadi rame</span>
+  </div>
+</div>
+
 <nav class="kbd-nav" aria-label="Warkop banner">
   <button type="button" id="kbd-reset">Rapikan item</button>
   <button type="button" data-station="about">About</button>
@@ -149,6 +238,18 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
   <button type="button" data-station="join">Join</button>
   <button type="button" id="kbd-back">Back</button>
   <a href="https://discord.gg/MXEwKHPEuQ" target="_blank" rel="noopener">Join the Discord</a>
+  <a href="https://github.com/Dogascaro/sahabat-ucup" target="_blank" rel="noopener">GitHub Sahabat Ucup</a>
+  <a href="https://www.tiktok.com/@miawnnn_" target="_blank" rel="noopener">TikTok @miawnnn_</a>
+  <a href="https://www.tiktok.com/@bicarti77" target="_blank" rel="noopener">TikTok @bicarti77</a>
+  <a href="https://www.tiktok.com/@.wordfangss" target="_blank" rel="noopener">TikTok @.wordfangss</a>
+  <a href="https://www.tiktok.com/@abahgoy" target="_blank" rel="noopener">TikTok @abahgoy</a>
+  <a href="https://www.tiktok.com/@18thblock" target="_blank" rel="noopener">TikTok @18thblock</a>
+  <a href="https://www.tiktok.com/@wowozen" target="_blank" rel="noopener">TikTok @wowozen</a>
+  <a href="https://www.tiktok.com/@itsmeejavone" target="_blank" rel="noopener">TikTok @itsmeejavone</a>
+  <a href="https://www.tiktok.com/@yeobohaechanahceah" target="_blank" rel="noopener">TikTok @yeobohaechanahceah</a>
+  <a href="https://www.tiktok.com/@verdoenjkk" target="_blank" rel="noopener">TikTok @verdoenjkk</a>
+  <a href="https://www.tiktok.com/@musang.13" target="_blank" rel="noopener">TikTok @musang.13</a>
+  <a href="https://www.tiktok.com/@kbaro5" target="_blank" rel="noopener">TikTok @kbaro5</a>
 </nav>
 
 <div id="loader">
@@ -175,6 +276,35 @@ var loader=document.getElementById("loader");
 var loaderPct=document.getElementById("loader-pct");
 var loaderBar=document.getElementById("loader-bar");
 var started=false,entered=false,enterScheduled=false,loaderStart=performance.now();
+/* floating mute/unmute sticker hint, shown once on entry for
+   2-3 seconds (see #mute-hint CSS); positioned from the mute
+   icon's projected spot in updateScreens while active */
+var muteHintEl=document.getElementById("mute-hint");
+var muteHintActive=false,muteHintTimers=[];
+function hideMuteHint(){
+  if(!muteHintActive)return;
+  muteHintActive=false;
+  muteHintTimers.forEach(clearTimeout);muteHintTimers=[];
+  window.removeEventListener("pointerdown",hideMuteHint,true);
+  window.removeEventListener("wheel",hideMuteHint,true);
+  window.removeEventListener("keydown",hideMuteHint,true);
+  muteHintEl.classList.add("bye");
+  setTimeout(function(){
+    muteHintEl.classList.remove("show","bye");
+  },reduced?60:340);
+}
+function showMuteHint(){
+  if(muteHintActive)return;
+  muteHintActive=true;
+  muteHintEl.classList.remove("bye");
+  muteHintEl.classList.add("show");
+  /* hilang sendiri setelah ~2,6 detik; tap/drag/scroll/key
+     duluan juga langsung menghilangkannya */
+  muteHintTimers.push(setTimeout(hideMuteHint,2600));
+  window.addEventListener("pointerdown",hideMuteHint,true);
+  window.addEventListener("wheel",hideMuteHint,{capture:true,passive:true});
+  window.addEventListener("keydown",hideMuteHint,true);
+}
 /* Mondo's loading: smoke puffs, falling stars, orbiting pixels.
    Real asset progress drives it through window.setProgress(0..100),
    exactly the API his loading HTML exposes. */
@@ -224,6 +354,9 @@ function enterScene(){
   /* one gentle sweep over the standing banner's sections so
      first-time visitors notice they can be tapped */
   standIntroPulse();
+  /* stiker melayang penunjuk mute/unmute, muncul sebentar
+     setelah loading selesai lalu hilang sendiri */
+  setTimeout(showMuteHint,500);
 }
 function failLoad(msg){loader.classList.add("failed");loaderPct.textContent=msg;}
 if(typeof THREE==="undefined"){failLoad("The 3D scene could not start on this device. You can still pull up a stool on Discord.");return;}
@@ -1364,13 +1497,28 @@ var billboardTex=animatedTex(768,480,function(g,w,h,t){
 });
 var tickerTex=animatedTex(1024,128,function(g,w,h,t){
   g.fillStyle="#04070a";g.fillRect(0,0,w,h);
-  var msg="Sahabat Ucup Community \u2726 ";
-  g.font="600 58px 'IBM Plex Mono',monospace";
+  /* running text billboard: ucapan tahun baru dulu, baru nama
+     komunitas — bukan spanduk terpisah di bawah banner warkop */
+  var parts=[
+    {text:"\u2605 HAPPY NEW YEAR 2027 \u2605  ",color:"#ffd23f",
+     glow:"#ff8a3d"},
+    {text:"Sahabat Ucup Community \u2726  ",color:"#39ff6a",
+     glow:"#39ff6a"}
+  ];
+  g.font="700 58px 'IBM Plex Mono',monospace";
   g.textAlign="left";g.textBaseline="middle";
-  var tw=g.measureText(msg).width;
-  var off=-((t*110)%tw);
-  g.shadowColor="#39ff6a";g.shadowBlur=14;g.fillStyle="#39ff6a";
-  for(var x=off-tw;x<w;x+=tw)g.fillText(msg,x,h/2+3);
+  var widths=parts.map(function(p){return g.measureText(p.text).width;});
+  var tw=widths[0]+widths[1];
+  var off=-((t*118)%tw);
+  for(var x=off-tw;x<w;x+=tw){
+    var px=x;
+    for(var i=0;i<parts.length;i++){
+      g.shadowColor=parts[i].glow;g.shadowBlur=16;
+      g.fillStyle=parts[i].color;
+      g.fillText(parts[i].text,px,h/2+3);
+      px+=widths[i];
+    }
+  }
   g.shadowBlur=0;
   g.fillStyle="rgba(0,0,0,.28)";
   for(var y=0;y<h;y+=5)g.fillRect(0,y,w,2);
@@ -1420,6 +1568,38 @@ ticker.position.set(0,2.98,0);tower.add(ticker);
    as properly mounted in front, not set back behind the frame;
    the bracket arm reaches back to the clamp on the tower pole
    (pole world x = sign*2.32, z = -3.39). */
+/* toa + speaker berdenyut seperti mengeluarkan suara:
+   kerucut/bullet memompa mengikuti ketukan bass dan cincin
+   gelombang suara meluncur keluar dari mulut toa & speaker.
+   Denyutnya diredam (kemarin terlalu heboh): pompa kecil,
+   cincin lebih sedikit, lebih pudar, jangkauan lebih pendek.
+   Diupdate dari loop utama (hormat reduced-motion). */
+var soundAnims=[];
+function soundRings(x,y,z,maxR,color,count){
+  var rings=[];
+  for(var i=0;i<count;i++){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(1,0.028,8,40),
+      new THREE.MeshBasicMaterial({color:color,transparent:true,
+        opacity:0,depthWrite:false}));
+    ring.position.set(x,y,z);
+    ring.renderOrder=30;
+    scene.add(ring);
+    rings.push(ring);
+  }
+  soundAnims.push(function(t){
+    for(var j=0;j<rings.length;j++){
+      var p=(t*0.40+j/rings.length)%1;
+      var r=0.30+p*(maxR-0.30);
+      rings[j].scale.set(r,r,1);
+      rings[j].position.z=z+p*0.50;
+      rings[j].material.opacity=0.30*(1-p)*(0.35+0.65*
+        Math.pow(0.5+0.5*Math.sin(t*4.6),2));
+    }
+  });
+}
+function bassBeat(t,phase){
+  return Math.pow(0.5+0.5*Math.sin(t*4.6+(phase||0)),3);
+}
 function toaHorn(sideX){
   var horn=new THREE.Group();
   var cream=std(0xe8e2d2,0.5,0.15),rimMat=std(0x0e3a44,0.5,0.35);
@@ -1464,6 +1644,20 @@ function toaHorn(sideX){
   horn.position.set(sideX,4.98,-3.37);
   horn.rotation.x=0.10; /* mouth tipped a touch down to the crowd */
   scene.add(horn);
+  /* denyut toa: flare mengembang, bullet & throat memompa
+     keluar-masuk, cincin suara meluncur dari mulutnya */
+  soundRings(sideX,4.93,-2.80,0.76,sideX<0?0xffd23f:0x35d0e6,2);
+  soundAnims.push(function(t){
+    var beat=bassBeat(t,sideX<0?0:0.35);
+    flare.scale.setScalar(1+beat*0.022);
+    rim.scale.setScalar(1+beat*0.025);
+    stripe.scale.setScalar(1+beat*0.025);
+    bullet.scale.set(1+beat*0.09,1+beat*0.09,1.5+beat*0.32);
+    bullet.position.z=0.45+beat*0.020;
+    throat.scale.setScalar(1+beat*0.05);
+    throat.position.z=0.42+beat*0.014;
+    horn.rotation.x=0.10+beat*0.006;
+  });
   return horn;
 }
 toaHorn(-2.45);
@@ -1481,6 +1675,7 @@ toaHorn(2.45);
   var cabMat=std(0x26272e,0.85),baffleMat=std(0x33363f,0.9);
   var coneMat=std(0x424854,0.8),capMat=std(0x6a7282,0.55,0.3);
   var rimMat2=std(0x141519,0.7);
+  var wooferParts=[];
   [-0.34,0.34].forEach(function(by,bi){
     var cab=box(0.56,0.66,0.44,cabMat,0,by,0);stack.add(cab);
     var baffle=box(0.48,0.58,0.03,baffleMat,0,by,0.225);
@@ -1501,6 +1696,7 @@ toaHorn(2.45);
       var cap=new THREE.Mesh(new THREE.SphereGeometry(0.052,16,12),capMat);
       cap.scale.z=0.55;cap.position.set(-0.075,by+wy,0.218);
       stack.add(cap);
+      wooferParts.push({cone:cone,cap:cap,rim:rim});
     });
     /* tweeter horn beside the woofers */
     stack.add(box(0.15,0.24,0.05,rimMat2,0.165,by,0.24));
@@ -1513,6 +1709,22 @@ toaHorn(2.45);
   stack.position.set(-1.72,4.72,-3.56);
   stack.rotation.set(0.04,0.10,0); /* aimed down + toward the crowd */
   scene.add(stack);
+  /* denyut speaker hajatan: woofer memompa seirama toa,
+     cincin suara keluar dari muka stack */
+  soundRings(-1.80,4.72,-3.22,0.66,0xff8a3d,2);
+  soundAnims.push(function(t){
+    var beat=bassBeat(t,0.18);
+    wooferParts.forEach(function(p,i){
+      var b=bassBeat(t,0.18+i*0.12);
+      p.cap.scale.set(1+b*0.11,1+b*0.11,0.55+b*0.38);
+      p.cap.position.z=0.218+b*0.017;
+      p.cone.position.z=0.235+b*0.011;
+      p.cone.scale.set(1+b*0.03,1,1+b*0.03);
+      p.rim.scale.setScalar(1+b*0.022);
+    });
+    stack.position.z=-3.56+beat*0.009;
+    stack.rotation.x=0.04+beat*0.004;
+  });
   /* support: grounded pole behind the stack, foot on the dirt,
      struts tying the stack back to the tower frame */
   var pole=cyl(0.045,0.055,4.15,tealDark,-1.72,2.07,-3.80,12);
@@ -1783,10 +1995,11 @@ function clampSticker(mesh,along,y,tilt,bounds){
           clamp(y,bounds[2]+ey,bounds[3]-ey)];
 }
 var COUNTER_BOUNDS=[-1.66,1.66,0.16,1.03];
-/* arranged around the Persib / OI / Jason Ranti row in the
-   middle of the counter (see imageSticker below): the collage
-   fills the left, right, top and bottom edges so the three
-   hero stickers sit clean, overlapping nothing */
+/* dense collage across the whole counter front: stickers
+   overlap each other edge to edge, including behind the
+   Persib / OI / Jason Ranti trio in the middle (see
+   imageSticker below), whose hero stickers are pasted on
+   top of this layer, Persib dead centre above them all */
 var COUNTER_STICKERS=[
   ["djarum-faded",-1.38,0.68,0.42,-0.07,1],
   ["marlboro-torn",-1.40,0.38,0.40,0.10,2],
@@ -1813,11 +2026,64 @@ var kopiSticker=drawnStickerMesh(
   drawnSticker(["KOPI TUBRUK","5 RIBU AJA"],"#f7f3e8","#3a1e08","#c93a3a",{variant:"peel"}),0.36);
 kopiSticker.position.set(-0.84,0.95,1.33);kopiSticker.rotation.z=0.08;
 kopiSticker.renderOrder=12;scene.add(kopiSticker);
+/* second, denser pass over the counter front: more of Mondo's
+   sheet (repeats included, like a real warkop) plus hand-drawn
+   ones, slapped over the first layer at odd angles so almost
+   no bare counter shows between them. All of these stay below
+   the hero trio's layer. [kind,name/lines,x,y,width,tilt,layer] */
+var COUNTER_EXTRA=[
+  ["sheet","goodday",-1.46,0.90,0.34,0.09,7],
+  ["sheet","sosro-faded",-1.06,0.92,0.32,-0.06,8],
+  ["sheet","marlboro",-0.52,0.90,0.36,0.05,7],
+  ["sheet","kapal",-0.04,0.93,0.30,-0.08,8],
+  ["sheet","djarum",0.44,0.90,0.36,0.07,7],
+  ["sheet","indomie",0.92,0.66,0.34,-0.05,8],
+  ["sheet","sampoerna",1.44,0.90,0.34,-0.10,7],
+  ["sheet","gudang",-1.50,0.56,0.36,-0.04,8],
+  ["sheet","asal",-1.12,0.62,0.40,0.06,7],
+  ["sheet","wifi",-1.44,0.24,0.20,0.12,9],
+  ["sheet","qris",1.48,0.40,0.17,-0.09,9],
+  ["sheet","payment",0.10,0.20,0.52,-0.03,8],
+  ["sheet","goodday-peel",-0.62,0.22,0.34,0.08,9],
+  ["sheet","marlboro-torn",0.78,0.22,0.36,-0.07,9],
+  ["sheet","djarum-faded",1.24,0.20,0.34,0.05,8],
+  ["sheet","sosro",-0.18,0.66,0.30,0.10,6],
+  ["sheet","indomie-torn",0.24,0.68,0.32,-0.09,6],
+  ["drawn",["ES TEH","3 RIBU"],-1.28,0.78,0.34,-0.11,10,"#17879c","#ffffff","#ffd9a0","faded"],
+  ["drawn",["MIE GORENG","TELUR"],1.30,0.76,0.36,0.08,10,"#f7f3e8","#c93a3a","#b96a28","torn"],
+  ["drawn",["BUKA","24 JAM"],-0.30,0.90,0.32,0.06,10,"#2e7d46","#ffffff","#ffd9a0","bubbled"],
+  ["drawn",["KOPI ITEM","GULA DIKIT"],0.62,0.92,0.34,-0.06,10,"#241207","#ffd9a0","#f6efdd","scratch"],
+  ["drawn",["SATE USUS","SERIBUAN"],-1.24,0.40,0.36,0.07,10,"#ffb454","#241207","#a8321f","peel"],
+  ["drawn",["TEH MANIS","HANGAT"],1.16,0.44,0.34,-0.08,10,"#c93a72","#ffffff","#ffd9a0","faded"],
+  ["drawn",["PARKIR","GRATIS"],-0.92,0.26,0.32,-0.05,11,"#2456a8","#ffffff","#ffd9a0","torn2"],
+  ["drawn",["WIFI","KENCENG"],0.98,0.88,0.30,0.10,11,"#0d2a3a","#35d0e6","#f6efdd","bubbled"],
+  ["circle",["100%","HALAL"],1.52,0.66,0.19,0.09,11,"#2e7d46","#ffffff","#ffd9a0","faded"],
+  ["circle",["NGOPI!",""],-1.56,0.74,0.18,-0.10,11,"#c93a72","#ffffff","#ffffff","peel"]
+];
+COUNTER_EXTRA.forEach(function(s){
+  var m;
+  if(s[0]==="sheet")m=stickerMesh(s[1],s[4]);
+  else if(s[0]==="circle")
+    m=drawnStickerMesh(drawnSticker(s[1],s[7],s[8],s[9],
+      {shape:"circle",variant:s[10]}),s[4],1);
+  else
+    m=drawnStickerMesh(drawnSticker(s[1],s[7],s[8],s[9],
+      {variant:s[10]}),s[4]);
+  var xy=clampSticker(m,s[2],s[3],s[5],COUNTER_BOUNDS);
+  m.position.set(xy[0],xy[1],1.306+s[6]*0.0035);
+  m.rotation.z=s[5];m.renderOrder=6+s[6];
+  scene.add(m);
+});
 /* etalase glass (local front z=0.27): [name,x,y,width,tilt,layer] */
 var ETALASE_STICKERS=[
   ["djarum",0.28,1.25,0.34,0.05,1],
   ["sosro-faded",0.30,0.99,0.32,0.10,2],
-  ["indomie",-0.30,0.99,0.30,-0.06,3]
+  ["indomie",-0.30,0.99,0.30,-0.06,3],
+  ["wifi",-0.40,1.28,0.17,-0.12,4],
+  ["asal",0.02,0.94,0.34,0.04,5],
+  ["qris",0.44,1.08,0.15,0.09,6],
+  ["goodday-peel",-0.38,1.06,0.26,0.08,7],
+  ["payment",0.10,1.33,0.38,-0.04,4]
 ];
 ETALASE_STICKERS.forEach(function(s){
   var m=stickerMesh(s[0],s[3]);
@@ -2109,47 +2375,220 @@ var standFootMat=std(0x1c1c20,0.8);
     std(0xd8cdb4,0.95));
   standingBanner.add(rope);
 });
-/* Tall centre mast behind the cloth, like Jesse's signpost
-   pole: it rises well above the banner to a small round
-   Sahabat Ucup sign, so the assembly's silhouette spans
-   y ~0.09..0.73 of the desktop home frame (Jesse's pole:
-   top y 0.09, base y 0.72-0.73, x ~0.438) while the
-   ABOUT / MENU / JOIN stack stays down at board height.
-   Local height 4.42 (x1.3 scale = 5.75 m) puts the sign top
-   at y ~0.10 desktop / ~0.09 portrait. Braced to both frame
-   poles, grounded on its own base disc between the feet. */
-var mastSignTex=canvasTex(256,256,function(g,w,h){
+/* The tall flag pole stands on the RIGHT side of the warkop
+   itself (front-right corner, clear of the coffee cart and
+   Ucup), digeser lebih ke kanan lagi dan sedikit lebih
+   tinggi, flying a worn Indonesian flag a little ABOVE
+   half mast: the flag's top edge sits at local 2.61 of
+   4.22, the upper pole left bare. Sangkar burung bambu
+   juga digantung di tiang ini (lihat aset kampung) dan
+   ikut bergeser bersamanya. Tiga tali penahan (guy ropes)
+   ke pasak tanah sudah dihapus; tiangnya berdiri di base
+   disc saja. The flag is a segmented cloth plane whose
+   vertices wave in the animate loop (amplitude growing
+   toward the fly end), with a sun-faded, stained, frayed
+   texture. */
+var FLAG_X=0.80,FLAG_W=0.78,FLAG_H=0.50,FLAG_CY=2.36;
+var flagTex=canvasTex(768,492,function(g,w,h){
   g.clearRect(0,0,w,h);
-  g.beginPath();g.arc(128,128,122,0,Math.PI*2);
-  g.fillStyle="#101f3d";g.fill();
-  g.lineWidth=9;g.strokeStyle="#4cc96f";g.stroke();
-  g.beginPath();g.arc(128,128,106,0,Math.PI*2);
-  g.lineWidth=4;g.strokeStyle="rgba(255,180,84,.85)";g.stroke();
-  if(logoImg.complete&&logoImg.naturalWidth>0){
-    g.save();g.shadowColor="rgba(61,139,255,.8)";g.shadowBlur=18;
-    g.drawImage(logoImg,38,38,180,180);g.restore();
+  var rnd=seedRand(1945);
+  /* merah yang sudah pudar kena matahari, tidak rata */
+  var red=g.createLinearGradient(0,0,w,h/2);
+  red.addColorStop(0,"#b0402f");red.addColorStop(0.45,"#a83a2c");
+  red.addColorStop(0.75,"#b8553f");red.addColorStop(1,"#9c3428");
+  g.fillStyle=red;g.fillRect(0,0,w,h/2);
+  /* putih yang sudah menguning dan kotor */
+  var white=g.createLinearGradient(0,h/2,0,h);
+  white.addColorStop(0,"#e9e1cd");white.addColorStop(0.6,"#ded2b8");
+  white.addColorStop(1,"#cfc0a0");
+  g.fillStyle=white;g.fillRect(0,h/2,w,h/2);
+  /* bleached patches where the sun ate the dye */
+  for(var i=0;i<26;i++){
+    var bx=rnd()*w,by=rnd()*h,br=30+rnd()*110;
+    var rg=g.createRadialGradient(bx,by,4,bx,by,br);
+    rg.addColorStop(0,"rgba(246,238,220,"+(0.10+rnd()*0.20)+")");
+    rg.addColorStop(1,"rgba(246,238,220,0)");
+    g.fillStyle=rg;g.beginPath();g.arc(bx,by,br,0,Math.PI*2);g.fill();
+  }
+  /* dirt stains, rain streaks and grime along the bottom */
+  for(var j=0;j<34;j++){
+    var sx=rnd()*w,sy=h*0.35+rnd()*h*0.65,sr=12+rnd()*70;
+    var sg=g.createRadialGradient(sx,sy,2,sx,sy,sr);
+    sg.addColorStop(0,"rgba(96,74,44,"+(0.08+rnd()*0.20)+")");
+    sg.addColorStop(1,"rgba(96,74,44,0)");
+    g.fillStyle=sg;g.beginPath();g.arc(sx,sy,sr,0,Math.PI*2);g.fill();
+  }
+  g.strokeStyle="rgba(90,70,44,.20)";g.lineWidth=3;
+  for(var k=0;k<16;k++){
+    var lx=rnd()*w;
+    g.beginPath();g.moveTo(lx,rnd()*h*0.4);
+    g.lineTo(lx+(rnd()-0.5)*22,h*(0.55+rnd()*0.45));g.stroke();
+  }
+  var grime=g.createLinearGradient(0,h-70,0,h);
+  grime.addColorStop(0,"rgba(70,52,30,0)");
+  grime.addColorStop(1,"rgba(70,52,30,.42)");
+  g.fillStyle=grime;g.fillRect(0,h-70,w,70);
+  /* crease lines from being folded away between 17 Agustusan */
+  g.strokeStyle="rgba(60,40,24,.18)";g.lineWidth=4;
+  [0.24,0.5,0.76].forEach(function(fx){
+    g.beginPath();g.moveTo(w*fx,0);g.lineTo(w*fx+8,h);g.stroke();
+  });
+  g.strokeStyle="rgba(255,252,240,.20)";g.lineWidth=2;
+  [0.24,0.5,0.76].forEach(function(fx){
+    g.beginPath();g.moveTo(w*fx+5,0);g.lineTo(w*fx+13,h);g.stroke();
+  });
+  /* stitched seam between red and white + hoist sleeve */
+  g.strokeStyle="rgba(70,44,28,.55)";g.lineWidth=3;
+  g.setLineDash([13,9]);
+  g.beginPath();g.moveTo(0,h/2-7);g.lineTo(w,h/2-7);g.stroke();
+  g.beginPath();g.moveTo(0,h/2+7);g.lineTo(w,h/2+7);g.stroke();
+  g.setLineDash([]);
+  g.fillStyle="rgba(70,52,34,.28)";g.fillRect(0,0,30,h);
+  g.strokeStyle="rgba(70,44,28,.6)";g.lineWidth=3;g.setLineDash([11,8]);
+  g.beginPath();g.moveTo(30,0);g.lineTo(30,h);g.stroke();
+  g.setLineDash([]);
+  /* a hand-sewn repair patch on the white half */
+  g.save();g.translate(w*0.62,h*0.74);g.rotate(-0.04);
+  g.fillStyle="rgba(232,222,198,.92)";g.fillRect(-58,-40,116,80);
+  g.strokeStyle="rgba(96,74,44,.75)";g.lineWidth=3;g.setLineDash([9,7]);
+  g.strokeRect(-50,-32,100,64);g.setLineDash([]);
+  g.fillStyle="rgba(96,74,44,.16)";g.fillRect(-58,18,116,22);
+  g.restore();
+  /* holes everywhere, long rips, and every free edge
+     (fly, top, bottom) frayed and torn — bendera sobek-sobek */
+  g.save();g.globalCompositeOperation="destination-out";
+  for(var m=0;m<17;m++){
+    var hx=w*(0.16+rnd()*0.80),hy=rnd()*h,hr=3+rnd()*13;
+    g.beginPath();
+    for(var p=0;p<7;p++){
+      var ang=p/7*Math.PI*2,rr=hr*(0.6+rnd()*0.7);
+      var px=hx+Math.cos(ang)*rr,py=hy+Math.sin(ang)*rr;
+      if(p===0)g.moveTo(px,py);else g.lineTo(px,py);
+    }
+    g.closePath();g.fill();
+  }
+  /* two long horizontal rips running in from the fly edge */
+  [[0.30,0.46],[0.68,0.34]].forEach(function(rip){
+    var ry=h*rip[0],rl=w*rip[1];
+    g.beginPath();
+    g.moveTo(w,ry-7);g.lineTo(w-rl,ry+3);g.lineTo(w,ry+13);
+    g.closePath();g.fill();
+  });
+  /* a missing chunk out of the top fly corner */
+  g.beginPath();
+  g.moveTo(w*0.78,0);g.lineTo(w,0);g.lineTo(w,h*0.20);
+  g.lineTo(w*0.90,h*0.10);g.lineTo(w*0.84,h*0.16);
+  g.closePath();g.fill();
+  var fy=0;
+  while(fy<h){
+    var bite=10+rnd()*46,step=16+rnd()*38;
+    g.beginPath();
+    g.moveTo(w,fy);
+    g.lineTo(w-bite,fy+step*0.5);
+    g.lineTo(w,fy+step);
+    g.closePath();g.fill();
+    fy+=step;
+  }
+  /* one deeper rip near the bottom fly corner */
+  g.beginPath();
+  g.moveTo(w,h*0.82);g.lineTo(w-132,h*0.90);g.lineTo(w,h*0.97);
+  g.closePath();g.fill();
+  /* bites along the top and bottom edges too */
+  for(var eb=0;eb<9;eb++){
+    var ex=w*(0.30+rnd()*0.68),ew=14+rnd()*44,ed=6+rnd()*20;
+    g.beginPath();
+    g.moveTo(ex,0);g.lineTo(ex+ew/2,ed);g.lineTo(ex+ew,0);
+    g.closePath();g.fill();
+    var bx=w*(0.24+rnd()*0.72),bw=16+rnd()*52,bd=7+rnd()*24;
+    g.beginPath();
+    g.moveTo(bx,h);g.lineTo(bx+bw/2,h-bd);g.lineTo(bx+bw,h);
+    g.closePath();g.fill();
+  }
+  g.restore();
+  /* loose threads hanging off the frayed edge */
+  g.strokeStyle="rgba(240,232,214,.8)";g.lineWidth=2;g.lineCap="round";
+  for(var t=0;t<26;t++){
+    var tx=w-4-rnd()*22,ty=rnd()*h;
+    g.beginPath();g.moveTo(tx,ty);
+    g.quadraticCurveTo(tx+10+rnd()*14,ty+8,tx+6+rnd()*10,ty+20+rnd()*22);
+    g.stroke();
   }
 });
-standingBanner.add(cyl(0.024,0.028,4.42,standFrameMat,0,2.21,-0.10,12));
-standingBanner.add(cyl(0.16,0.18,0.05,standFootMat,0,0.025,-0.10,20));
-[-0.47,0.47].forEach(function(px){
-  var a=new THREE.Vector3(0,2.62,-0.10);
-  var b=new THREE.Vector3(px,2.30,-0.05);
-  var brace=new THREE.Mesh(new THREE.TubeGeometry(
-    new THREE.QuadraticBezierCurve3(a,a.clone().lerp(b,0.5),b),
-    8,0.012,6),standFrameMat);
-  brace.castShadow=true;standingBanner.add(brace);
+var flagGroup=new THREE.Group();
+var flagPole=cyl(0.024,0.030,4.22,standFrameMat,FLAG_X,2.11,-0.10,12);
+flagGroup.add(flagPole);
+flagGroup.add(cyl(0.16,0.19,0.06,standFootMat,FLAG_X,0.03,-0.10,20));
+flagGroup.add(cyl(0.10,0.13,0.16,std(0x8a8578,0.95),FLAG_X,0.10,-0.10,16));
+/* rusty bands saja — 3 tali penahan ke pasak tanah dihapus */
+[0.55,2.30,3.30].forEach(function(by){
+  flagGroup.add(cyl(0.032,0.032,0.055,std(0x6e4a30,0.8,0.3),
+    FLAG_X,by,-0.10,12));
 });
-var mastSign=new THREE.Mesh(new THREE.CircleGeometry(0.17,36),
-  new THREE.MeshStandardMaterial({map:mastSignTex,transparent:true,
-    alphaTest:0.03,emissive:0xffffff,emissiveMap:mastSignTex,
-    emissiveIntensity:0.72,roughness:0.62,side:THREE.DoubleSide}));
-mastSign.position.set(0,4.27,-0.08);mastSign.castShadow=true;
-standingBanner.add(mastSign);
-var mastKnob=new THREE.Mesh(new THREE.SphereGeometry(0.04,12,10),
-  standFrameMat);
-mastKnob.position.set(0,4.45,-0.10);mastKnob.castShadow=true;
-standingBanner.add(mastKnob);
+var flagFinial=new THREE.Mesh(new THREE.SphereGeometry(0.042,12,10),
+  std(0x8a6a3a,0.45,0.7));
+flagFinial.position.set(FLAG_X,4.27,-0.10);flagFinial.castShadow=true;
+flagGroup.add(flagFinial);
+/* halyard rope running down the pole from the flag */
+(function(){
+  var a=new THREE.Vector3(FLAG_X+0.035,FLAG_CY+FLAG_H/2,-0.08);
+  var b=new THREE.Vector3(FLAG_X+0.045,1.02,-0.07);
+  var mid=a.clone().lerp(b,0.5);mid.x+=0.05;
+  var rope=new THREE.Mesh(new THREE.TubeGeometry(
+    new THREE.QuadraticBezierCurve3(a,mid,b),16,0.008,6),
+    std(0xd8cdb4,0.95));
+  flagGroup.add(rope);
+  var cleat=box(0.03,0.16,0.03,standFrameMat,FLAG_X+0.045,0.99,-0.07);
+  cleat.rotation.z=0.5;flagGroup.add(cleat);
+})();
+/* the flag cloth itself: hoist edge pinned at the pole,
+   fly end free. Base positions are kept so the animate
+   loop can wave it; one static wave pose is baked in so
+   reduced-motion visitors still see it flying. */
+var flagGeo=new THREE.PlaneGeometry(FLAG_W,FLAG_H,28,16);
+var flagBase=flagGeo.attributes.position.array.slice();
+function waveFlag(time){
+  var pos=flagGeo.attributes.position;
+  for(var i=0;i<pos.count;i++){
+    var bx=flagBase[i*3],by=flagBase[i*3+1];
+    var u=bx/FLAG_W+0.5;              /* 0 hoist .. 1 fly */
+    var amp=Math.pow(u,1.35);
+    var wave=Math.sin(u*7.2-time*4.4+by*2.6)*0.068*amp
+      +Math.sin(u*13.5-time*6.8-by*4.2)*0.022*amp;
+    pos.setZ(i,wave);
+    pos.setY(i,by+Math.sin(u*5.1-time*3.9)*0.024*amp
+      -u*u*0.115);                    /* heavy droop: kain tua, setengah tiang */
+    pos.setX(i,bx-Math.abs(Math.sin(u*3.6-time*5.4))*0.020*amp);
+  }
+  pos.needsUpdate=true;
+  flagGeo.computeVertexNormals();
+}
+waveFlag(1.4);
+var flagMesh=new THREE.Mesh(flagGeo,
+  new THREE.MeshStandardMaterial({map:flagTex,transparent:true,
+    alphaTest:0.05,emissive:0xffffff,emissiveMap:flagTex,
+    emissiveIntensity:0.52,roughness:0.82,side:THREE.DoubleSide}));
+flagMesh.position.set(FLAG_X+0.035+FLAG_W/2,FLAG_CY,-0.085);
+flagMesh.castShadow=true;
+flagGroup.add(flagMesh);
+/* clips fastening the hoist corners to the pole */
+[FLAG_CY+FLAG_H/2-0.03,FLAG_CY-FLAG_H/2+0.03].forEach(function(cy){
+  var clip=new THREE.Mesh(new THREE.TorusGeometry(0.038,0.011,8,16),
+    std(0x8a8f96,0.35,0.8));
+  clip.position.set(FLAG_X+0.02,cy,-0.09);
+  clip.rotation.y=Math.PI/2;
+  flagGroup.add(clip);
+});
+/* sebelah kanan warkop, digeser lebih kanan lagi: pole
+   lands at world ~(2.67, 0, 2.31), front-right of the shop,
+   flag flying out to the right; clear of the coffee cart
+   (3.0, 0.7), Ucup (0.85, 2.85) and the right string-light
+   pole (3.6, 3.4). Scaled 0.85 (pole top ~3.6 m, sedikit
+   lebih tinggi) so the flag itself stays in the home frame
+   on phones instead of flying cropped above it. */
+flagGroup.position.set(1.99,0,2.19);
+flagGroup.rotation.y=-0.30;
+flagGroup.scale.setScalar(0.85);
+scene.add(flagGroup);
 /* Positioned like Jesse's Ramen's navigation signpost in its
    initial framing (measured on jesse-zhou.com, desktop):
    left of the shop, clearly in the foreground, overlapping
@@ -2157,8 +2596,8 @@ standingBanner.add(mastKnob);
    shop base because it stands closer to the camera, and the
    ABOUT / MENU / JOIN stack about as tall on screen as the
    shopfront itself. That last part is why the whole assembly
-   is scaled 1.3x (cloth 1.20 x 2.63 m, frame top 3.15 m,
-   mast sign top 5.75 m): unscaled, the stack would read much
+   is scaled 1.3x (cloth 1.20 x 2.63 m, frame top 3.15 m):
+   unscaled, the stack would read much
    shorter than the facade. Face turned toward the home
    camera, which now sits front-left of the warkop (see
    homeView). Grounded on the dirt, clear of the etalase
@@ -2215,26 +2654,187 @@ function cancelStandIntro(){
   if(!standPress)showStandHi(standHover);
 }
 
-/* Persib, OI and the Jason Ranti smile-bear, rearranged into
-   one tidy row across the middle of the counter front now that
-   the nav stickers have moved to the standing banner: equal
-   heights on a shared centreline, even gaps, slight natural
-   tilts, overlapping nothing else on the counter */
-function imageSticker(src,w,aspect,x,y,tilt){
-  var tex=stickerLoader.load(src);
+/* Persib, OI and the Jason Ranti smile-bear on the counter
+   front, pasted over the dense collage: Persib dead centre
+   (x=0) on the very top layer, OI on its left and the bear
+   on its right. The side two are deliberately NOT straight —
+   pasted at a slant, their cloth bent and corner-curled in
+   the geometry, and their print torn, scratched, faded and
+   taped in the texture, like stickers that have survived
+   years on a warkop counter. Persib stays clean and proud. */
+function wornImageTex(src,aspect,opts){
+  opts=opts||{};
+  var cw=640,ch=Math.round(640*aspect);
+  var c=document.createElement("canvas");c.width=cw;c.height=ch;
+  var g=c.getContext("2d");
+  var tex=new THREE.CanvasTexture(c);
   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  var img=new Image();
+  img.onload=function(){
+    var rnd=seedRand(opts.seed||7);
+    g.clearRect(0,0,cw,ch);
+    g.drawImage(img,0,0,cw,ch);
+    /* sun-fade wash + dirt, clipped to the sticker's own alpha */
+    g.globalCompositeOperation="source-atop";
+    if(opts.fade){
+      g.fillStyle="rgba(246,240,224,"+opts.fade+")";
+      g.fillRect(0,0,cw,ch);
+      var fg=g.createLinearGradient(0,0,cw,ch);
+      fg.addColorStop(0,"rgba(255,255,255,"+(opts.fade*0.9)+")");
+      fg.addColorStop(1,"rgba(255,255,255,0)");
+      g.fillStyle=fg;g.fillRect(0,0,cw,ch);
+    }
+    for(var i=0;i<220;i++){
+      g.fillStyle="rgba(60,44,24,"+(rnd()*0.20)+")";
+      g.fillRect(rnd()*cw,rnd()*ch,2.4,2.4);
+    }
+    for(var j=0;j<14;j++){
+      var sx=rnd()*cw,sy=rnd()*ch,sr=16+rnd()*70;
+      var sg=g.createRadialGradient(sx,sy,2,sx,sy,sr);
+      sg.addColorStop(0,"rgba(96,74,44,"+(0.06+rnd()*0.16)+")");
+      sg.addColorStop(1,"rgba(96,74,44,0)");
+      g.fillStyle=sg;g.beginPath();g.arc(sx,sy,sr,0,Math.PI*2);g.fill();
+    }
+    /* creases: a dark fold line with a pale highlight beside it */
+    (opts.creases||[]).forEach(function(cr){
+      g.strokeStyle="rgba(50,36,18,.28)";g.lineWidth=3;
+      g.beginPath();g.moveTo(cr[0]*cw,cr[1]*ch);
+      g.lineTo(cr[2]*cw,cr[3]*ch);g.stroke();
+      g.strokeStyle="rgba(255,252,240,.35)";g.lineWidth=2;
+      g.beginPath();g.moveTo(cr[0]*cw+4,cr[1]*ch+3);
+      g.lineTo(cr[2]*cw+4,cr[3]*ch+3);g.stroke();
+    });
+    g.globalCompositeOperation="source-over";
+    /* scratches and torn bites eaten out of the print */
+    g.globalCompositeOperation="destination-out";
+    g.lineCap="round";
+    for(var s=0;s<(opts.scratches||0);s++){
+      g.strokeStyle="rgba(0,0,0,.85)";g.lineWidth=1.6+rnd()*2.6;
+      var ax=rnd()*cw,ay=rnd()*ch;
+      g.beginPath();g.moveTo(ax,ay);
+      g.lineTo(ax+(rnd()-0.5)*170,ay+(rnd()-0.5)*70);g.stroke();
+    }
+    var tearPaths=[];
+    (opts.tears||[]).forEach(function(t){
+      var cx=t[0]*cw,cy=t[1]*ch,r=t[2]*cw,path=[];
+      g.beginPath();
+      for(var p=0;p<11;p++){
+        var ang=p/11*Math.PI*2,rr=r*(0.45+rnd()*0.75);
+        var px=cx+Math.cos(ang)*rr,py=cy+Math.sin(ang)*rr*0.82;
+        path.push([px,py]);
+        if(p===0)g.moveTo(px,py);else g.lineTo(px,py);
+      }
+      g.closePath();g.fill();
+      tearPaths.push(path);
+    });
+    g.globalCompositeOperation="source-over";
+    /* pale paper fibres clinging to each torn edge */
+    tearPaths.forEach(function(path){
+      g.strokeStyle="rgba(250,244,226,.85)";g.lineWidth=2.4;
+      g.lineJoin="round";g.beginPath();
+      path.forEach(function(pt,idx){
+        if(idx===0)g.moveTo(pt[0],pt[1]);else g.lineTo(pt[0],pt[1]);
+      });
+      g.closePath();g.stroke();
+      for(var f=0;f<path.length;f++){
+        if(rnd()<0.45)continue;
+        var hx=path[f][0],hy=path[f][1];
+        g.strokeStyle="rgba(250,244,226,"+(0.5+rnd()*0.45)+")";
+        g.lineWidth=1.3;
+        g.beginPath();g.moveTo(hx,hy);
+        g.lineTo(hx+(rnd()-0.5)*20,hy+(rnd()-0.5)*20);g.stroke();
+      }
+    });
+    /* a strip of yellowed tape holding one corner down */
+    if(opts.tape){
+      g.save();
+      g.translate(opts.tape[0]*cw,opts.tape[1]*ch);
+      g.rotate(opts.tape[2]);
+      g.fillStyle="rgba(232,216,178,.78)";
+      g.beginPath();
+      g.moveTo(-72,-22);g.lineTo(64,-26);g.lineTo(76,4);
+      g.lineTo(62,24);g.lineTo(-64,26);g.lineTo(-78,-2);
+      g.closePath();g.fill();
+      g.fillStyle="rgba(255,255,255,.32)";g.fillRect(-72,-24,140,11);
+      g.fillStyle="rgba(150,124,78,.25)";g.fillRect(-72,12,140,12);
+      g.restore();
+    }
+    tex.needsUpdate=true;
+  };
+  img.src=src;
+  return tex;
+}
+/* bent sticker geometry: a gentle wave across the face plus
+   corners that curl up off the counter, pulling in slightly
+   as real peeling vinyl does. curls: [u,v,strength] with
+   u/v in 0..1 across the sticker. */
+function bentStickerGeo(w,h,wave,curls){
+  var geo=new THREE.PlaneGeometry(w,h,18,14);
+  var pos=geo.attributes.position;
+  for(var i=0;i<pos.count;i++){
+    var px=pos.getX(i),py=pos.getY(i);
+    var u=px/w+0.5,v=py/h+0.5;
+    var z=Math.sin(u*Math.PI*2.2+v*1.7)*wave
+      +Math.sin(v*Math.PI*1.6-u*1.2)*wave*0.6;
+    var pullX=0,pullY=0;
+    (curls||[]).forEach(function(cu){
+      var du=u-cu[0],dv=v-cu[1];
+      var d=Math.sqrt(du*du+dv*dv);
+      var lift=Math.pow(Math.max(0,1-d/0.52),2)*cu[2];
+      z+=lift;
+      pullX-=du*lift*0.55;pullY-=dv*lift*0.55;
+    });
+    pos.setXYZ(i,px+pullX*w,py+pullY*h,z);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+function imageSticker(src,w,aspect,x,y,tilt,opts){
+  opts=opts||{};
+  var tex=wornImageTex(src,aspect,opts);
   var mat=new THREE.MeshStandardMaterial({map:tex,transparent:true,
     alphaTest:0.03,depthWrite:false,roughness:0.55,
-    emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.42});
-  var m=new THREE.Mesh(new THREE.PlaneGeometry(w,w*aspect),mat);
+    emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.42,
+    side:THREE.DoubleSide});
+  var m=new THREE.Mesh(bentStickerGeo(w,w*aspect,opts.wave||0.004,
+    opts.curls),mat);
   var xy=clampSticker(m,x,y,tilt,COUNTER_BOUNDS);
-  m.position.set(xy[0],xy[1],1.352);m.rotation.z=tilt;m.renderOrder=23;
+  var layerZ=opts.z||1.362,order=opts.order||26;
+  /* soft drop shadow so the hero sticker reads pasted ON TOP
+     of the collage underneath it */
+  var shadow=new THREE.Mesh(new THREE.PlaneGeometry(w*1.22,w*aspect*1.22),
+    new THREE.MeshBasicMaterial({map:softDot,color:0x000000,
+      transparent:true,opacity:0.38,depthWrite:false}));
+  shadow.position.set(xy[0]+0.022,xy[1]-0.028,layerZ-0.005);
+  shadow.rotation.z=tilt;shadow.renderOrder=order-1;
+  scene.add(shadow);
+  m.position.set(xy[0],xy[1],layerZ);m.rotation.z=tilt;
+  m.renderOrder=order;
   scene.add(m);
   return m;
 }
-imageSticker("assets/sticker-persib.png",0.36,761/582,-0.84,0.64,-0.03);
-imageSticker("assets/sticker-oi.png",0.42,421/411,-0.32,0.64,0.02);
-imageSticker("assets/sticker-bear.png",0.44,344/366,0.22,0.64,-0.02);
+/* OI, kiri: miring, sudut bawah-kiri mengelupas, sobek di
+   beberapa sisi, pudar, ditempel lakban di atas */
+imageSticker("assets/sticker-oi.png",0.56,421/411,-0.57,0.60,-0.17,{
+  seed:31,fade:0.16,scratches:9,wave:0.010,
+  curls:[[0,0,0.060],[1,1,0.022],[0,1,0.014]],
+  tears:[[0.02,0.96,0.15],[0.0,0.45,0.09],[0.55,0.0,0.08],[0.98,0.72,0.07]],
+  creases:[[0.08,0.86,0.72,0.18],[0.30,1.0,0.88,0.42]],
+  tape:[0.30,0.06,-0.42]});
+/* Jason Ranti smile-bear, kanan: miring ke arah sebaliknya,
+   telinga kanan atas mengelupas dan sobek, lakban di bawah */
+imageSticker("assets/sticker-bear.png",0.58,344/366,0.57,0.60,0.15,{
+  seed:47,fade:0.10,scratches:7,wave:0.011,
+  curls:[[1,1,0.064],[0,0,0.026],[1,0,0.016]],
+  tears:[[0.97,0.05,0.13],[1.0,0.55,0.08],[0.18,0.99,0.08],[0.72,0.0,0.07]],
+  creases:[[0.16,0.14,0.84,0.78],[0.05,0.55,0.62,0.98]],
+  tape:[0.68,0.95,0.38]});
+/* Persib, tepat di tengah, lapisan paling atas di atas
+   stiker-stiker lain, hampir lurus dan bersih */
+imageSticker("assets/sticker-persib.png",0.54,761/582,0,0.62,-0.025,{
+  seed:53,fade:0.03,scratches:0,wave:0.004,
+  curls:[[0,0,0.012],[1,0,0.010]],
+  z:1.380,order:30});
 
 /* the Panturas calendar poster, taped INSIDE the warkop on the
    left interior wall, right beside the inner door (sebelah kiri
@@ -2332,6 +2932,1166 @@ WALL_STICKERS.forEach(function(w,i){
       {variant:w[10]}),w[3]);
   pasteOnWall(mesh,w[0],w[1],w[2],w[4],1+(i%4));
 });
+
+/* ---------- lapisan stiker paling belakang ----------
+   Dipadatkan lagi di dinding kiri, kanan dan belakang,
+   lapisannya di PALING BELAKANG (renderOrder 7-8, di bawah
+   collage lama, panel About/Menu/Join, banner Harmoko dan
+   stiker TikTok/GitHub) jadi ujung-ujungnya menyembul dari
+   balik stiker lain kayak tempelan bertahun-tahun.
+   Variannya mengikuti 3 referensi Mondo:
+   1. die-cut ilustrasi lokal di latar biru (Metro Mini,
+      angkot, pecel lele, jamu gendong, tumpeng, bonceng
+      tiga, tukang parkir, becak sayur, LOKAL kuning),
+   2. logo divisi kampus retro warna-warni (BPI, BIRO MOI,
+      KOMINFO, ADVOKESMA, HUMAS, MSDM, Ekraf, Medkraf),
+   3. retro merah-biru-kuning (JASA SEDOT KARIR MAMPET,
+      SUGUHAN TERSAJI pun RESIGN JADI, HAUS JABATAN,
+      LEMBUR pangkal KAYA?, BUDAK KORPORAT VERIFIED).
+   Digambar ulang flat di canvas, bukan crop foto referensi. */
+function rTxt(g,s,x,y,px,color,align,italic){
+  g.save();g.fillStyle=color;g.textAlign=align||"center";
+  g.textBaseline="middle";
+  g.font=(italic?"italic ":"")+"800 "+px+
+    "px 'Bricolage Grotesque',Arial,sans-serif";
+  g.fillText(s,x,y);g.restore();
+}
+function rSpark(g,x,y,r,color){
+  g.save();g.fillStyle=color;g.beginPath();
+  g.moveTo(x,y-r);g.quadraticCurveTo(x,y,x+r,y);
+  g.quadraticCurveTo(x,y,x,y+r);g.quadraticCurveTo(x,y,x-r,y);
+  g.quadraticCurveTo(x,y,x,y-r);g.fill();g.restore();
+}
+function rPill(g,x,y,w,h,s,bg,fg,px){
+  g.save();g.fillStyle=bg;roundRect(g,x-w/2,y-h/2,w,h,h/2);g.fill();
+  g.restore();rTxt(g,s,x,y+1,px||28,fg);
+}
+function rWheel(g,x,y,r){
+  g.save();
+  g.fillStyle="#1c1c22";g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  g.fillStyle="#ffc61a";g.beginPath();g.arc(x,y,r*0.55,0,7);g.fill();
+  g.fillStyle="#1c1c22";g.beginPath();g.arc(x,y,r*0.2,0,7);g.fill();
+  g.restore();
+}
+function rHead(g,x,y,r,skin,hair){
+  g.save();
+  g.fillStyle=skin||"#f2c49b";g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  g.fillStyle=hair||"#241a12";g.beginPath();
+  g.arc(x,y-r*0.18,r*1.02,Math.PI*1.02,Math.PI*1.98);g.fill();
+  g.fillRect(x-r*1.02,y-r*0.34,r*2.04,r*0.3);
+  g.fillStyle="#241a12";
+  g.beginPath();g.arc(x-r*0.36,y+r*0.08,r*0.1,0,7);g.fill();
+  g.beginPath();g.arc(x+r*0.36,y+r*0.08,r*0.1,0,7);g.fill();
+  g.strokeStyle="#241a12";g.lineWidth=Math.max(2,r*0.09);
+  g.lineCap="round";g.beginPath();
+  g.arc(x,y+r*0.28,r*0.42,Math.PI*0.15,Math.PI*0.85);g.stroke();
+  g.restore();
+}
+function rCat(g,x,y,r,color){
+  g.save();g.fillStyle=color||"#f59e0b";
+  g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  [[-0.72,-0.62],[0.72,-0.62]].forEach(function(e){
+    g.beginPath();g.moveTo(x+e[0]*r-r*0.34,y+e[1]*r+r*0.3);
+    g.lineTo(x+e[0]*r,y+e[1]*r-r*0.55);
+    g.lineTo(x+e[0]*r+r*0.4,y+e[1]*r+r*0.34);g.closePath();g.fill();
+  });
+  g.fillStyle="#241a12";
+  g.beginPath();g.arc(x-r*0.36,y,r*0.11,0,7);g.fill();
+  g.beginPath();g.arc(x+r*0.36,y,r*0.11,0,7);g.fill();
+  g.restore();
+}
+function rFish(g,x,y,s,color){
+  g.save();g.translate(x,y);g.fillStyle=color;
+  g.beginPath();g.ellipse(0,0,s,s*0.42,0,0,7);g.fill();
+  g.beginPath();g.moveTo(-s*0.9,0);g.lineTo(-s*1.5,-s*0.55);
+  g.lineTo(-s*1.5,s*0.55);g.closePath();g.fill();
+  g.fillStyle="#f6efdd";g.beginPath();
+  g.arc(s*0.55,-s*0.1,s*0.13,0,7);g.fill();
+  g.restore();
+}
+var REF_BG={bus:"#2456c8",angkot:"#2456c8",pecel:"#2456c8",
+  jamu:"#2456c8",tumpeng:"#2456c8",motor:"#2456c8",
+  parkir:"#2456c8",becak:"#2456c8",lokaltext:"#2456c8",
+  bpi:"#1e6b3a",moi:"#7a5fb0",kominfo:"#173a2e",
+  advokesma:"#1e5c3a",humas:"#b83a2a",msdm:"#14161c",
+  ekraf:"#2e7d46",medkraf:"#f0e6cf",
+  karir:"#f6efdd",suguhan:"#f6efdd",haus:"#f6efdd",
+  lembur:"#d92b20",budak:"#f6efdd"};
+var REF_SIZE={jamu:[420,440],tumpeng:[440,420],parkir:[420,440],
+  lembur:[512,250],budak:[512,240],lokaltext:[512,300],
+  bpi:[512,300],moi:[512,300],kominfo:[512,300],
+  advokesma:[512,290],humas:[512,300],msdm:[512,300],
+  ekraf:[512,300],medkraf:[512,300]};
+var REF_DIV={
+  bpi:{top:"",main:"BPI",px:118,fg:"#2f7fe0",stroke:"#ffd23f",
+    sub:"Badan Pengurus Internal",subBg:"#c9532a",icon:"house"},
+  moi:{top:"BIRO",topFg:"#7fe3d0",main:"MOI",px:112,fg:"#ff8fc7",
+    sub:"Manajemen Organisasi Internal",subBg:"#4a3577",icon:"spark"},
+  kominfo:{top:"Biro",topFg:"#ffb454",topItalic:true,main:"KOMINFO",
+    px:82,fg:"#f06423",sub:"Komunikasi Informasi",subBg:"#0e241b",
+    icon:"camera"},
+  advokesma:{top:"DIVISI",topFg:"#f6efdd",main:"ADVOKESMA",px:68,
+    fg:"#f06423",sub:"Advokasi dan Kesejahteraan Mahasiswa",
+    subBg:"#123d26",icon:"wings"},
+  humas:{top:"Divisi",topFg:"#f6efdd",topItalic:true,main:"HUMAS",
+    px:104,fg:"#f6efdd",sub:"Hubungan Masyarakat",subBg:"#7e2418",
+    icon:"phone"},
+  msdm:{top:"DIVISI",topFg:"#14161c",topBg:"#f06423",main:"MSDM",
+    px:112,fg:"#2f7fe0",stroke:"#ffd23f",
+    sub:"Manajemen Sumber Daya Mahasiswa",subBg:"#26272e",icon:"star"},
+  ekraf:{top:"DIVISI",topFg:"#f6efdd",topBg:"#c93a72",main:"Ekraf",
+    px:108,fg:"#2f7fe0",italic:true,sub:"EKONOMI KREATIF",
+    subBg:"#1c4d2c",icon:"rose"},
+  medkraf:{top:"DIVISI",topFg:"#f6efdd",topBg:"#b83a2a",
+    main:"Medkraf",px:92,fg:"#2e7d46",sub:"Media dan Kreatif",
+    subBg:"#d9c9a3",subFg:"#5a4632",icon:"film"}
+};
+function refDrawDiv(g,kind,W,H){
+  var d=REF_DIV[kind];
+  if(d.icon==="house"){
+    g.save();g.fillStyle="#123d26";
+    g.beginPath();g.moveTo(-52,-H/2+58);g.lineTo(0,-H/2+8);
+    g.lineTo(52,-H/2+58);g.closePath();g.fill();g.restore();
+  }else if(d.icon==="wings"){
+    [-1,1].forEach(function(s){
+      g.save();g.translate(s*(W/2-52),-8);g.scale(s,1);
+      g.fillStyle="#f6efdd";
+      for(var i=0;i<3;i++){
+        g.beginPath();g.ellipse(16+i*13,-16+i*17,30-i*4,10,
+          -0.5+i*0.22,0,7);g.fill();
+      }
+      g.restore();
+    });
+  }else if(d.icon==="rose"){
+    [[-W/2+54,34],[W/2-54,34],[-W/2+72,-44],[W/2-72,-44]]
+    .forEach(function(p){
+      g.save();g.fillStyle="#ff8fc7";
+      g.beginPath();g.arc(p[0],p[1],21,0,7);g.fill();
+      g.fillStyle="#c93a72";g.beginPath();
+      g.arc(p[0],p[1],12,0,7);g.fill();
+      g.fillStyle="#ff8fc7";g.beginPath();
+      g.arc(p[0],p[1],5.5,0,7);g.fill();g.restore();
+    });
+  }else if(d.icon==="camera"){
+    g.save();g.translate(W/2-76,-H/2+52);g.rotate(0.08);
+    g.fillStyle="#f06423";roundRect(g,-34,-22,68,46,9);g.fill();
+    g.fillStyle="#f6efdd";g.beginPath();g.arc(0,1,15,0,7);g.fill();
+    g.fillStyle="#173a2e";g.beginPath();g.arc(0,1,8,0,7);g.fill();
+    g.restore();
+    g.save();g.translate(-W/2+76,-H/2+52);g.rotate(-0.06);
+    g.fillStyle="#ffb454";roundRect(g,-36,-24,72,48,6);g.fill();
+    g.fillStyle="#173a2e";roundRect(g,-28,-16,56,32,4);g.fill();
+    g.restore();
+  }else if(d.icon==="phone"){
+    [-1,1].forEach(function(s){
+      g.save();g.translate(s*(W/2-72),-H/2+54);g.rotate(s*0.16);
+      g.strokeStyle="#f6efdd";g.lineWidth=13;g.lineCap="round";
+      g.beginPath();g.arc(0,4,30,Math.PI*1.12,Math.PI*1.88);g.stroke();
+      g.fillStyle="#f6efdd";
+      roundRect(g,-42,-16,20,30,8);g.fill();
+      roundRect(g,22,-16,20,30,8);g.fill();
+      g.restore();
+    });
+  }else if(d.icon==="film"){
+    g.save();g.translate(W/2-74,-H/2+54);g.rotate(0.07);
+    g.fillStyle="#f06423";roundRect(g,-36,-26,72,52,9);g.fill();
+    g.fillStyle="#f0e6cf";
+    [-20,0,20].forEach(function(x){
+      roundRect(g,x-6,-19,12,12,3);g.fill();
+      roundRect(g,x-6,7,12,12,3);g.fill();
+    });
+    g.restore();
+    g.save();g.translate(-W/2+66,42);g.rotate(0.7);
+    g.fillStyle="#f06423";g.fillRect(-9,-52,18,82);
+    g.fillStyle="#f2c49b";g.beginPath();
+    g.moveTo(-9,30);g.lineTo(9,30);g.lineTo(0,56);
+    g.closePath();g.fill();g.restore();
+  }else if(d.icon==="star"||d.icon==="spark"){
+    rSpark(g,-W/2+52,-H/2+52,22,"#ffd23f");
+    rSpark(g,W/2-52,26,17,"#7fe3d0");
+    rSpark(g,W/2-70,-H/2+44,13,"#ff8fc7");
+  }
+  if(d.top){
+    if(d.topBg)rPill(g,0,-H/2+40,150,44,d.top,d.topBg,d.topFg,30);
+    else rTxt(g,d.top,0,-H/2+40,40,d.topFg||"#f6efdd",
+      "center",d.topItalic);
+  }
+  g.save();g.textAlign="center";g.textBaseline="middle";
+  g.font=(d.italic?"italic ":"")+"800 "+d.px+
+    "px 'Bricolage Grotesque',Arial,sans-serif";
+  if(d.stroke){
+    g.strokeStyle=d.stroke;g.lineWidth=13;g.lineJoin="round";
+    g.strokeText(d.main,0,d.top?8:0);
+  }
+  g.fillStyle=d.fg;g.fillText(d.main,0,d.top?8:0);g.restore();
+  rPill(g,0,H/2-38,Math.min(W-56,34+d.sub.length*13.5),42,
+    d.sub,d.subBg,d.subFg||"#f6efdd",d.sub.length>26?23:27);
+}
+function refDrawLokal(g,kind,W,H){
+  var top=-H/2,bot=H/2;
+  if(kind==="bus"||kind==="angkot"){
+    var bus=kind==="bus",bw=W-64,bh=H-118,by=top+30;
+    g.save();
+    g.fillStyle=bus?"#f06423":"#bfe3f2";
+    roundRect(g,-bw/2,by,bw,bh,26);g.fill();
+    g.fillStyle="#1d4fa3";
+    roundRect(g,-bw/2,by+bh*0.52,bw,bh*0.48,22);g.fill();
+    g.fillRect(-bw/2,by+bh*0.52,bw,20);
+    /* jendela + penumpang */
+    var wins=bus?4:3;
+    for(var i=0;i<wins;i++){
+      var wx=-bw/2+26+i*((bw-150)/wins),ww=(bw-150)/wins-14;
+      g.fillStyle="#dff2fb";roundRect(g,wx,by+18,ww,58,10);g.fill();
+      if(i===1)rCat(g,wx+ww/2,by+52,19);
+      else rHead(g,wx+ww/2,by+54,17,
+        i%2?"#c98a5a":"#f2c49b",i%2?"#3a2a1a":"#14161c");
+    }
+    /* kaca depan + sopir */
+    g.fillStyle="#dff2fb";
+    roundRect(g,bw/2-104,by+16,82,74,12);g.fill();
+    rHead(g,bw/2-63,by+58,19,"#f2c49b","#1d4fa3");
+    g.fillStyle="#ffc61a";g.beginPath();
+    g.arc(bw/2-24,by+bh*0.66,11,0,7);g.fill();
+    g.restore();
+    rWheel(g,-bw/2+82,by+bh-4,30);rWheel(g,bw/2-92,by+bh-4,30);
+    if(bus){
+      rTxt(g,"Metro Mini",-52,by+bh*0.76,44,"#ffd23f","center",true);
+      rPill(g,bw/2-63,by-4,104,34,"SOPAN","#14161c","#ffd23f",24);
+    }else{
+      rTxt(g,"ANGKOT",-52,by+bh*0.76,46,"#ffffff");
+      rPill(g,0,bot-30,300,42,"PASAR - TERMINAL","#ffc61a",
+        "#173a6e",27);
+    }
+    if(bus)rPill(g,0,bot-30,270,42,"jurusan pasar","#ffc61a",
+      "#173a6e",27);
+  }else if(kind==="pecel"){
+    g.save();
+    g.fillStyle="#f06423";g.beginPath();
+    g.moveTo(-W/2+26,top+96);g.lineTo(-W/2+70,top+30);
+    g.lineTo(W/2-70,top+30);g.lineTo(W/2-26,top+96);
+    g.closePath();g.fill();
+    g.fillStyle="#d94f16";g.fillRect(-W/2+26,top+84,W-52,14);
+    g.strokeStyle="#6b4a2c";g.lineWidth=9;g.lineCap="round";
+    [-W/2+52,W/2-52].forEach(function(x){
+      g.beginPath();g.moveTo(x,top+96);g.lineTo(x,bot-58);g.stroke();
+    });
+    g.fillStyle="#f6efdd";roundRect(g,-W/2+64,top+104,W-128,92,8);
+    g.fill();
+    g.restore();
+    rCat(g,86,top+52,17);
+    rTxt(g,"PECEL LELE",0,top+134,52,"#d92b20");
+    rFish(g,-118,top+176,26,"#2e7d46");
+    rFish(g,0,top+176,26,"#f06423");
+    rFish(g,118,top+176,26,"#1d4fa3");
+    [-120,0,120].forEach(function(x){
+      g.save();g.fillStyle="#2456c8";
+      roundRect(g,x-30,bot-66,60,16,6);g.fill();
+      g.fillRect(x-24,bot-50,10,26);g.fillRect(x+14,bot-50,10,26);
+      g.restore();
+    });
+  }else if(kind==="jamu"){
+    /* botol-botol jamu di atas bakul */
+    var cols=["#c93a3a","#f59e0b","#2e7d46","#7a4a21","#c93a72"];
+    cols.forEach(function(c,i){
+      var x=-104+i*52;
+      g.save();g.fillStyle=c;
+      roundRect(g,x-19,top+58-(i%2)*22,38,86+(i%2)*22,11);g.fill();
+      g.fillStyle="#f6efdd";roundRect(g,x-13,top+96-(i%2)*22,26,30,5);
+      g.fill();g.fillStyle="#6b4a2c";g.fillRect(x-9,top+42-(i%2)*22,18,18);
+      g.restore();
+    });
+    g.save();
+    g.fillStyle="#b9824e";g.beginPath();
+    g.moveTo(-138,top+148);g.lineTo(138,top+148);
+    g.lineTo(104,bot-104);g.lineTo(-104,bot-104);
+    g.closePath();g.fill();
+    g.strokeStyle="rgba(90,58,28,.65)";g.lineWidth=5;
+    for(var r2=0;r2<5;r2++){
+      var yy=top+168+r2*30;
+      g.beginPath();g.moveTo(-132+r2*7,yy);g.lineTo(132-r2*7,yy);
+      g.stroke();
+    }
+    for(var c2=-3;c2<=3;c2++){
+      g.beginPath();g.moveTo(c2*38,top+150);
+      g.lineTo(c2*29,bot-106);g.stroke();
+    }
+    g.fillStyle="#8a5a30";roundRect(g,-146,top+136,292,24,10);g.fill();
+    g.restore();
+    rCat(g,128,bot-128,20);
+    rTxt(g,"JAMU",0,bot-66,58,"#ffd23f");
+    rTxt(g,"GENDONG",0,bot-24,40,"#ffffff");
+  }else if(kind==="tumpeng"){
+    g.save();
+    g.fillStyle="#2e7d46";g.beginPath();
+    g.ellipse(0,bot-118,W/2-34,54,0,0,7);g.fill();
+    g.fillStyle="#f6efdd";g.beginPath();
+    g.ellipse(0,bot-126,W/2-58,44,0,0,7);g.fill();
+    g.fillStyle="#ffc61a";g.beginPath();
+    g.moveTo(0,top+34);g.lineTo(104,bot-128);g.lineTo(-104,bot-128);
+    g.closePath();g.fill();
+    g.fillStyle="#f59e0b";g.beginPath();
+    g.moveTo(0,top+34);g.lineTo(104,bot-128);g.lineTo(16,bot-128);
+    g.closePath();g.fill();
+    var dish=["#c93a3a","#2e7d46","#8a5a30","#f06423","#7a4a21",
+      "#c93a72"];
+    dish.forEach(function(c,i){
+      var a=Math.PI*(0.12+i*0.152);
+      g.fillStyle=c;g.beginPath();
+      g.arc(Math.cos(a)*(W/2-92),bot-126+Math.sin(a)*34,21,0,7);
+      g.fill();
+    });
+    g.restore();
+    rSpark(g,-W/2+56,top+64,17,"#ffd23f");
+    rSpark(g,W/2-56,top+88,13,"#ffffff");
+    rTxt(g,"TUMPENG",0,bot-42,56,"#ffd23f");
+  }else if(kind==="motor"){
+    g.save();
+    g.strokeStyle="#14161c";g.lineWidth=15;g.lineCap="round";
+    g.beginPath();g.moveTo(-148,bot-92);g.lineTo(-38,bot-128);
+    g.lineTo(74,bot-122);g.lineTo(150,bot-92);g.stroke();
+    g.fillStyle="#1d4fa3";g.beginPath();
+    g.moveTo(-70,bot-104);g.quadraticCurveTo(10,bot-150,86,bot-116);
+    g.quadraticCurveTo(30,bot-82,-46,bot-84);g.closePath();g.fill();
+    g.fillStyle="#14161c";roundRect(g,-128,bot-152,150,20,10);g.fill();
+    g.strokeStyle="#14161c";g.lineWidth=10;
+    g.beginPath();g.moveTo(128,bot-96);g.lineTo(158,bot-168);
+    g.lineTo(188,bot-158);g.stroke();
+    g.restore();
+    rWheel(g,-152,bot-84,36);rWheel(g,152,bot-84,36);
+    /* bonceng tiga: tiga badan, tiga kepala */
+    [[-104,"#ff8fc7","#f2c49b"],[-16,"#f6efdd","#c98a5a"],
+     [76,"#35d0e6","#f2c49b"]].forEach(function(p,i){
+      g.save();g.fillStyle=p[1];
+      roundRect(g,p[0]-30,top+96,60,86,20);g.fill();g.restore();
+      rHead(g,p[0],top+66,27,p[2],i===1?"#14161c":"#3a2a1a");
+    });
+    rTxt(g,"BONCENG TIGA",0,bot-28,50,"#ffd23f");
+  }else if(kind==="parkir"){
+    g.save();
+    g.strokeStyle="#d8d8e0";g.lineWidth=11;g.lineCap="round";
+    g.beginPath();g.moveTo(-92,top+128);g.lineTo(-92,bot-96);g.stroke();
+    g.fillStyle="#1d4fa3";roundRect(g,-156,top+26,128,128,16);g.fill();
+    g.strokeStyle="#ffffff";g.lineWidth=6;
+    roundRect(g,-144,top+38,104,104,11);g.stroke();
+    g.restore();
+    rTxt(g,"P",-92,top+94,96,"#ffffff");
+    /* tukang parkir: rompi oranye + topi */
+    g.save();g.fillStyle="#f06423";
+    roundRect(g,44,top+150,104,128,24);g.fill();
+    g.fillStyle="#ffd23f";g.fillRect(44,top+196,104,17);
+    g.fillRect(44,top+232,104,17);
+    g.strokeStyle="#f2c49b";g.lineWidth=17;g.lineCap="round";
+    g.beginPath();g.moveTo(140,top+176);g.lineTo(188,top+118);
+    g.stroke();
+    g.restore();
+    rHead(g,96,top+112,34,"#c98a5a","#14161c");
+    g.save();g.fillStyle="#d92b20";
+    g.beginPath();g.arc(96,top+100,36,Math.PI,0);g.fill();
+    g.fillRect(96,top+94,58,11);g.restore();
+    rTxt(g,"PARKIR",0,bot-62,56,"#ffd23f");
+    rTxt(g,"GRATIS",0,bot-22,40,"#ffffff");
+  }else if(kind==="becak"){
+    g.save();
+    g.fillStyle="#2e7d46";g.beginPath();
+    g.arc(-58,top+118,104,Math.PI,0);g.closePath();g.fill();
+    g.fillStyle="#f06423";roundRect(g,-176,top+112,238,96,16);g.fill();
+    g.fillStyle="#b83a2a";roundRect(g,-176,top+160,238,48,14);g.fill();
+    var veg=["#2e7d46","#f59e0b","#c93a72","#7ac74f","#f06423"];
+    veg.forEach(function(c,i){
+      g.fillStyle=c;g.beginPath();
+      g.arc(-142+i*44,top+104-(i%2)*16,24,0,7);g.fill();
+    });
+    g.strokeStyle="#14161c";g.lineWidth=11;g.lineCap="round";
+    g.beginPath();g.moveTo(58,top+176);g.lineTo(150,bot-96);
+    g.stroke();
+    g.restore();
+    rHead(g,132,top+92,27,"#c98a5a","#14161c");
+    g.save();g.fillStyle="#ffc61a";
+    roundRect(g,100,top+120,64,76,18);g.fill();g.restore();
+    rWheel(g,-116,bot-88,44);rWheel(g,158,bot-84,32);
+    rPill(g,-58,bot-30,190,40,"B 1234 K","#14161c","#ffd23f",27);
+    rTxt(g,"BECAK SAYUR",86,bot-30,42,"#ffd23f");
+  }else if(kind==="lokaltext"){
+    g.save();g.translate(0,-16);g.rotate(-0.03);
+    g.textAlign="center";g.textBaseline="middle";
+    g.font="800 118px 'Bricolage Grotesque',Arial,sans-serif";
+    g.strokeStyle="#f06423";g.lineWidth=22;g.lineJoin="round";
+    g.strokeText("LOKAL",0,0);
+    g.fillStyle="#ffd23f";g.fillText("LOKAL",0,0);
+    g.restore();
+    rSpark(g,-W/2+48,top+52,18,"#ffffff");
+    rSpark(g,W/2-48,bot-86,15,"#ffd23f");
+    rPill(g,0,bot-42,286,46,"asli Indonesia","#d92b20","#ffffff",30);
+  }
+}
+function refDrawSatire(g,kind,W,H){
+  var top=-H/2,bot=H/2;
+  if(kind==="karir"){
+    rTxt(g,"JASA SEDOT",0,top+46,64,"#1d4fa3");
+    /* pipa kuning + plunger */
+    g.save();g.strokeStyle="#ffc61a";g.lineWidth=30;
+    g.lineCap="round";g.lineJoin="round";
+    g.beginPath();g.moveTo(-30,top+118);g.lineTo(96,top+118);
+    g.quadraticCurveTo(150,top+118,150,top+168);
+    g.lineTo(150,top+196);g.stroke();
+    g.strokeStyle="#1d4fa3";g.lineWidth=5;
+    g.beginPath();g.moveTo(-30,top+104);g.lineTo(96,top+104);
+    g.quadraticCurveTo(164,top+104,164,top+168);g.stroke();
+    g.strokeStyle="#8a5a30";g.lineWidth=11;
+    g.beginPath();g.moveTo(-128,top+96);g.lineTo(-92,top+150);
+    g.stroke();
+    g.fillStyle="#d92b20";g.beginPath();
+    g.moveTo(-122,top+146);g.lineTo(-58,top+146);
+    g.lineTo(-74,top+186);g.lineTo(-106,top+186);
+    g.closePath();g.fill();
+    g.restore();
+    rSpark(g,-168,top+104,15,"#d92b20");
+    rPill(g,-16,top+196,190,38,"hubungi warkop","#ffc61a",
+      "#173a6e",24);
+    rTxt(g,"KARIR MAMPET",0,bot-42,62,"#1d4fa3");
+  }else if(kind==="suguhan"){
+    rTxt(g,"SUGUHAN TERSAJI",0,top+44,54,"#d92b20");
+    g.save();g.fillStyle="#ffc61a";
+    roundRect(g,-W/2+52,top+82,W-104,116,12);g.fill();
+    g.strokeStyle="#1d4fa3";g.lineWidth=6;
+    roundRect(g,-W/2+52,top+82,W-104,116,12);g.stroke();
+    /* donat */
+    g.fillStyle="#f6efdd";g.beginPath();g.arc(-104,top+140,47,0,7);
+    g.fill();g.fillStyle="#ffc61a";g.beginPath();
+    g.arc(-104,top+140,17,0,7);g.fill();
+    g.fillStyle="#1d4fa3";
+    [[-128,118],[-84,112],[-140,152],[-70,158],[-104,176]]
+    .forEach(function(p){
+      g.beginPath();g.arc(p[0],top+p[1],6,0,7);g.fill();
+    });
+    /* pizza */
+    g.fillStyle="#f2c49b";g.beginPath();
+    g.moveTo(28,top+104);g.lineTo(168,top+118);g.lineTo(66,top+190);
+    g.closePath();g.fill();
+    g.strokeStyle="#d94f16";g.lineWidth=15;g.lineCap="round";
+    g.beginPath();g.moveTo(30,top+102);g.lineTo(170,top+116);
+    g.stroke();
+    g.fillStyle="#1d4fa3";
+    [[78,128],[118,134],[76,158]].forEach(function(p){
+      g.beginPath();g.arc(p[0],top+p[1],10,0,7);g.fill();
+    });
+    g.restore();
+    rSpark(g,178,top+96,14,"#d92b20");
+    rTxt(g,"RESIGN",-104,bot-42,60,"#d92b20");
+    rPill(g,44,bot-40,86,42,"pun","#1d4fa3","#ffffff",30);
+    rTxt(g,"JADI",148,bot-42,60,"#d92b20");
+  }else if(kind==="haus"){
+    rTxt(g,"HAUS",-66,top+46,72,"#d92b20");
+    rPill(g,128,top+48,128,42,"sejak 2024","#f6efdd","#d92b20",25);
+    g.save();g.fillStyle="#ffc61a";
+    roundRect(g,-W/2+52,top+92,W-104,112,12);g.fill();
+    g.strokeStyle="#1d4fa3";g.lineWidth=6;
+    roundRect(g,-W/2+52,top+92,W-104,112,12);g.stroke();
+    /* gelas miring + kepala profil */
+    g.strokeStyle="#1d4fa3";g.lineWidth=8;g.lineCap="round";
+    g.beginPath();g.moveTo(-148,top+128);g.lineTo(-104,top+112);
+    g.lineTo(-96,top+150);g.lineTo(-140,top+162);
+    g.closePath();g.stroke();
+    g.beginPath();g.moveTo(-122,top+156);g.lineTo(-112,top+184);
+    g.stroke();
+    g.fillStyle="#1d4fa3";g.beginPath();
+    g.arc(58,top+138,42,0,7);g.fill();
+    g.fillStyle="#f6efdd";g.beginPath();
+    g.arc(72,top+146,34,0,7);g.fill();
+    g.fillStyle="#1d4fa3";g.beginPath();
+    g.arc(84,top+140,5,0,7);g.fill();
+    g.beginPath();g.moveTo(104,top+152);g.lineTo(122,top+160);
+    g.lineTo(104,top+166);g.closePath();g.fill();
+    g.fillStyle="#1d4fa3";roundRect(g,-6,top+176,150,28,10);g.fill();
+    g.restore();
+    rTxt(g,"JABATAN",0,bot-40,66,"#d92b20");
+  }else if(kind==="lembur"){
+    g.save();g.translate(-72,-34);g.rotate(-0.05);
+    rTxt(g,"LEMBUR",0,0,76,"#ffc61a");g.restore();
+    /* jam dinding */
+    g.save();g.fillStyle="#f6efdd";g.beginPath();
+    g.arc(142,-52,40,0,7);g.fill();
+    g.strokeStyle="#173a6e";g.lineWidth=7;g.lineCap="round";
+    g.beginPath();g.moveTo(142,-52);g.lineTo(142,-80);g.stroke();
+    g.beginPath();g.moveTo(142,-52);g.lineTo(164,-40);g.stroke();
+    g.restore();
+    rSpark(g,-196,-78,15,"#ffffff");
+    rPill(g,-128,52,168,48,"pangkal","#1d4fa3","#ffffff",32);
+    rTxt(g,"KAYA?",92,52,80,"#ffc61a");
+  }else if(kind==="budak"){
+    g.save();g.strokeStyle="#ffc61a";g.lineWidth=10;
+    roundRect(g,-W/2+18,top+18,W-36,H-36,26);g.stroke();g.restore();
+    rTxt(g,"BUDAK",-92,top+58,62,"#1d4fa3");
+    rTxt(g,"KORPORAT",-92,top+116,54,"#1d4fa3");
+    rTxt(g,"VERIFIED",-92,bot-46,54,"#1d4fa3");
+    /* segel verified */
+    g.save();g.translate(142,0);g.fillStyle="#d92b20";
+    g.beginPath();
+    for(var i=0;i<16;i++){
+      var a=i/16*Math.PI*2,r=i%2?58:68;
+      var x=Math.cos(a)*r,y=Math.sin(a)*r;
+      if(i===0)g.moveTo(x,y);else g.lineTo(x,y);
+    }
+    g.closePath();g.fill();
+    g.strokeStyle="#ffffff";g.lineWidth=15;g.lineCap="round";
+    g.lineJoin="round";g.beginPath();
+    g.moveTo(-30,2);g.lineTo(-8,26);g.lineTo(36,-28);g.stroke();
+    g.restore();
+  }
+}
+function refStickerTex(kind,seed,variant){
+  var size=REF_SIZE[kind]||[512,340];
+  return {aspect:size[1]/size[0],tex:canvasTex(size[0],size[1],
+    function(g,w,h){
+      stickerLabel(g,w/2,h/2,w-14,h-14,0,REF_BG[kind],variant,seed,
+        function(g2,W,H){
+          if(REF_DIV[kind])refDrawDiv(g2,kind,W,H);
+          else if(kind==="karir"||kind==="suguhan"||kind==="haus"||
+            kind==="lembur"||kind==="budak")refDrawSatire(g2,kind,W,H);
+          else refDrawLokal(g2,kind,W,H);
+        });
+    })};
+}
+/* [wall, along, y, width, tilt, kind] — semua di segmen
+   dinding solid (tidak menutup pintu/jendela), boleh
+   menyembul dari balik panel & stiker lama */
+var REF_BACK=[
+  /* kiri: lintel di atas pintu masuk */
+  ["left",0.34,2.21,0.46,-0.04,"bus"],
+  ["left",0.84,2.21,0.42,0.05,"kominfo"],
+  /* kiri: di atas panel About */
+  ["left",-1.04,2.24,0.42,0.04,"haus"],
+  ["left",-0.58,2.25,0.46,-0.03,"humas"],
+  ["left",-0.06,2.24,0.38,0.06,"lokaltext"],
+  /* kiri: di bawah panel About */
+  ["left",-1.06,0.27,0.44,-0.05,"pecel"],
+  ["left",-0.54,0.26,0.44,0.04,"ekraf"],
+  ["left",-0.04,0.27,0.42,-0.04,"lembur"],
+  /* kiri: strip sempit di samping pintu */
+  ["left",1.15,2.23,0.24,0.05,"tumpeng"],
+  ["left",1.15,1.68,0.24,-0.04,"bpi"],
+  ["left",1.15,1.42,0.24,0.06,"jamu"],
+  ["left",1.15,1.15,0.25,-0.05,"budak"],
+  ["left",1.15,0.84,0.24,0.04,"parkir"],
+  ["left",1.15,0.54,0.24,-0.06,"medkraf"],
+  ["left",1.15,0.27,0.25,0.05,"motor"],
+  /* kanan: strip atas di atas Harmoko + jendela */
+  ["right",-1.06,2.20,0.44,0.04,"msdm"],
+  ["right",-0.54,2.21,0.44,-0.04,"suguhan"],
+  ["right",0.02,2.20,0.44,0.05,"angkot"],
+  ["right",0.94,2.20,0.42,-0.05,"becak"],
+  /* kanan: di bawah Harmoko + di bawah jendela */
+  ["right",-1.08,0.32,0.34,0.05,"jamu"],
+  ["right",-0.60,0.30,0.48,-0.03,"advokesma"],
+  ["right",-0.08,0.30,0.44,0.04,"karir"],
+  ["right",0.56,0.60,0.46,-0.05,"bus"],
+  ["right",1.04,0.60,0.36,0.05,"moi"],
+  /* kanan: strip belakang di samping Harmoko */
+  ["right",-1.14,1.76,0.24,-0.05,"tumpeng"],
+  ["right",-1.14,1.46,0.24,0.04,"bpi"],
+  ["right",-1.14,1.16,0.25,-0.04,"haus"],
+  ["right",-1.14,0.86,0.24,0.06,"parkir"],
+  /* kanan: strip sempit depan */
+  ["right",1.15,2.06,0.25,-0.04,"lokaltext"],
+  ["right",1.15,0.54,0.24,0.05,"ekraf"],
+  /* belakang: strip atas di atas Join/Menu */
+  ["back",-1.28,2.28,0.52,-0.04,"bus"],
+  ["back",-0.58,2.29,0.48,0.04,"humas"],
+  ["back",0.14,2.28,0.50,-0.03,"lembur"],
+  ["back",0.84,2.29,0.48,0.05,"pecel"],
+  ["back",1.44,2.28,0.40,-0.05,"kominfo"],
+  /* belakang: strip bawah di bawah Join/Menu */
+  ["back",-1.32,0.29,0.46,0.04,"medkraf"],
+  ["back",-0.74,0.28,0.48,-0.04,"angkot"],
+  ["back",-0.14,0.29,0.46,0.03,"budak"],
+  ["back",0.44,0.28,0.44,-0.05,"tumpeng"],
+  ["back",1.00,0.29,0.44,0.04,"moi"],
+  ["back",1.47,0.28,0.34,-0.04,"parkir"],
+  /* belakang: celah sempit antara Join dan Menu */
+  ["back",-0.44,1.86,0.25,0.05,"jamu"],
+  ["back",-0.44,1.47,0.25,-0.04,"bpi"],
+  ["back",-0.44,1.08,0.25,0.04,"karir"],
+  ["back",-0.44,0.72,0.25,-0.05,"motor"]
+];
+var REF_VARIANTS=["faded","torn","peel","bubbled","scratch",
+  "none","torn2"];
+REF_BACK.forEach(function(s,i){
+  var made=refStickerTex(s[5],401+i*13,REF_VARIANTS[i%7]);
+  var mesh=drawnStickerMesh(made.tex,s[3],made.aspect);
+  pasteOnWall(mesh,s[0],s[1],s[2],s[4],i%2?0:-0.5);
+  /* paling belakang: di bawah collage lama & panel */
+  mesh.renderOrder=7+(i%2);
+});
+
+
+/* ---------- stiker GitHub + TikTok sahabat ----------
+   GitHub sticker on the counter front (tap -> repo), plus one
+   sticker per TikTok profile pasted at random spots on the
+   warkop walls, always on the TOP layer above the older
+   collage. Shapes and damage vary sticker to sticker: card,
+   round die-cut, portrait, arch, pill, starburst; peeling,
+   torn, faded, bubbled, scratched, taped, creased, grimy.
+   Desainnya gaya stiker retro Indonesia dari referensi
+   Mondo: tipografi tebal merah-biru-kuning di atas krem,
+   panel ilustrasi kuning berbingkai biru berisi foto
+   profil live, label oval kecil (pun/sejak/pangkal),
+   sparkle, teks satir warkop/korporat + @handle.
+   The avatar is re-fetched on every page load (and every
+   30 min while open), so a changed profile photo changes
+   the sticker with it. If a profile is unreachable the
+   sticker falls back to a plain silhouette and still taps
+   through to the profile. */
+var GITHUB_REPO="https://github.com/Dogascaro/sahabat-ucup";
+var GH_PATH="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12";
+var TT_PATH="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z";
+var linkStickers=[];
+function glyph(g,path,cx,cy,size,color){
+  g.save();g.translate(cx-size/2,cy-size/2);g.scale(size/24,size/24);
+  g.fillStyle=color;g.fill(new Path2D(path));g.restore();
+}
+function noteGlyph(g,cx,cy,size,color){
+  /* TikTok note with its cyan/pink glitch shadows */
+  glyph(g,TT_PATH,cx-size*0.055,cy+size*0.03,size,"#25F4EE");
+  glyph(g,TT_PATH,cx+size*0.055,cy-size*0.03,size,"#FE2C55");
+  glyph(g,TT_PATH,cx,cy,size,color);
+}
+function fitFont(g,text,maxW,weight,size,family){
+  var s=size;
+  g.font=weight+" "+s+"px "+family;
+  while(s>20&&g.measureText(text).width>maxW){
+    s-=3;g.font=weight+" "+s+"px "+family;
+  }
+  return s;
+}
+function drawAvatar(g,cx,cy,r,cfg){
+  g.save();
+  g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.clip();
+  if(cfg.avatar&&cfg.avatar.naturalWidth>0){
+    var iw=cfg.avatar.naturalWidth,ih=cfg.avatar.naturalHeight;
+    var sc=Math.max((r*2)/iw,(r*2)/ih);
+    g.drawImage(cfg.avatar,cx-iw*sc/2,cy-ih*sc/2,iw*sc,ih*sc);
+  }else{
+    var grad=g.createLinearGradient(cx-r,cy-r,cx+r,cy+r);
+    grad.addColorStop(0,cfg.accent);grad.addColorStop(1,cfg.bg);
+    g.fillStyle=grad;g.fillRect(cx-r,cy-r,r*2,r*2);
+    /* silhouette polos, tanpa inisial/teks */
+    g.fillStyle="rgba(255,255,255,.92)";
+    g.beginPath();g.arc(cx,cy-r*0.28,r*0.34,0,Math.PI*2);g.fill();
+    g.beginPath();g.arc(cx,cy+r*0.78,r*0.62,Math.PI,0);g.fill();
+  }
+  g.restore();
+  g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);
+  g.lineWidth=Math.max(5,r*0.07);g.strokeStyle="#f7f3e8";g.stroke();
+  g.beginPath();g.arc(cx,cy,r+Math.max(3,r*0.035),0,Math.PI*2);
+  g.lineWidth=3;g.strokeStyle=cfg.accent;g.stroke();
+}
+function shapePath(g,w,h,shape,inset,seed){
+  g.beginPath();
+  if(shape==="circle"){
+    g.arc(w/2,h/2,Math.min(w,h)/2-inset,0,Math.PI*2);
+  }else if(shape==="burst"){
+    var rnd=seedRand(seed||7),cx=w/2,cy=h/2;
+    var R=Math.min(w,h)/2-inset,points=15;
+    for(var i=0;i<points*2;i++){
+      var ang=i/(points*2)*Math.PI*2-Math.PI/2;
+      var rr=(i%2?R*0.80:R)*(0.97+rnd()*0.05);
+      var px=cx+Math.cos(ang)*rr,py=cy+Math.sin(ang)*rr;
+      if(i===0)g.moveTo(px,py);else g.lineTo(px,py);
+    }
+    g.closePath();
+  }else if(shape==="arch"){
+    var rw=w/2-inset;
+    g.moveTo(inset,h-inset-18);
+    g.lineTo(inset,w/2);
+    g.arc(w/2,w/2,rw,Math.PI,0);
+    g.lineTo(w-inset,h-inset-18);
+    g.quadraticCurveTo(w-inset,h-inset,w-inset-18,h-inset);
+    g.lineTo(inset+18,h-inset);
+    g.quadraticCurveTo(inset,h-inset,inset,h-inset-18);
+    g.closePath();
+  }else if(shape==="pill"){
+    roundRect(g,inset,inset,w-inset*2,h-inset*2,(h-inset*2)/2);
+  }else if(shape==="portrait"){
+    roundRect(g,inset,inset,w-inset*2,h-inset*2,38);
+  }else{
+    roundRect(g,inset,inset,w-inset*2,h-inset*2,42);
+  }
+}
+/* motif warkop/Indonesia tanpa teks: pita merah-putih,
+   belah ketupat batik, gelas kopi tubruk, bintang */
+function merahPutih(g,x,y,w,h,vertical){
+  g.save();
+  if(vertical){
+    g.fillStyle="#c1272d";g.fillRect(x,y,w/2,h);
+    g.fillStyle="#f7f3e8";g.fillRect(x+w/2,y,w/2,h);
+  }else{
+    g.fillStyle="#c1272d";g.fillRect(x,y,w,h/2);
+    g.fillStyle="#f7f3e8";g.fillRect(x,y+h/2,w,h/2);
+  }
+  g.restore();
+}
+function batikDiamonds(g,w,h,color,seed){
+  var rnd=seedRand(seed+77);
+  g.save();g.globalAlpha=0.16;g.fillStyle=color;
+  for(var y=34;y<h;y+=68){
+    for(var x=34+((y/68)%2)*34;x<w;x+=68){
+      var r=13+rnd()*7;
+      g.beginPath();
+      g.moveTo(x,y-r);g.lineTo(x+r,y);g.lineTo(x,y+r);
+      g.lineTo(x-r,y);g.closePath();g.fill();
+      g.beginPath();g.arc(x,y,3.2,0,Math.PI*2);g.fill();
+    }
+  }
+  g.restore();
+}
+function kopiGlass(g,cx,cy,size,fg){
+  g.save();g.translate(cx,cy);g.scale(size/100,size/100);
+  g.strokeStyle=fg;g.lineWidth=7;g.lineCap="round";
+  [-24,0,24].forEach(function(sx){
+    g.beginPath();g.moveTo(sx,-58);
+    g.bezierCurveTo(sx-10,-76,sx+10,-88,sx,-106);g.stroke();
+  });
+  g.fillStyle="#f7f3e8";
+  roundRect(g,-46,-48,92,104,13);g.fill();
+  g.strokeStyle="#241207";g.lineWidth=6;g.stroke();
+  g.fillStyle="#3a1e08";g.fillRect(-37,-12,74,60);
+  g.fillStyle="#c1272d";g.fillRect(-37,-48,74,20);
+  g.restore();
+}
+function noteBadge(g,cx,cy,r){
+  g.save();
+  g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=12;g.shadowOffsetY=4;
+  g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);
+  g.fillStyle="#111318";g.fill();
+  g.shadowBlur=0;g.lineWidth=6;g.strokeStyle="#f7f3e8";g.stroke();
+  noteGlyph(g,cx,cy,r*1.18,"#ffffff");
+  g.restore();
+}
+/* --- gaya stiker retro referensi Mondo: merah/biru/kuning --- */
+var RETRO={red:"#d92b20",blue:"#1d4fa3",yellow:"#ffc61a",
+  cream:"#f6efdd",ink:"#173a6e"};
+function sparkle(g,cx,cy,r,color){
+  g.save();g.fillStyle=color;g.beginPath();
+  g.moveTo(cx,cy-r);g.quadraticCurveTo(cx,cy,cx+r,cy);
+  g.quadraticCurveTo(cx,cy,cx,cy+r);
+  g.quadraticCurveTo(cx,cy,cx-r,cy);
+  g.quadraticCurveTo(cx,cy,cx,cy-r);
+  g.fill();g.restore();
+}
+function pillLabel(g,cx,cy,text,bg,fg,rot){
+  g.save();g.translate(cx,cy);g.rotate(rot||0);
+  g.font="700 30px 'Bricolage Grotesque',Arial,sans-serif";
+  var tw=g.measureText(text).width+44;
+  g.beginPath();g.ellipse(0,0,tw/2,24,0,0,Math.PI*2);
+  g.fillStyle=bg;g.fill();
+  g.lineWidth=4;g.strokeStyle=fg;g.stroke();
+  g.fillStyle=fg;g.textAlign="center";g.textBaseline="middle";
+  g.fillText(text,0,2);
+  g.restore();
+  return tw;
+}
+function retroLine(g,text,cx,cy,maxW,size,color,align){
+  g.save();
+  g.textAlign=align||"center";g.textBaseline="middle";
+  fitFont(g,text,maxW,"800",size,"'Bricolage Grotesque',Arial,sans-serif");
+  g.fillStyle=color;
+  g.fillText(text,cx,cy);
+  g.restore();
+}
+function verifiedSeal(g,cx,cy,r){
+  g.save();g.translate(cx,cy);
+  g.fillStyle=RETRO.red;g.beginPath();
+  for(var i=0;i<24;i++){
+    var ang=i/24*Math.PI*2,rr=i%2?r*0.88:r;
+    var px=Math.cos(ang)*rr,py=Math.sin(ang)*rr;
+    if(i===0)g.moveTo(px,py);else g.lineTo(px,py);
+  }
+  g.closePath();g.fill();
+  g.strokeStyle=RETRO.cream;g.lineWidth=5;g.lineCap="round";
+  g.lineJoin="round";g.beginPath();
+  g.moveTo(-r*0.42,0);g.lineTo(-r*0.12,r*0.34);
+  g.lineTo(r*0.48,-r*0.36);g.stroke();
+  g.restore();
+}
+/* panel ilustrasi kuning berbingkai biru, isinya foto profil */
+function avatarPanel(g,x,y,w,h,cfg){
+  g.save();
+  roundRect(g,x,y,w,h,16);
+  g.fillStyle=RETRO.yellow;g.fill();
+  g.save();roundRect(g,x+7,y+7,w-14,h-14,11);g.clip();
+  if(cfg.avatar&&cfg.avatar.naturalWidth>0){
+    var iw=cfg.avatar.naturalWidth,ih=cfg.avatar.naturalHeight;
+    var sc=Math.max((w-14)/iw,(h-14)/ih);
+    g.drawImage(cfg.avatar,x+w/2-iw*sc/2,y+h/2-ih*sc/2,iw*sc,ih*sc);
+  }else{
+    var grad=g.createLinearGradient(x,y,x+w,y+h);
+    grad.addColorStop(0,cfg.accent);grad.addColorStop(1,cfg.bg);
+    g.fillStyle=grad;g.fillRect(x,y,w,h);
+    g.fillStyle="rgba(255,255,255,.92)";
+    g.beginPath();g.arc(x+w/2,y+h*0.40,h*0.20,0,Math.PI*2);g.fill();
+    g.beginPath();g.arc(x+w/2,y+h*1.02,h*0.36,Math.PI,0);g.fill();
+  }
+  g.restore();
+  roundRect(g,x,y,w,h,16);
+  g.lineWidth=6;g.strokeStyle=RETRO.blue;g.stroke();
+  g.restore();
+}
+function drawSocial(g,cfg){
+  var w=cfg.cw,h=cfg.ch,shape=cfg.shape;
+  g.clearRect(0,0,w,h);
+  /* die-cut white border + drop shadow */
+  g.save();
+  g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=16;g.shadowOffsetY=6;
+  shapePath(g,w,h,shape,8,cfg.seed);
+  g.fillStyle="#f7f3e8";g.fill();
+  g.restore();
+  g.save();
+  shapePath(g,w,h,shape,22,cfg.seed);g.clip();
+  g.fillStyle=cfg.bg;g.fillRect(0,0,w,h);
+  g.textBaseline="middle";
+  if(shape==="github"){
+    g.beginPath();g.arc(152,h/2,108,0,Math.PI*2);
+    g.fillStyle="#ffffff";g.fill();
+    glyph(g,GH_PATH,152,h/2,176,"#111318");
+    g.textAlign="left";g.fillStyle="#ffffff";
+    g.font="800 76px 'Bricolage Grotesque',Arial,sans-serif";
+    g.fillText("GitHub",292,128);
+    g.fillStyle="#9fd8ff";
+    fitFont(g,"Dogascaro/sahabat-ucup",322,"600",37,
+      "'IBM Plex Mono',monospace");
+    g.fillText("Dogascaro/sahabat-ucup",294,196);
+    g.fillStyle="#2e7d46";roundRect(g,292,238,252,62,31);g.fill();
+    g.fillStyle="#ffffff";g.textAlign="center";
+    g.font="800 36px 'Bricolage Grotesque',Arial,sans-serif";
+    g.fillText("MAMPIR \u2197",418,271);
+  }else{
+    /* stiker TikTok retro: teks satir tebal + @handle +
+       foto profil live di panel kuning, label oval, sparkle */
+    var theme=cfg.theme||"cream";
+    var darkBg=(theme==="red"||theme==="blue");
+    var c1=darkBg?RETRO.yellow:RETRO.red;
+    var c2=darkBg?RETRO.cream:RETRO.blue;
+    var handle="@"+cfg.handle;
+    var big=cfg.big||["NGOPI","DULU"];
+    if(shape==="card"){
+      g.lineWidth=5;g.strokeStyle=darkBg?RETRO.cream:RETRO.blue;
+      roundRect(g,34,34,w-68,h-68,18);g.stroke();
+      retroLine(g,big[0],52,96,322,86,c1,"left");
+      retroLine(g,big[1]||"",52,176,322,86,c2,"left");
+      avatarPanel(g,404,52,188,206,cfg);
+      sparkle(g,372,64,17,RETRO.red);
+      sparkle(g,86,248,14,RETRO.blue);
+      retroLine(g,handle,52,292,330,40,c2,"left");
+      pillLabel(g,150,348,cfg.pill||"pun jadi",
+        darkBg?RETRO.cream:RETRO.blue,
+        darkBg?RETRO.red:RETRO.cream,-0.05);
+      noteBadge(g,548,322,42);
+    }else if(shape==="pill"){
+      /* pill BUDAK KORPORAT: band kuning, avatar + seal */
+      g.lineWidth=11;g.strokeStyle=RETRO.yellow;
+      roundRect(g,30,30,w-60,h-60,(h-60)/2);g.stroke();
+      drawAvatar(g,122,h/2,80,cfg);
+      if(cfg.seal)verifiedSeal(g,186,h/2+62,34);
+      retroLine(g,big[0],228,88,296,56,c1,"left");
+      retroLine(g,big[1]||"",228,146,296,56,c2,"left");
+      retroLine(g,handle,228,202,296,32,c2,"left");
+      noteBadge(g,562,h/2,44);
+      sparkle(g,516,52,13,RETRO.red);
+      if(cfg.pill)pillLabel(g,470,54,cfg.pill,RETRO.red,
+        RETRO.cream,0.06);
+    }else if(shape==="circle"){
+      g.beginPath();g.arc(w/2,178,118,0,Math.PI*2);
+      g.fillStyle=RETRO.yellow;g.fill();
+      drawAvatar(g,w/2,178,104,cfg);
+      g.beginPath();g.arc(w/2,178,118,0,Math.PI*2);
+      g.lineWidth=6;g.strokeStyle=RETRO.blue;g.stroke();
+      retroLine(g,big[0],w/2,338,396,62,c1);
+      retroLine(g,big[1]||"",w/2,396,372,62,c2);
+      retroLine(g,handle,w/2,444,318,30,c2);
+      pillLabel(g,374,108,cfg.pill||"pun jadi",RETRO.red,
+        RETRO.cream,0.10);
+      noteBadge(g,138,108,38);
+      sparkle(g,92,282,14,RETRO.red);
+      sparkle(g,420,282,14,RETRO.blue);
+    }else if(shape==="burst"){
+      /* die-cut LEMBUR: merah, teks kuning miring */
+      drawAvatar(g,w/2,190,100,cfg);
+      g.save();g.translate(w/2,368);g.rotate(-0.05);
+      retroLine(g,big[0],0,-34,400,68,RETRO.yellow);
+      retroLine(g,big[1]||"",0,34,400,68,RETRO.cream);
+      g.restore();
+      retroLine(g,handle,w/2,450,300,30,RETRO.cream);
+      pillLabel(g,150,126,cfg.pill||"pangkal",RETRO.blue,
+        RETRO.cream,-0.08);
+      noteBadge(g,364,126,38);
+      sparkle(g,398,272,15,RETRO.yellow);
+    }else{ /* portrait / arch: kartu HAUS JABATAN */
+      var topY=shape==="arch"?118:88;
+      if(shape!=="arch"){
+        g.lineWidth=5;g.strokeStyle=darkBg?RETRO.cream:RETRO.blue;
+        roundRect(g,30,30,w-60,h-60,18);g.stroke();
+      }
+      retroLine(g,big[0],w/2,topY,362,80,c1);
+      retroLine(g,big[1]||"",w/2,topY+72,362,80,c2);
+      var py=topY+122;
+      avatarPanel(g,66,py,w-132,shape==="arch"?196:212,cfg);
+      sparkle(g,58,py+16,15,RETRO.red);
+      sparkle(g,w-58,py+16,15,RETRO.blue);
+      retroLine(g,handle,w/2,py+(shape==="arch"?238:256),
+        362,36,c2);
+      pillLabel(g,w-118,py+(shape==="arch"?196:212),
+        cfg.pill||"sejak 2024",RETRO.cream,RETRO.red,-0.06);
+      noteBadge(g,74,py+(shape==="arch"?196:212),38);
+    }
+  }
+  /* grime blotches for the buluk ones */
+  if(cfg.grime){
+    var grnd=seedRand(cfg.seed+21);
+    for(var gi=0;gi<16;gi++){
+      var gx=grnd()*w,gy=grnd()*h,gr=18+grnd()*74;
+      var gg=g.createRadialGradient(gx,gy,2,gx,gy,gr);
+      gg.addColorStop(0,"rgba(96,74,44,"+(cfg.grime*(0.10+grnd()*0.20))+")");
+      gg.addColorStop(1,"rgba(96,74,44,0)");
+      g.fillStyle=gg;g.beginPath();g.arc(gx,gy,gr,0,Math.PI*2);g.fill();
+    }
+  }
+  g.save();g.translate(w/2,h/2);
+  stickerWear(g,w-30,h-30,
+    cfg.variant==="torn"||cfg.variant==="torn2"||cfg.variant==="peel"
+      ?"scratch":cfg.variant,cfg.seed);
+  g.restore();
+  if(cfg.crease){
+    g.strokeStyle="rgba(50,36,18,.30)";g.lineWidth=3;
+    g.beginPath();g.moveTo(w*0.12,h*0.92);g.lineTo(w*0.86,h*0.16);g.stroke();
+    g.strokeStyle="rgba(255,252,240,.35)";g.lineWidth=2;
+    g.beginPath();g.moveTo(w*0.12+4,h*0.92+3);
+    g.lineTo(w*0.86+4,h*0.16+3);g.stroke();
+  }
+  g.restore();
+  /* damage that eats the die-cut edge itself */
+  if(cfg.variant==="torn"||cfg.variant==="torn2"){
+    var trnd=seedRand(cfg.seed+3),sx=cfg.variant==="torn"?1:-1;
+    var biteW=w*(0.20+trnd()*0.09),biteH=h*(0.18+trnd()*0.10);
+    var edge=[],steps=15;
+    for(var ti=0;ti<=steps;ti++){
+      var tt=ti/steps;
+      var ex=w/2+sx*(w/2-biteW*tt),ey=h-biteH*(1-tt);
+      if(ti>0&&ti<steps){
+        ex+=(trnd()-0.5)*w*0.03;ey+=(trnd()-0.5)*h*0.04;
+        if(trnd()>0.78){ex-=sx*w*0.028;ey-=h*0.024;}
+      }
+      edge.push([ex,ey]);
+    }
+    g.save();g.globalCompositeOperation="destination-out";
+    g.beginPath();g.moveTo(edge[0][0],edge[0][1]);
+    for(var tj=1;tj<edge.length;tj++)g.lineTo(edge[tj][0],edge[tj][1]);
+    g.lineTo(w/2+sx*w/2,h);g.closePath();g.fill();g.restore();
+    g.strokeStyle="rgba(255,252,240,.9)";g.lineWidth=2.4;
+    g.lineJoin="round";g.beginPath();
+    g.moveTo(edge[0][0],edge[0][1]);
+    for(var tk=1;tk<edge.length;tk++)g.lineTo(edge[tk][0],edge[tk][1]);
+    g.stroke();
+    g.lineCap="round";
+    for(var tf=0;tf<edge.length-1;tf++){
+      var hx=edge[tf][0]+(trnd()-0.5)*7,hy=edge[tf][1]+(trnd()-0.5)*7;
+      g.strokeStyle="rgba(250,244,226,"+(0.5+trnd()*0.45)+")";
+      g.lineWidth=1+trnd()*1.3;
+      g.beginPath();g.moveTo(hx,hy);
+      g.lineTo(hx+(trnd()-0.5)*16,hy+4+trnd()*10);g.stroke();
+    }
+  }else if(cfg.variant==="peel"){
+    /* curled top-right corner: pale paper back over a shadow */
+    var pw=Math.min(w*0.24,h*0.30),ph=Math.min(h*0.26,w*0.36);
+    g.save();g.globalCompositeOperation="destination-out";
+    g.beginPath();
+    g.moveTo(w-6,6);g.lineTo(w-pw,10);
+    g.quadraticCurveTo(w-pw*0.42,ph*0.42,w-10,ph);
+    g.closePath();g.fill();g.restore();
+    g.save();
+    g.shadowColor="rgba(20,12,4,.5)";g.shadowBlur=12;
+    g.shadowOffsetX=4;g.shadowOffsetY=8;
+    g.beginPath();
+    g.moveTo(w-pw,10);
+    g.quadraticCurveTo(w-pw*0.42,ph*0.42,w-10,ph);
+    g.quadraticCurveTo(w-pw*0.30,ph*0.86,w-pw*0.78,ph*0.30);
+    g.quadraticCurveTo(w-pw*0.94,ph*0.10,w-pw,10);
+    g.closePath();
+    var pg=g.createLinearGradient(w-pw,0,w-pw*0.3,ph);
+    pg.addColorStop(0,"#fffdf4");pg.addColorStop(0.55,"#f1e8d2");
+    pg.addColorStop(1,"#cbbd9c");
+    g.fillStyle=pg;g.fill();g.restore();
+    g.strokeStyle="rgba(60,44,20,.5)";g.lineWidth=2.2;
+    g.beginPath();g.moveTo(w-pw,10);
+    g.quadraticCurveTo(w-pw*0.42,ph*0.42,w-10,ph);g.stroke();
+  }
+  if(cfg.tape){
+    g.save();
+    g.translate(cfg.tape<0?86:w-86,34);g.rotate(cfg.tape*0.55);
+    g.fillStyle="rgba(232,216,178,.80)";
+    g.beginPath();
+    g.moveTo(-78,-24);g.lineTo(70,-28);g.lineTo(82,2);
+    g.lineTo(68,26);g.lineTo(-70,28);g.lineTo(-84,-2);
+    g.closePath();g.fill();
+    g.fillStyle="rgba(255,255,255,.32)";g.fillRect(-78,-26,152,11);
+    g.fillStyle="rgba(150,124,78,.25)";g.fillRect(-78,13,152,13);
+    g.restore();
+  }
+}
+var SOCIAL_SHAPES={github:[640,400],card:[640,400],pill:[640,256],
+  circle:[512,512],burst:[512,512],portrait:[448,576],arch:[448,544]};
+function placeLinkSticker(cfg,wall,along,y,width,tilt,order){
+  var dims=SOCIAL_SHAPES[cfg.shape];
+  cfg.cw=dims[0];cfg.ch=dims[1];
+  var canvas=document.createElement("canvas");
+  canvas.width=cfg.cw;canvas.height=cfg.ch;
+  var g=canvas.getContext("2d");
+  var tex=new THREE.CanvasTexture(canvas);
+  tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  cfg.redraw=function(){
+    drawSocial(g,cfg);tex.needsUpdate=true;
+  };
+  redrawables.push(cfg.redraw);
+  cfg.redraw();
+  var aspect=cfg.ch/cfg.cw;
+  var mat=new THREE.MeshStandardMaterial({map:tex,transparent:true,
+    alphaTest:0.03,depthWrite:false,roughness:0.55,
+    emissive:0xffffff,emissiveMap:tex,emissiveIntensity:0.46,
+    side:THREE.DoubleSide});
+  var mesh=new THREE.Mesh(
+    bentStickerGeo(width,width*aspect,cfg.wave||0.006,cfg.curls),mat);
+  var xy=clampSticker(mesh,along,y,tilt,WALL_BOUNDS[wall]);
+  along=xy[0];y=xy[1];
+  var off=0.040+(order-40)*0.0012;
+  if(wall==="front"){
+    mesh.position.set(along,y,1.30+off);mesh.rotation.set(0,0,tilt);
+  }else if(wall==="left"){
+    mesh.position.set(-1.70-off,y,along);
+    mesh.rotation.set(0,-Math.PI/2,tilt);
+  }else if(wall==="right"){
+    mesh.position.set(1.70+off,y,along);
+    mesh.rotation.set(0,Math.PI/2,tilt);
+  }else{
+    mesh.position.set(along,y,-1.30-off);
+    mesh.rotation.set(0,Math.PI,tilt);
+  }
+  mesh.renderOrder=order;
+  mesh.userData.link=cfg.url;
+  mesh.userData.label=cfg.handle?("@"+cfg.handle):"GitHub";
+  /* soft shadow so it reads pasted over the older collage */
+  var shadow=new THREE.Mesh(
+    new THREE.PlaneGeometry(width*1.18,width*aspect*1.18),
+    new THREE.MeshBasicMaterial({map:softDot,color:0x000000,
+      transparent:true,opacity:0.36,depthWrite:false}));
+  shadow.position.copy(mesh.position);
+  shadow.rotation.copy(mesh.rotation);
+  shadow.translateZ(-0.007);
+  shadow.translateX(0.018);shadow.translateY(-0.024);
+  shadow.renderOrder=38;
+  scene.add(shadow);
+  scene.add(mesh);
+  linkStickers.push(mesh);
+  cfg.mesh=mesh;
+  return mesh;
+}
+/* live sync: avatar image re-fetched with an hourly cache
+   bucket so a changed profile photo shows up without a
+   rebuild (foto di panel kuning ikut berubah) */
+function syncTikTok(cfg){
+  var bucket=Math.floor(Date.now()/3600000);
+  var img=new Image();
+  img.crossOrigin="anonymous";
+  img.onload=function(){cfg.avatar=img;cfg.redraw();};
+  img.onerror=function(){
+    if(cfg.avatarRetry)return;
+    cfg.avatarRetry=true;
+    setTimeout(function(){
+      var retry=new Image();
+      retry.crossOrigin="anonymous";
+      retry.onload=function(){cfg.avatar=retry;cfg.redraw();};
+      retry.src="https://unavatar.io/tiktok/"+cfg.handle+
+        "?v="+(bucket+1);
+    },5000);
+  };
+  img.src="https://unavatar.io/tiktok/"+cfg.handle+"?v="+bucket;
+}
+var TIKTOK_STICKERS=[
+  /* susun ulang gaya retro referensi Mondo (merah/biru/
+     kuning, teks satir + @handle): 4 di muka counter
+     (menghindari trio Persib/OI/Jason Ranti di tengah +
+     stiker GitHub), 3 di dinding kiri, 4 di dinding kanan,
+     semua di lapisan paling atas stiker lain */
+  {handle:"miawnnn_",shape:"card",wall:"front",along:-1.28,y:0.82,
+   width:0.38,tilt:-0.08,bg:"#f6efdd",fg:"#173a6e",accent:"#1d4fa3",
+   theme:"cream",big:["HAUS","KOPI"],pill:"sejak 2024",
+   variant:"peel",seed:301,tape:-1,wave:0.009,
+   curls:[[0,0,0.045],[1,1,0.018]]},
+  {handle:"bicarti77",shape:"circle",wall:"front",along:1.34,y:0.84,
+   width:0.28,tilt:0.11,bg:"#f6efdd",fg:"#173a6e",accent:"#d92b20",
+   theme:"cream",big:["NGOPI","DULU"],pill:"pun jadi",
+   variant:"torn",seed:307,grime:0.7,wave:0.008,
+   curls:[[1,0,0.04]]},
+  {handle:".wordfangss",shape:"portrait",wall:"right",along:1.14,y:1.58,
+   width:0.24,tilt:-0.06,bg:"#d92b20",fg:"#f6efdd",accent:"#ffc61a",
+   theme:"red",big:["LEMBUR","KAYA?"],pill:"pangkal",
+   variant:"faded",seed:313,tape:1,grime:0.5,wave:0.007,
+   curls:[[0,0,0.035]]},
+  {handle:"abahgoy",shape:"arch",wall:"left",along:1.14,y:2.02,
+   width:0.24,tilt:0.07,bg:"#f6efdd",fg:"#173a6e",accent:"#1d4fa3",
+   theme:"cream",big:["KARIR","MAMPET"],pill:"hubungi warkop",
+   variant:"bubbled",seed:317,grime:0.4,wave:0.006},
+  {handle:"18thblock",shape:"pill",wall:"right",along:0.48,y:2.21,
+   width:0.46,tilt:0.04,bg:"#f6efdd",fg:"#173a6e",accent:"#d92b20",
+   theme:"cream",big:["BUDAK","KORPORAT"],pill:"verified",seal:true,
+   variant:"scratch",seed:331,crease:true,wave:0.008,
+   curls:[[1,1,0.03]]},
+  {handle:"wowozen",shape:"burst",wall:"front",along:1.36,y:0.30,
+   width:0.30,tilt:-0.12,bg:"#d92b20",fg:"#f6efdd",accent:"#ffc61a",
+   theme:"red",big:["RESIGN","pun JADI"],pill:"tersaji",
+   variant:"torn2",seed:337,grime:0.6,wave:0.010,
+   curls:[[0,1,0.04]]},
+  {handle:"itsmeejavone",shape:"card",wall:"left",along:-0.72,y:0.34,
+   width:0.42,tilt:0.05,bg:"#f6efdd",fg:"#173a6e",accent:"#d92b20",
+   theme:"cream",big:["SUGUHAN","TERSAJI"],pill:"pun nongkrong",
+   variant:"faded",seed:347,tape:-1,grime:0.8,wave:0.007,
+   curls:[[1,0,0.03]]},
+  {handle:"yeobohaechanahceah",shape:"portrait",wall:"right",
+   along:0.92,y:0.58,width:0.26,tilt:-0.09,bg:"#ffc61a",
+   fg:"#173a6e",accent:"#d92b20",theme:"yellow",
+   big:["HAUS","JABATAN"],pill:"sejak 2024",
+   variant:"peel",seed:353,
+   grime:0.5,wave:0.009,curls:[[0,0,0.05],[1,1,0.02]]},
+  {handle:"verdoenjkk",shape:"pill",wall:"left",along:-0.55,y:2.22,
+   width:0.44,tilt:-0.04,bg:"#1d4fa3",fg:"#f6efdd",accent:"#ffc61a",
+   theme:"blue",big:["KOPI TUBRUK","5 RIBU AJA"],pill:"verified",
+   variant:"torn",seed:359,tape:1,wave:0.007,
+   curls:[[0,0,0.035]]},
+  {handle:"musang.13",shape:"circle",wall:"right",along:-0.98,y:0.38,
+   width:0.28,tilt:0.08,bg:"#1d4fa3",fg:"#f6efdd",accent:"#ffc61a",
+   theme:"blue",big:["BEGADANG","NGANTUK"],pill:"pangkal",
+   variant:"scratch",seed:367,grime:0.9,
+   wave:0.008,curls:[[0,1,0.04]]},
+  {handle:"kbaro5",shape:"pill",wall:"front",along:-0.16,y:0.20,
+   width:0.44,tilt:0.05,bg:"#f6efdd",fg:"#173a6e",accent:"#1d4fa3",
+   theme:"cream",big:["NASI KUCING","2 RIBU"],pill:"pun kenyang",
+   variant:"bubbled",seed:373,crease:true,grime:0.4,wave:0.006}
+];
+TIKTOK_STICKERS.forEach(function(cfg,i){
+  cfg.name=cfg.handle;
+  cfg.url="https://www.tiktok.com/@"+cfg.handle;
+  placeLinkSticker(cfg,cfg.wall,cfg.along,cfg.y,cfg.width,cfg.tilt,41+i);
+  syncTikTok(cfg);
+});
+setInterval(function(){TIKTOK_STICKERS.forEach(syncTikTok);},30*60*1000);
+/* GitHub, bagian depan warkop, di atas stiker lain —
+   bottom-left of the counter front so it stays visible in
+   the home framing (banner covers the far left, Ucup the
+   far right) */
+placeLinkSticker(
+  {shape:"github",handle:null,name:"GitHub",url:GITHUB_REPO,
+   bg:"#111318",fg:"#ffffff",accent:"#2e7d46",variant:"none",
+   seed:389,tape:-1,wave:0.005,curls:[[1,0,0.02]]},
+  "front",-0.94,0.33,0.44,-0.05,54);
+
 
 /* two more warkop stickers on the coffee cart body + one on its
    side — they ride along when the cart gets dragged */
@@ -3211,7 +4971,7 @@ var PROP_PLACEMENTS={
     {x:-3.15,y:0,z:-1.9,ry:0.3}],
   plastic_chair:[
     {x:-0.8,y:0,z:4.35,ry:Math.PI},{x:-1.6,y:0,z:-2.7,ry:2.7},
-    {x:3.15,y:0,z:4.05,ry:-2.2}],
+    {x:3.38,y:0,z:3.28,ry:-2.2}],
   chili_sauce:[
     {parent:tableGroup,x:0.42,y:0.75,z:-0.14,ry:0.4},
     {parent:cart,x:0.42,y:0.99,z:-0.16,ry:1.2}],
@@ -3235,9 +4995,9 @@ var PROP_PLACEMENTS={
     {parent:tableGroup,x:0.02,y:0.75,z:-0.3,ry:0.9},
     {parent:cart,x:-0.45,y:0.99,z:-0.18,ry:0.4}],
   water_gallon:[
-    {x:-2.85,y:0,z:0.55,ry:0.4},{x:2.5,y:0,z:-1.35,ry:1.1}],
+    {x:-2.38,y:0,z:2.02,ry:0.4},{x:2.18,y:0,z:-0.88,ry:1.1}],
   gas_cylinder:[
-    {x:2.32,y:0,z:0.1,ry:0.7},{x:-2.45,y:0,z:-0.85,ry:0.2}]
+    {x:2.48,y:0,z:-0.18,ry:0.7},{x:-2.45,y:0,z:-0.85,ry:0.2}]
 };
 Object.keys(PROP_PLACEMENTS).forEach(function(name){
   loadState.propsTotal++;
@@ -3370,6 +5130,1112 @@ setTimeout(function(){
   }
 },25000);
 
+
+/* ================================================================
+   ASET KAMPUNG & PERINTILAN WARKOP — kucing oren, kambing
+   etawa, burung gereja/perkutut/kutilang, cicak, bebek tua
+   ojek kampung, rice cooker, sangkar bambu, sumur timba, plus
+   perintilan alat masak / alat saji / cuci piring / pajangan
+   & lampu / ruang tamu / dapur rumah. Dibangun low-poly
+   langsung di scene (geometri + material dipakai bersama,
+   bayangan hanya untuk badan besar) supaya tetap ringan di
+   HP; hewan & lampu beranimasi halus di loop utama.
+   ================================================================ */
+var kampungAnims=[];
+var kMats={};
+function kMat(color,rough,metal){
+  var key=color+"|"+(rough==null?0.85:rough)+"|"+(metal||0);
+  if(!kMats[key])kMats[key]=std(color,rough,metal);
+  return kMats[key];
+}
+var kSphereGeo=new THREE.SphereGeometry(1,14,10);
+var kBoxGeo=new THREE.BoxGeometry(1,1,1);
+var kCylGeo=new THREE.CylinderGeometry(1,1,1,14);
+var kConeGeo=new THREE.ConeGeometry(1,1,12);
+function kGroup(parent,x,y,z,ry){
+  var g=new THREE.Group();
+  g.position.set(x||0,y||0,z||0);
+  if(ry)g.rotation.y=ry;
+  (parent||scene).add(g);
+  return g;
+}
+function kMesh(parent,geo,mat,x,y,z){
+  var m=new THREE.Mesh(geo,mat);
+  m.position.set(x||0,y||0,z||0);
+  m.receiveShadow=true;
+  parent.add(m);
+  return m;
+}
+function kEll(parent,rx,ry,rz,mat,x,y,z,rotZ,rotY,rotX){
+  var m=kMesh(parent,kSphereGeo,mat,x,y,z);
+  m.scale.set(rx,ry,rz);
+  if(rotZ)m.rotation.z=rotZ;
+  if(rotY)m.rotation.y=rotY;
+  if(rotX)m.rotation.x=rotX;
+  return m;
+}
+function kBox(parent,w,h,d,mat,x,y,z,rotY,rotZ,rotX){
+  var m=kMesh(parent,kBoxGeo,mat,x,y,z);
+  m.scale.set(w,h,d);
+  if(rotY)m.rotation.y=rotY;
+  if(rotZ)m.rotation.z=rotZ;
+  if(rotX)m.rotation.x=rotX;
+  return m;
+}
+function kCyl(parent,r,h,mat,x,y,z,rotX,rotZ,rotY){
+  var m=kMesh(parent,kCylGeo,mat,x,y,z);
+  m.scale.set(r,h,r);
+  if(rotX)m.rotation.x=rotX;
+  if(rotZ)m.rotation.z=rotZ;
+  if(rotY)m.rotation.y=rotY;
+  return m;
+}
+function kCone(parent,r,h,mat,x,y,z,rotX,rotZ){
+  var m=kMesh(parent,kConeGeo,mat,x,y,z);
+  m.scale.set(r,h,r);
+  if(rotX)m.rotation.x=rotX;
+  if(rotZ)m.rotation.z=rotZ;
+  return m;
+}
+function kTorus(parent,r,tube,mat,x,y,z,rotX,rotY,arc){
+  var m=kMesh(parent,
+    new THREE.TorusGeometry(r,tube,8,24,arc||Math.PI*2),mat,x,y,z);
+  if(rotX)m.rotation.x=rotX;
+  if(rotY)m.rotation.y=rotY;
+  return m;
+}
+function kTube(parent,a,b,r,mat){
+  var dir=new THREE.Vector3().subVectors(b,a);
+  var len=dir.length();
+  var m=kMesh(parent,kCylGeo,mat,
+    (a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);
+  m.scale.set(r,len,r);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),
+    dir.normalize());
+  return m;
+}
+function kCurve(parent,pts,r,mat){
+  var curve=new THREE.CatmullRomCurve3(pts);
+  return kMesh(parent,new THREE.TubeGeometry(curve,20,r,7),mat,0,0,0);
+}
+function kV(x,y,z){return new THREE.Vector3(x,y,z);}
+
+/* ---------- kucing oren duduk santai dekat meja ---------- */
+(function(){
+  var cat=kGroup(scene,-1.98,0,4.18,0.55);
+  var fur=kMat(0xd97c2b,0.9),furDark=kMat(0xb85a1a,0.9),
+      cream=kMat(0xf6e3c2,0.9),pink=kMat(0xe58aa0,0.7);
+  var body=kEll(cat,0.19,0.25,0.17,fur,0,0.25,-0.02);
+  body.castShadow=true;
+  kEll(cat,0.13,0.19,0.10,cream,0,0.24,0.10);
+  kEll(cat,0.11,0.13,0.15,fur,-0.16,0.13,0.02,0.3);
+  kEll(cat,0.11,0.13,0.15,fur,0.16,0.13,0.02,-0.3);
+  [-0.075,0.075].forEach(function(x){
+    kCyl(cat,0.035,0.30,fur,x,0.16,0.13,0.08);
+    kEll(cat,0.055,0.032,0.085,cream,x,0.032,0.20);
+  });
+  /* belang di punggung */
+  [-0.05,0.05,0.14].forEach(function(y,i){
+    kBox(cat,0.24-i*0.03,0.028,0.05,furDark,0,0.34+y,-0.13-i*0.02,
+      0,(i-1)*0.12);
+  });
+  var head=kGroup(cat,0,0.56,0.04);
+  var skull=kEll(head,0.155,0.14,0.14,fur,0,0,0);
+  skull.castShadow=true;
+  kEll(head,0.085,0.06,0.07,cream,0,-0.055,0.10);
+  [-0.095,0.095].forEach(function(x){
+    /* scale geometri unit: komponen z harus dikali radiusnya,
+       bukan angka absolut — itu yang bikin kuping memanjang */
+    var ear=kCone(head,0.062,0.13,fur,x,0.14,-0.01,0,x<0?0.28:-0.28);
+    ear.scale.z=0.062*0.45;
+    var inner=kCone(head,0.034,0.08,pink,x,0.135,0.025,0,x<0?0.28:-0.28);
+    inner.scale.z=0.034*0.3;
+  });
+  var eyes=[];
+  [-0.058,0.058].forEach(function(x){
+    eyes.push(kEll(head,0.020,0.027,0.012,kMat(0x1c1408,0.35),
+      x,0.025,0.132));
+  });
+  kEll(head,0.022,0.014,0.012,pink,0,-0.038,0.165);
+  [-1,1].forEach(function(side){
+    for(var i=0;i<3;i++){
+      kTube(head,kV(side*0.05,-0.045+i*0.018,0.15),
+        kV(side*0.20,-0.065+i*0.035,0.17),0.0022,cream);
+    }
+  });
+  var collar=kTorus(cat,0.115,0.020,kMat(0xc1272d,0.6),
+    0,0.465,0.045,Math.PI/2.25);
+  collar.scale.set(1,1.25,1);
+  kEll(cat,0.026,0.026,0.026,kMat(0xd9a441,0.35,0.8),0,0.375,0.16);
+  var tail=kGroup(cat,0.15,0.07,-0.12);
+  kCurve(tail,[kV(0,0,0),kV(0.16,0.01,0.05),kV(0.22,0.03,0.20),
+    kV(0.12,0.05,0.34),kV(-0.02,0.06,0.38)],0.032,fur);
+  kEll(tail,0.04,0.035,0.055,cream,-0.04,0.065,0.39);
+  kampungAnims.push(function(t){
+    tail.rotation.y=Math.sin(t*1.7)*0.16;
+    head.rotation.z=Math.sin(t*0.6)*0.05;
+    head.rotation.y=Math.sin(t*0.43+1.2)*0.14;
+    var blink=(t%4.6)>4.42?0.12:1;
+    eyes.forEach(function(e){e.scale.y=0.027*blink;});
+    body.scale.y=0.25+Math.sin(t*2.1)*0.004;
+  });
+})();
+
+/* ---------- kambing etawa dekat sumur ----------
+   Digeser lebih ke kanan supaya badannya tidak lagi
+   menembus tiang billboard kanan (2.32,-3.39). */
+(function(){
+  var goat=kGroup(scene,2.98,0,-3.12,0.65);
+  var coat=kMat(0xe8ddc8,0.95),patch=kMat(0x8a5a34,0.95),
+      dark=kMat(0x3a2a1a,0.9),horn=kMat(0xb9a888,0.8);
+  var body=kEll(goat,0.34,0.34,0.56,coat,0,0.82,0);
+  body.castShadow=true;
+  kEll(goat,0.30,0.28,0.30,coat,0,0.86,0.42);
+  kEll(goat,0.20,0.16,0.30,patch,-0.24,0.92,-0.08,0.2);
+  kEll(goat,0.16,0.20,0.24,patch,0.26,0.78,0.18,-0.15);
+  [[-0.20,0.36],[0.20,0.36],[-0.20,-0.38],[0.20,-0.38]]
+    .forEach(function(p){
+      kCyl(goat,0.055,0.62,coat,p[0],0.42,p[1],p[1]>0?0.05:-0.05);
+      kCyl(goat,0.042,0.20,patch,p[0],0.13,p[1]+(p[1]>0?0.015:-0.015));
+      kBox(goat,0.085,0.055,0.13,dark,p[0],0.028,p[1]+0.025);
+    });
+  var neck=kEll(goat,0.17,0.34,0.20,coat,0,1.08,0.55,0,0,0.55);
+  neck.castShadow=true;
+  var head=kGroup(goat,0,1.30,0.78);
+  var skull=kEll(head,0.155,0.20,0.24,coat,0,0,0.02,0,0,0.25);
+  skull.castShadow=true;
+  kEll(head,0.105,0.12,0.17,patch,0,-0.10,0.20,0,0,0.2);
+  kEll(head,0.055,0.035,0.045,kMat(0x6e4a3a,0.8),0,-0.16,0.34);
+  [-0.105,0.105].forEach(function(x){
+    kEll(head,0.026,0.032,0.018,dark,x,0.045,0.17);
+  });
+  var ears=[];
+  [-1,1].forEach(function(side){
+    var ear=kGroup(head,side*0.13,0.10,-0.02);
+    var flap=kEll(ear,0.075,0.30,0.045,coat,side*0.10,-0.24,0,
+      side*0.38);
+    flap.castShadow=true;
+    kEll(ear,0.045,0.22,0.02,kMat(0xd9b8a0,0.9),
+      side*0.115,-0.24,0.035,side*0.38);
+    ears.push(ear);
+    kCurve(head,[kV(side*0.07,0.17,-0.05),kV(side*0.11,0.30,-0.20),
+      kV(side*0.09,0.30,-0.38),kV(side*0.05,0.20,-0.48)],0.030,horn);
+  });
+  var beard=kCone(head,0.065,0.30,patch,0,-0.34,0.18,Math.PI);
+  beard.scale.z=0.065*0.55;
+  var tail=kGroup(goat,0,1.02,-0.54);
+  kCurve(tail,[kV(0,0,0),kV(0.03,0.16,-0.10),kV(0.01,0.30,-0.13)],
+    0.045,coat);
+  kampungAnims.push(function(t){
+    head.rotation.x=0.16+Math.sin(t*0.55)*0.13;
+    ears[0].rotation.z=Math.sin(t*1.3)*0.07;
+    ears[1].rotation.z=Math.sin(t*1.3+0.7)*0.07;
+    tail.rotation.z=Math.sin(t*2.6)*0.22;
+  });
+})();
+
+/* ---------- burung: gereja, perkutut, kutilang ---------- */
+function makeBird(o){
+  var bird=kGroup(o.parent||scene,o.x||0,o.y||0,o.z||0,o.ry||0);
+  var s=o.scale||1;
+  bird.scale.setScalar(s);
+  var bodyMat=kMat(o.body,0.9),bellyMat=kMat(o.belly,0.9),
+      wingMat=kMat(o.wing,0.9),dark=kMat(0x1c1408,0.4);
+  var body=kEll(bird,0.075,0.070,0.115,bodyMat,0,0.105,0,0,0,-0.28);
+  body.castShadow=true;
+  kEll(bird,0.058,0.055,0.085,bellyMat,0,0.085,0.035,0,0,-0.25);
+  var wings=[];
+  [-1,1].forEach(function(side){
+    var wing=kEll(bird,0.022,0.052,0.105,wingMat,
+      side*0.072,0.115,-0.015,side*0.18,side*0.10,-0.22);
+    wings.push(wing);
+    if(o.wingBar){
+      kBox(bird,0.012,0.016,0.07,kMat(0xf7f3e8,0.85),
+        side*0.092,0.125,-0.01,side*0.10,side*0.18);
+    }
+  });
+  var tailLen=o.longTail?0.24:0.14;
+  var tail=kGroup(bird,0,0.105,-0.105);
+  var tailMesh=kBox(tail,0.055,0.014,tailLen,wingMat,
+    0,-0.012,-tailLen/2,0,0,0.30);
+  if(o.tailTip){
+    kBox(tail,0.057,0.016,0.035,kMat(o.tailTip,0.9),
+      0,-0.048,-tailLen+0.01,0,0,0.30);
+  }
+  var head=kGroup(bird,0,0.175,0.085);
+  kEll(head,0.058,0.056,0.060,kMat(o.head||o.body,0.9),0,0,0);
+  if(o.cheek){
+    [-1,1].forEach(function(side){
+      kEll(head,0.018,0.034,0.040,kMat(o.cheek,0.9),
+        side*0.048,-0.012,0.018);
+    });
+  }
+  if(o.bib){
+    kEll(head,0.034,0.045,0.025,kMat(0x241a12,0.9),0,-0.038,0.042);
+  }
+  if(o.barredNeck){
+    for(var i=0;i<3;i++){
+      kTorus(head,0.052-i*0.004,0.006,kMat(0x3a3128,0.9),
+        0,-0.045-i*0.020,0.012-i*0.008,Math.PI/2.35);
+    }
+  }
+  if(o.crest){
+    var crest=kCone(head,0.030,0.11,kMat(0x1c1a16,0.9),
+      0,0.085,-0.025,-0.55);
+    crest.scale.x=0.030*0.45;
+  }
+  var beak=kCone(head,0.020,o.beakLen||0.055,
+    kMat(o.beak||0x3a3128,0.65),0,-0.006,0.082,Math.PI/2);
+  beak.scale.x=0.020*0.72;
+  [-1,1].forEach(function(side){
+    kEll(head,0.010,0.010,0.008,dark,side*0.047,0.014,0.040);
+  });
+  [-0.032,0.032].forEach(function(x){
+    kCyl(bird,0.006,0.075,kMat(o.legs||0x8a6a4a,0.8),x,0.038,0.015);
+    kBox(bird,0.035,0.008,0.055,kMat(o.legs||0x8a6a4a,0.8),
+      x,0.004,0.035);
+  });
+  return {group:bird,head:head,tail:tail,wings:wings};
+}
+/* gereja: satu mematuk remah di tanah, satu di atas etalase,
+   satu lagi di tanah depan (bangku kayunya sudah dihapus) */
+var sparrowGround=makeBird({x:0.72,y:0,z:4.12,ry:-0.7,scale:0.92,
+  body:0x8a6a4a,belly:0xd8c8ae,wing:0x6e4a2c,head:0x7a4a2c,
+  bib:true,wingBar:true,beak:0x2c2118});
+var sparrowEtalase=makeBird({parent:etalase,x:-0.34,y:1.43,z:-0.10,
+  ry:0.85,scale:0.88,body:0x8a6a4a,belly:0xd8c8ae,wing:0x6e4a2c,
+  head:0x7a4a2c,bib:true,wingBar:true,beak:0x2c2118});
+var sparrowBench=makeBird({x:1.52,y:0,z:4.38,ry:2.65,scale:0.85,
+  body:0x96755a,belly:0xe0d0b4,wing:0x755233,head:0x845434,
+  bib:true,wingBar:true,beak:0x2c2118});
+/* remah gorengan yang dipatuk */
+for(var crumbI=0;crumbI<7;crumbI++){
+  kEll(scene,0.016,0.010,0.014,kMat(0xd9903a,0.9),
+    0.62+((crumbI*37)%23)/100,0.012,4.26+((crumbI*29)%17)/100);
+}
+/* kutilang bertengger di kabel lampu depan */
+var kutilang=makeBird({x:-2.42,y:2.72,z:2.47,ry:2.55,scale:0.90,
+  body:0x7a6a3f,belly:0xe8e0c8,wing:0x5c4f2c,head:0x2c2820,
+  cheek:0xf7f3e8,crest:true,tailTip:0xf2c230,beak:0x1c1a16,
+  beakLen:0.065});
+kampungAnims.push(function(t){
+  sparrowGround.head.rotation.x=
+    Math.max(0,Math.sin(t*3.4))*0.75;
+  sparrowGround.group.position.y=
+    Math.max(0,Math.sin(t*6.8+1))*0.012;
+  sparrowGround.tail.rotation.x=Math.sin(t*5.2)*0.16;
+  sparrowEtalase.head.rotation.y=Math.sin(t*1.9)*0.55;
+  sparrowEtalase.tail.rotation.x=Math.sin(t*4.1+2)*0.14;
+  sparrowBench.head.rotation.y=Math.sin(t*1.5+4)*0.45;
+  kutilang.tail.rotation.x=Math.sin(t*2.8)*0.22;
+  kutilang.head.rotation.y=Math.sin(t*1.1+2)*0.38;
+  kutilang.group.rotation.z=Math.sin(t*0.9)*0.035;
+});
+
+/* ---------- cicak di dinding dalam dekat lampu ---------- */
+(function(){
+  var gecko=kGroup(scene,1.665,2.06,-0.22,0);
+  gecko.rotation.y=-Math.PI/2;
+  gecko.rotation.z=-0.42;
+  var skin=new THREE.MeshStandardMaterial({color:0xcbbfa4,
+    roughness:0.85,transparent:true,opacity:0.92});
+  var body=kEll(gecko,0.052,0.165,0.020,skin,0,0,0);
+  kEll(gecko,0.055,0.070,0.022,skin,0,0.205,0.002);
+  [-1,1].forEach(function(side){
+    kEll(gecko,0.016,0.020,0.010,kMat(0x2c2118,0.4),
+      side*0.038,0.225,0.018);
+    [[0.13,0.55],[-0.12,-0.55]].forEach(function(leg){
+      var hip=kV(side*0.045,leg[0],0.004);
+      var foot=kV(side*0.145,leg[0]+leg[1]*0.11,0.006);
+      kTube(gecko,hip,foot,0.013,skin);
+      for(var toe=0;toe<4;toe++){
+        var ang=(toe-1.5)*0.42;
+        kTube(gecko,foot,kV(foot.x+Math.sin(ang)*0.035+
+          side*0.012,foot.y+Math.cos(ang)*0.035*(leg[1]>0?1:-1),
+          0.008),0.0045,skin);
+        kEll(gecko,0.009,0.009,0.005,skin,
+          foot.x+Math.sin(ang)*0.038+side*0.014,
+          foot.y+Math.cos(ang)*0.038*(leg[1]>0?1:-1),0.009);
+      }
+    });
+  });
+  var tail=kGroup(gecko,0,-0.155,0);
+  kCurve(tail,[kV(0,0,0),kV(0.018,-0.14,0.002),
+    kV(0.065,-0.27,0.004),kV(0.13,-0.34,0.006)],0.016,skin);
+  kampungAnims.push(function(t){
+    tail.rotation.z=Math.sin(t*1.4)*0.10;
+    body.scale.x=0.052+Math.sin(t*3.2)*0.0025;
+    gecko.position.y=2.06+Math.sin(t*0.23)*0.018;
+  });
+})();
+
+/* ---------- bebek tua ojek kampung ----------
+   Dimundurkan lagi ke belakang-kiri supaya tidak
+   menghalangi pintu masuk di dinding kiri (z 0.20..1.00). */
+(function(){
+  var motor=kGroup(scene,-3.28,0,0.02,0.92);
+  motor.userData.mergeStatic=true;
+  var paint=kMat(0x2e6e6a,0.55,0.25),paintFaded=kMat(0x5c8a84,0.7,0.15),
+      black=kMat(0x1c1c20,0.8),chrome=kMat(0xb9c0c8,0.3,0.85),
+      rust=kMat(0x8a4a26,0.95),seatMat=kMat(0x2a2018,0.85);
+  function wheel(z){
+    var w=kGroup(motor,0,0.31,z);
+    var tire=kTorus(w,0.255,0.052,black,0,0,0,0,Math.PI/2);
+    tire.castShadow=true;
+    kCyl(w,0.055,0.09,chrome,0,0,0,0,Math.PI/2);
+    for(var i=0;i<6;i++){
+      var spoke=kBox(w,0.014,0.47,0.014,chrome,0,0,0);
+      spoke.rotation.x=i*Math.PI/6;
+    }
+    return w;
+  }
+  wheel(0.64);wheel(-0.64);
+  /* rangka step-through khas motor bebek */
+  kCurve(motor,[kV(0,0.78,0.48),kV(0,0.58,0.30),kV(0,0.42,0.02),
+    kV(0,0.48,-0.38),kV(0,0.72,-0.58)],0.045,paint);
+  var shield=kEll(motor,0.21,0.34,0.10,paintFaded,0,0.66,0.43,0,0,-0.20);
+  shield.castShadow=true;
+  kEll(motor,0.16,0.25,0.06,paint,0,0.68,0.50,0,0,-0.20);
+  kBox(motor,0.34,0.045,0.42,black,0,0.34,0.08);
+  [-1,1].forEach(function(side){
+    var cover=kEll(motor,0.075,0.17,0.42,paint,
+      side*0.13,0.62,-0.38,0,0,0.08);
+    cover.castShadow=true;
+    kEll(motor,0.035,0.07,0.16,rust,side*0.20,0.52,-0.48);
+    kTube(motor,kV(side*0.07,0.82,0.50),kV(side*0.07,0.31,0.64),
+      0.026,chrome);
+    kTube(motor,kV(side*0.10,0.78,-0.52),kV(side*0.10,0.34,-0.62),
+      0.030,black);
+    kTube(motor,kV(side*0.10,0.72,-0.50),kV(side*0.10,0.42,-0.60),
+      0.016,kMat(0xc1272d,0.6));
+  });
+  var seat=kEll(motor,0.17,0.075,0.50,seatMat,0,0.86,-0.22);
+  seat.castShadow=true;
+  kBox(motor,0.16,0.018,0.22,kMat(0x6e4a30,0.9),0.02,0.925,-0.34,
+    0.15,0.04); /* tambalan jok sobek */
+  kBox(motor,0.34,0.24,0.30,kMat(0x3a3f47,0.65,0.35),0,0.36,-0.08);
+  kCyl(motor,0.11,0.30,chrome,0,0.34,0.08,0,Math.PI/2);
+  /* knalpot + pelindung rantai */
+  kTube(motor,kV(0.14,0.30,0.02),kV(0.17,0.38,-0.58),0.035,chrome);
+  kCyl(motor,0.055,0.34,kMat(0x8a8f96,0.4,0.7),0.175,0.40,-0.62,
+    Math.PI/2);
+  kEll(motor,0.035,0.09,0.34,black,-0.15,0.38,-0.42);
+  /* setang, lampu, spion */
+  kTube(motor,kV(0,0.80,0.48),kV(0,1.02,0.42),0.032,chrome);
+  kCyl(motor,0.025,0.58,chrome,0,1.04,0.42,0,Math.PI/2);
+  [-1,1].forEach(function(side){
+    kCyl(motor,0.034,0.13,black,side*0.30,1.04,0.42,0,Math.PI/2);
+    kTube(motor,kV(side*0.20,1.05,0.42),kV(side*0.30,1.24,0.38),
+      0.011,chrome);
+    kEll(motor,0.075,0.055,0.018,black,side*0.32,1.27,0.37,
+      side*0.15,side*0.25);
+    kEll(motor,0.062,0.044,0.008,chrome,side*0.32,1.27,0.345,
+      side*0.15,side*0.25);
+  });
+  var lamp=kCyl(motor,0.085,0.10,chrome,0,0.94,0.53,Math.PI/2);
+  lamp.castShadow=true;
+  var lens=kCyl(motor,0.072,0.018,
+    new THREE.MeshStandardMaterial({color:0xffe9b8,
+      emissive:0xffc98a,emissiveIntensity:0.55,roughness:0.3}),
+    0,0.94,0.585,Math.PI/2);
+  /* spakbor depan/belakang */
+  var fenderF=kTorus(motor,0.335,0.035,paintFaded,0,0.31,0.64,
+    0,Math.PI/2,Math.PI*0.85);
+  fenderF.rotation.z=Math.PI*0.08;
+  var fenderR=kTorus(motor,0.335,0.035,paint,0,0.31,-0.64,
+    0,Math.PI/2,Math.PI*0.8);
+  fenderR.rotation.z=Math.PI*0.18;
+  /* rak belakang + papan OJEK + helm gantung */
+  for(var rackI=0;rackI<4;rackI++){
+    kBox(motor,0.34,0.018,0.035,chrome,0,0.88,-0.70-rackI*0.07);
+  }
+  var ojekTex=canvasTex(384,160,function(g,w,h){
+    g.fillStyle="#f7f3e8";g.fillRect(0,0,w,h);
+    g.strokeStyle="#c1272d";g.lineWidth=12;g.strokeRect(8,8,w-16,h-16);
+    g.textAlign="center";g.textBaseline="middle";
+    g.fillStyle="#173a6e";
+    g.font="800 82px 'Bricolage Grotesque',Arial,sans-serif";
+    g.fillText("OJEK",w/2,h/2+3);
+  });
+  var ojekSign=kMesh(motor,new THREE.PlaneGeometry(0.34,0.14),
+    new THREE.MeshStandardMaterial({map:ojekTex,roughness:0.7,
+      emissive:0xffffff,emissiveMap:ojekTex,emissiveIntensity:0.28,
+      side:THREE.DoubleSide}),0,0.72,-0.93);
+  ojekSign.rotation.y=Math.PI;
+  var helmet=kGroup(motor,0.34,0.88,0.40);
+  var shell=kEll(helmet,0.115,0.105,0.125,kMat(0xc1272d,0.45),0,0,0);
+  shell.castShadow=true;
+  kBox(helmet,0.20,0.025,0.10,kMat(0x2b2f36,0.5,0.3),0,0.015,0.13,
+    0,0,-0.18);
+  kTorus(helmet,0.105,0.014,black,0,-0.055,0,Math.PI/2);
+  kTube(motor,kV(-0.08,0.34,-0.05),kV(-0.30,0.02,-0.22),0.020,black);
+  motor.rotation.z=0.045; /* miring di standar samping */
+})();
+
+/* ---------- rice cooker di meja dapur dalam ---------- */
+var riceSteam=[];
+(function(){
+  var cooker=kGroup(scene,-1.42,0.86,-0.58,0.35);
+  var bodyMat=kMat(0xf2e8d5,0.45),red=kMat(0xc1272d,0.5);
+  var body=kMesh(cooker,new THREE.CylinderGeometry(0.165,0.185,0.25,20),
+    bodyMat,0,0.125,0);
+  body.castShadow=true;
+  kCyl(cooker,0.172,0.055,red,0,0.055,0);
+  var lid=kEll(cooker,0.168,0.075,0.168,kMat(0xe8dcc2,0.45),
+    0,0.275,-0.012,0,0,-0.06);
+  lid.castShadow=true;
+  kTorus(cooker,0.075,0.016,kMat(0x3a2c1c,0.7),0,0.345,0,
+    0,0,Math.PI);
+  kBox(cooker,0.11,0.075,0.025,kMat(0x2b2f36,0.55),0,0.13,0.178);
+  var lampOn=kEll(cooker,0.014,0.014,0.008,
+    new THREE.MeshStandardMaterial({color:0xff5d5d,
+      emissive:0xff3b30,emissiveIntensity:2.2}),-0.028,0.145,0.193);
+  kEll(cooker,0.014,0.014,0.008,kMat(0x2e7d46,0.5),
+    0.028,0.145,0.193);
+  kBox(cooker,0.055,0.028,0.018,red,0,0.095,0.193);
+  /* centong nasi nyandar + kabel ke dinding */
+  var paddle=kGroup(cooker,0.20,0.02,0.10);
+  paddle.rotation.z=-0.5;
+  kCyl(paddle,0.013,0.17,kMat(0xf7f3e8,0.55),0,0.085,0);
+  kEll(paddle,0.045,0.065,0.016,kMat(0xf7f3e8,0.55),0,0.20,0);
+  kCurve(cooker,[kV(-0.10,0.06,-0.15),kV(-0.24,0.02,-0.24),
+    kV(-0.30,-0.10,-0.30)],0.010,kMat(0x1c1c20,0.8));
+  for(var i=0;i<8;i++){
+    var puff=new THREE.Sprite(new THREE.SpriteMaterial({map:softDot,
+      color:0xeaf2ff,transparent:true,opacity:0.32,depthWrite:false}));
+    puff.userData.phase=i/8;
+    cooker.add(puff);
+    riceSteam.push(puff);
+  }
+  kampungAnims.push(function(t){
+    riceSteam.forEach(function(puff){
+      var p=(t*0.22+puff.userData.phase)%1;
+      puff.position.set(Math.sin(p*7+puff.userData.phase*9)*0.035,
+        0.38+p*0.42,-0.01+Math.cos(p*6)*0.025);
+      var sc=0.07+p*0.17;
+      puff.scale.set(sc,sc,1);
+      puff.material.opacity=0.34*(1-p);
+    });
+    lampOn.material.emissiveIntensity=2.0+Math.sin(t*2.4)*0.35;
+  });
+})();
+
+/* ---------- sangkar burung bambu + perkutut ----------
+   Digantung di tiang bendera (pole world ~(2.67,*,2.31),
+   ikut bergeser lebih kanan + sedikit lebih tinggi):
+   lengan besi dari tiang ke kiri-depan, sangkar berayun
+   halus dari titik gantungnya, bendera berkibar ke kanan
+   jadi tidak saling tabrak. */
+(function(){
+  var hangPoint=new THREE.Vector3(2.21,3.04,2.50);
+  var polePoint=new THREE.Vector3(2.67,3.03,2.31);
+  var armMat=kMat(0x3a3f47,0.55,0.6);
+  kTube(scene,polePoint,hangPoint,0.024,armMat);
+  kTube(scene,new THREE.Vector3(2.67,2.61,2.31),
+    polePoint.clone().lerp(hangPoint,0.72),0.016,armMat);
+  var clamp=kCyl(scene,0.052,0.13,armMat,2.67,3.03,2.31);
+  clamp.castShadow=true;
+  kEll(scene,0.035,0.035,0.035,kMat(0x8a6a3a,0.45,0.7),
+    hangPoint.x,hangPoint.y+0.01,hangPoint.z);
+  var cagePivot=kGroup(scene,hangPoint.x,hangPoint.y,hangPoint.z,0);
+  var cage=kGroup(cagePivot,0,-0.64,0,0.25);
+  cage.userData.mergeStatic=true;
+  var bamboo=kMat(0xc8a86a,0.8),bambooDark=kMat(0x9c7a44,0.85),
+      wood=kMat(0x6b4a2c,0.85);
+  var base=kCyl(cage,0.30,0.055,wood,0,-0.34,0);
+  base.castShadow=true;
+  kCyl(cage,0.27,0.035,bambooDark,0,-0.30,0);
+  for(var i=0;i<20;i++){
+    var ang=i/20*Math.PI*2;
+    var x=Math.cos(ang)*0.285,z=Math.sin(ang)*0.285;
+    kTube(cage,kV(x,-0.31,z),kV(x*0.92,0.18,z*0.92),0.0075,bamboo);
+    kTube(cage,kV(x*0.92,0.18,z*0.92),kV(x*0.38,0.40,z*0.38),
+      0.0065,bamboo);
+  }
+  [[0.29,-0.20],[0.29,-0.02],[0.285,0.16],[0.20,0.31],[0.11,0.40]]
+    .forEach(function(ring){
+      kTorus(cage,ring[0],0.011,bambooDark,0,ring[1],0,Math.PI/2);
+    });
+  /* pintu kecil di depan + pengait */
+  kBox(cage,0.15,0.20,0.014,bambooDark,0,-0.08,0.292);
+  kBox(cage,0.11,0.16,0.008,bamboo,0,-0.08,0.300);
+  kEll(cage,0.016,0.016,0.012,kMat(0x8a6a3a,0.45,0.7),
+    0.045,-0.08,0.31);
+  /* tangkringan + cepuk pakan/minum */
+  kCyl(cage,0.016,0.50,wood,0,-0.10,0.02,0,Math.PI/2);
+  [-0.19,0.19].forEach(function(x,i){
+    kMesh(cage,new THREE.CylinderGeometry(0.045,0.034,0.055,14),
+      kMat(i?0x35d0e6:0xffb454,0.55),x,-0.24,0.17);
+  });
+  kCyl(cage,0.035,0.07,wood,0,0.45,0);
+  kTorus(cage,0.045,0.010,kMat(0x8a8f96,0.35,0.8),0,0.53,0);
+  /* tali gantung lurus ke titik ayun di lengan tiang */
+  kTube(cagePivot,kV(0,0.01,0),kV(0,-0.08,0),0.009,
+    kMat(0xd8cdb4,0.95));
+  var perkutut=makeBird({parent:cage,x:0.02,y:-0.085,z:0.02,ry:0.35,
+    scale:1.02,body:0x9a8a76,belly:0xd8cbb2,wing:0x7a6a54,
+    head:0x8a7a64,barredNeck:true,longTail:true,
+    tailTip:0xf7f3e8,beak:0x4a3a2c,legs:0xc47a7a});
+  perkutut.group.userData.noMerge=true;
+  kampungAnims.push(function(t){
+    cagePivot.rotation.z=Math.sin(t*0.85)*0.045;
+    cagePivot.rotation.x=Math.sin(t*0.67+1.1)*0.032;
+    perkutut.head.rotation.x=0.10+Math.sin(t*1.8)*0.14;
+    perkutut.head.rotation.y=Math.sin(t*0.9+0.5)*0.35;
+    perkutut.tail.rotation.x=Math.sin(t*2.2+1)*0.10;
+  });
+})();
+
+/* ---------- sumur timba di pojok kanan-belakang ----------
+   Lebih ke kanan lagi, jauh dari tiang billboard. */
+(function(){
+  var well=kGroup(scene,4.08,0,-2.32,-0.35);
+  well.userData.mergeStatic=true;
+  var stone=kMat(0x8a8578,0.95),stoneDark=kMat(0x6e6a5e,0.95),
+      wood=kMat(0x6b4a2c,0.9),darkWood2=kMat(0x4a3220,0.9);
+  var ring=kMesh(well,new THREE.CylinderGeometry(0.56,0.62,0.62,18,1,true),
+    new THREE.MeshStandardMaterial({color:0x8a8578,roughness:0.95,
+      side:THREE.DoubleSide}),0,0.31,0);
+  ring.castShadow=true;ring.receiveShadow=true;
+  kMesh(well,new THREE.CylinderGeometry(0.46,0.46,0.60,18,1,true),
+    new THREE.MeshStandardMaterial({color:0x2c2a24,roughness:1,
+      side:THREE.BackSide}),0,0.32,0);
+  var water=kCyl(well,0.45,0.02,
+    new THREE.MeshStandardMaterial({color:0x14506e,roughness:0.15,
+      emissive:0x0e3a5c,emissiveIntensity:0.35}),0,0.42,0);
+  for(var i=0;i<11;i++){
+    var ang=i/11*Math.PI*2;
+    var block=kBox(well,0.30,0.11,0.17,i%2?stone:stoneDark,
+      Math.cos(ang)*0.53,0.65,Math.sin(ang)*0.53,-ang+Math.PI/2,
+      (i%3-1)*0.03);
+    block.castShadow=true;
+    if(i%3===0){
+      kEll(well,0.09,0.035,0.06,kMat(0x3f6e35,1),
+        Math.cos(ang)*0.58,0.30+(i%4)*0.07,Math.sin(ang)*0.58);
+    }
+  }
+  [-0.66,0.66].forEach(function(x){
+    var post=kCyl(well,0.055,1.62,wood,x,0.81,0);
+    post.castShadow=true;
+    kTube(well,kV(x,0.25,0),kV(x*1.35,0.02,0.34),0.030,darkWood2);
+  });
+  var axle=kCyl(well,0.052,1.48,darkWood2,0,1.52,0,0,Math.PI/2);
+  axle.castShadow=true;
+  kCyl(well,0.085,0.34,wood,0,1.52,0,0,Math.PI/2);
+  for(var wrap=0;wrap<4;wrap++){
+    kTorus(well,0.092,0.012,kMat(0xd8cdb4,0.95),
+      -0.10+wrap*0.065,1.52,0,0,Math.PI/2);
+  }
+  /* engkol */
+  kTube(well,kV(0.78,1.52,0),kV(0.92,1.52,0),0.024,darkWood2);
+  kTube(well,kV(0.92,1.52,0),kV(0.92,1.30,0.10),0.022,darkWood2);
+  kCyl(well,0.030,0.20,wood,0.92,1.24,0.13,0.5);
+  var bucketGroup=kGroup(well,0,0.92,0);
+  bucketGroup.userData.noMerge=true;
+  kTube(well,kV(0,1.50,0),kV(0,1.10,0),0.011,kMat(0xd8cdb4,0.95));
+  var bucket=kMesh(bucketGroup,
+    new THREE.CylinderGeometry(0.17,0.13,0.28,16,1,true),
+    new THREE.MeshStandardMaterial({color:0x2e4a56,roughness:0.6,
+      metalness:0.35,side:THREE.DoubleSide}),0,0,0);
+  bucket.castShadow=true;
+  kCyl(bucketGroup,0.13,0.02,kMat(0x223842,0.7,0.3),0,-0.14,0);
+  kCyl(bucketGroup,0.155,0.018,
+    new THREE.MeshStandardMaterial({color:0x1c5a7a,roughness:0.15,
+      emissive:0x0e3a5c,emissiveIntensity:0.3}),0,0.10,0);
+  kTorus(bucketGroup,0.165,0.012,kMat(0x8a8f96,0.4,0.7),
+    0,0.14,0,Math.PI/2);
+  kTorus(bucketGroup,0.16,0.011,kMat(0x8a8f96,0.4,0.7),
+    0,0.16,0,0,0,Math.PI);
+  /* gayung di bibir sumur + genangan */
+  var gayung=kGroup(well,0.48,0.74,0.34,0.7);
+  kMesh(gayung,new THREE.CylinderGeometry(0.085,0.07,0.10,14,1,true),
+    new THREE.MeshStandardMaterial({color:0xc1272d,roughness:0.55,
+      side:THREE.DoubleSide}),0,0,0);
+  kCyl(gayung,0.07,0.015,kMat(0xa8321f,0.6),0,-0.05,0);
+  kBox(gayung,0.035,0.018,0.20,kMat(0xc1272d,0.55),0,0.03,0.16);
+  var puddle=kCyl(well,0.42,0.012,
+    new THREE.MeshStandardMaterial({color:0x1c4a66,roughness:0.12,
+      transparent:true,opacity:0.75,emissive:0x0e2c44,
+      emissiveIntensity:0.3}),0.72,0.012,0.55);
+  puddle.scale.z=0.30;
+  kampungAnims.push(function(t){
+    bucketGroup.rotation.z=Math.sin(t*0.9)*0.045;
+    bucketGroup.rotation.x=Math.sin(t*0.73+1)*0.035;
+    water.position.y=0.42+Math.sin(t*1.6)*0.004;
+  });
+})();
+
+/* ---------- perintilan dapur rumah + alat masak ---------- */
+(function(){
+  var kitchen=kGroup(scene,-1.22,0.12,-0.52,0);
+  kitchen.userData.mergeStatic=true;
+  var cabinet=kMat(0x2e6e6a,0.8),wood=kMat(0x8a5a34,0.85),
+      darkWood3=kMat(0x4a3220,0.9),steel=kMat(0xb9c0c8,0.35,0.8),
+      blackMetal=kMat(0x2b2f36,0.55,0.5);
+  var body=kBox(kitchen,0.78,0.68,0.52,cabinet,0,0.34,0);
+  body.castShadow=true;
+  kBox(kitchen,0.86,0.05,0.60,wood,0,0.715,0);
+  [-0.20,0.20].forEach(function(x){
+    kBox(kitchen,0.34,0.54,0.025,kMat(0x357a74,0.8),x,0.34,0.27);
+    kEll(kitchen,0.022,0.022,0.022,steel,x+(x<0?0.12:-0.12),0.36,0.30);
+  });
+  /* kompor + wajan berisi gorengan */
+  kBox(kitchen,0.36,0.07,0.36,blackMetal,0.20,0.775,0.02);
+  kCyl(kitchen,0.115,0.025,kMat(0x171a1f,0.6,0.4),0.20,0.82,0.02);
+  var flameRing=kTorus(kitchen,0.075,0.012,
+    new THREE.MeshStandardMaterial({color:0x5aa2ff,
+      emissive:0x2e7dff,emissiveIntensity:1.8,roughness:0.4}),
+    0.20,0.835,0.02,Math.PI/2);
+  flameRing.userData.noMerge=true;
+  var wokPts=[];
+  for(var wi=0;wi<=8;wi++){
+    var wt=wi/8;
+    wokPts.push(new THREE.Vector2(0.035+wt*0.165,wt*wt*0.095));
+  }
+  var wok=kMesh(kitchen,new THREE.LatheGeometry(wokPts,22),
+    new THREE.MeshStandardMaterial({color:0x33363f,roughness:0.45,
+      metalness:0.65,side:THREE.DoubleSide}),0.20,0.845,0.02);
+  wok.castShadow=true;
+  [-1,1].forEach(function(side){
+    kTorus(kitchen,0.045,0.010,blackMetal,
+      0.20+side*0.215,0.925,0.02,0,Math.PI/2,Math.PI);
+  });
+  for(var gi=0;gi<7;gi++){
+    kEll(kitchen,0.038,0.024,0.030,kMat(gi%2?0xd9903a:0xb96a28,0.8),
+      0.20+((gi*53)%17-8)/100,0.925,0.02+((gi*37)%13-6)/100);
+  }
+  /* sutil nyandar di wajan */
+  var sutil=kGroup(kitchen,0.34,0.90,0.10);
+  sutil.rotation.z=-0.75;sutil.rotation.x=0.25;
+  kCyl(sutil,0.011,0.24,wood,0,0.12,0);
+  kBox(sutil,0.075,0.10,0.012,steel,0,-0.035,0);
+  /* panci + cobek/ulekan + termos */
+  var pot=kMesh(kitchen,new THREE.CylinderGeometry(0.105,0.095,0.13,18),
+    steel,0.02,0.805,-0.17);
+  pot.castShadow=true;
+  kEll(kitchen,0.105,0.035,0.105,kMat(0xd8dde2,0.35,0.8),
+    0.02,0.875,-0.17);
+  kEll(kitchen,0.022,0.022,0.022,blackMetal,0.02,0.91,-0.17);
+  [-1,1].forEach(function(side){
+    kTorus(kitchen,0.035,0.009,blackMetal,0.02+side*0.115,0.83,-0.17,
+      0,Math.PI/2,Math.PI);
+  });
+  kMesh(kitchen,new THREE.CylinderGeometry(0.115,0.085,0.05,18),
+    kMat(0x5c5648,0.95),-0.04,0.765,0.17);
+  kCyl(kitchen,0.088,0.018,kMat(0xc93a3a,0.85),-0.04,0.79,0.17);
+  var ulekan=kMesh(kitchen,new THREE.CapsuleGeometry(0.026,0.09,4,10),
+    kMat(0x6e6a5e,0.95),0.035,0.80,0.20);
+  ulekan.rotation.z=1.15;ulekan.rotation.y=0.4;
+  var termos=kGroup(kitchen,-0.34,0.74,0.16);
+  kCyl(termos,0.066,0.27,kMat(0x17879c,0.5),0,0.135,0);
+  kCyl(termos,0.068,0.045,kMat(0xf2e8d5,0.55),0,0.29,0);
+  kEll(termos,0.045,0.035,0.045,kMat(0xc1272d,0.55),0,0.335,0);
+  kTorus(termos,0.055,0.010,kMat(0xf2e8d5,0.6),0.075,0.17,0,
+    0,0,Math.PI);
+  /* talenan nyandar */
+  var board=kBox(kitchen,0.24,0.34,0.025,kMat(0xc8a86a,0.85),
+    0.36,0.88,-0.20,0.15,0,-0.16);
+  board.castShadow=true;
+  /* lap dapur bergaris di pintu kabinet */
+  var lapTex=canvasTex(128,192,function(g,w,h){
+    g.fillStyle="#f7f3e8";g.fillRect(0,0,w,h);
+    g.fillStyle="#c1272d";
+    for(var x=10;x<w;x+=28)g.fillRect(x,0,9,h);
+    g.fillStyle="rgba(96,74,44,.20)";g.fillRect(0,h-42,w,42);
+  });
+  var lap=kMesh(kitchen,new THREE.PlaneGeometry(0.18,0.30),
+    new THREE.MeshStandardMaterial({map:lapTex,roughness:0.9,
+      side:THREE.DoubleSide}),-0.28,0.48,0.295);
+  lap.rotation.x=0.05;
+  /* rak bumbu + rel alat masak di dinding dalam kiri */
+  var spice=kGroup(scene,-1.63,1.34,-0.52,Math.PI/2);
+  spice.userData.mergeStatic=true;
+  kBox(spice,0.74,0.035,0.17,wood,0,0,0);
+  kBox(spice,0.74,0.035,0.17,wood,0,0.24,-0.01);
+  var spiceCols=[0xc1272d,0xd9903a,0x2e7d46,0xf2e8d5,0x8a5a34,0xc93a72];
+  spiceCols.forEach(function(col,i){
+    var x=-0.30+i*0.12,y=i%2?0.315:0.075;
+    kCyl(spice,0.037,0.095,kMat(col,0.6),x,y,0.01);
+    kCyl(spice,0.040,0.022,kMat(0xf7f3e8,0.55),x,y+0.058,0.01);
+  });
+  var rail=kGroup(scene,-1.645,1.78,-0.52,0);
+  rail.userData.mergeStatic=true;
+  kCyl(rail,0.011,0.80,steel,0,0,0,Math.PI/2);
+  var utensilZ=[-0.32,-0.16,0,0.16,0.32];
+  utensilZ.forEach(function(z,i){
+    kTorus(rail,0.020,0.005,steel,0.012,-0.015,z,0,Math.PI/2);
+    if(i===0){ /* sutil */
+      kCyl(rail,0.009,0.24,wood,0.025,-0.16,z);
+      kBox(rail,0.012,0.10,0.075,steel,0.025,-0.33,z);
+    }else if(i===1){ /* sendok sayur */
+      kCyl(rail,0.008,0.26,steel,0.025,-0.17,z);
+      kEll(rail,0.018,0.045,0.055,steel,0.03,-0.34,z);
+    }else if(i===2){ /* pisau */
+      kCyl(rail,0.013,0.11,darkWood3,0.025,-0.10,z);
+      kBox(rail,0.008,0.20,0.045,kMat(0xd8dde2,0.3,0.85),
+        0.025,-0.26,z+0.008,0,0.06);
+    }else if(i===3){ /* saringan */
+      kCyl(rail,0.008,0.18,steel,0.025,-0.13,z);
+      kTorus(rail,0.055,0.008,steel,0.025,-0.29,z,0,Math.PI/2);
+      kCyl(rail,0.050,0.006,kMat(0x9aa2ac,0.5,0.7),
+        0.025,-0.29,z,0,Math.PI/2);
+    }else{ /* capit gorengan */
+      kTube(rail,kV(0.025,-0.03,z-0.025),kV(0.025,-0.34,z-0.045),
+        0.007,steel);
+      kTube(rail,kV(0.025,-0.03,z+0.025),kV(0.025,-0.34,z+0.045),
+        0.007,steel);
+    }
+  });
+  /* keranjang cabai/bawang + tempat beras */
+  var basket=kGroup(scene,-0.70,0.12,-0.30,0.3);
+  basket.userData.mergeStatic=true;
+  kMesh(basket,new THREE.CylinderGeometry(0.19,0.145,0.17,16,1,true),
+    new THREE.MeshStandardMaterial({color:0xb98a4e,roughness:0.9,
+      side:THREE.DoubleSide}),0,0.085,0);
+  kTorus(basket,0.19,0.014,kMat(0x8a5a34,0.9),0,0.17,0,Math.PI/2);
+  for(var bi=0;bi<12;bi++){
+    var bx=((bi*47)%23-11)/100,bz=((bi*31)%19-9)/100;
+    if(bi%3===0){
+      var chili=kCone(basket,0.016,0.085,kMat(0xc1272d,0.6),
+        bx,0.20,bz,1.1,bi*0.5);
+    }else{
+      kEll(basket,0.032,0.038,0.032,
+        kMat(bi%3===1?0xd9b8d0:0xf2e8d5,0.8),bx,0.185,bz);
+    }
+  }
+  var riceBin=kGroup(scene,-1.50,0.12,0.04,0.2);
+  riceBin.userData.mergeStatic=true;
+  var binBody=kMesh(riceBin,
+    new THREE.CylinderGeometry(0.20,0.18,0.42,18),
+    kMat(0xe8dcc2,0.65),0,0.21,0);
+  binBody.castShadow=true;
+  kCyl(riceBin,0.205,0.055,kMat(0x2e7d46,0.6),0,0.445,0);
+  kEll(riceBin,0.035,0.025,0.035,kMat(0x245c38,0.6),0,0.49,0);
+  kampungAnims.push(function(t){
+    flameRing.material.emissiveIntensity=1.55+Math.sin(t*11)*0.35;
+    flameRing.scale.set(1,1,1+Math.sin(t*13)*0.05);
+  });
+})();
+
+/* ---------- perintilan alat saji di counter ---------- */
+(function(){
+  var steel=kMat(0xb9c0c8,0.35,0.8),ceramic=kMat(0xf7f3e8,0.4);
+  var tray=kGroup(scene,-0.28,1.12,1.40,-0.06);
+  tray.userData.mergeStatic=true;
+  kBox(tray,0.54,0.025,0.35,kMat(0xc1272d,0.55),0,0.013,0);
+  [[0,0.17,0.54,0.025],[0,-0.17,0.54,0.025]].forEach(function(e){
+    kBox(tray,e[2],0.045,e[3],kMat(0xa8321f,0.55),e[0],0.035,e[1]);
+  });
+  for(var pi=0;pi<5;pi++){
+    kCyl(tray,0.108,0.014,ceramic,-0.15+pi*0.004,
+      0.035+pi*0.016,-0.03);
+    kTorus(tray,0.082,0.006,kMat(0x2456a8,0.5),
+      -0.15+pi*0.004,0.043+pi*0.016,-0.03,Math.PI/2);
+  }
+  for(var bo=0;bo<3;bo++){
+    kMesh(tray,new THREE.CylinderGeometry(0.085,0.052,0.065,16),
+      bo===1?kMat(0x35d0e6,0.5):ceramic,0.13,0.06+bo*0.038,-0.05);
+  }
+  [-0.02,0.09,0.20].forEach(function(x){
+    kMesh(tray,new THREE.CylinderGeometry(0.034,0.028,0.095,14,1,true),
+      new THREE.MeshStandardMaterial({color:0xd8ecff,roughness:0.12,
+        transparent:true,opacity:0.38,side:THREE.DoubleSide,
+        depthWrite:false}),x,0.075,0.10);
+  });
+  /* tempat sendok-garpu */
+  var holder=kGroup(scene,0.20,1.12,1.43,0.1);
+  holder.userData.mergeStatic=true;
+  kMesh(holder,new THREE.CylinderGeometry(0.068,0.058,0.14,16),
+    kMat(0x2456a8,0.55),0,0.07,0);
+  for(var ci=0;ci<7;ci++){
+    var cx=((ci*29)%9-4)/100,cz=((ci*41)%9-4)/100;
+    var lean=(ci-3)*0.09;
+    kTube(holder,kV(cx,0.10,cz),kV(cx+lean*0.25,0.30,cz),0.006,steel);
+    if(ci%2){
+      kBox(holder,0.026,0.055,0.008,steel,cx+lean*0.28,0.325,cz,
+        0,lean);
+    }else{
+      kEll(holder,0.020,0.034,0.008,steel,cx+lean*0.28,0.325,cz,
+        lean);
+    }
+  }
+  /* teko enamel */
+  var teko=kGroup(scene,0.52,1.12,1.38,-0.35);
+  teko.userData.mergeStatic=true;
+  var tekoBody=kEll(teko,0.105,0.095,0.105,kMat(0xf2e8d5,0.4),0,0.095,0);
+  tekoBody.castShadow=true;
+  kCyl(teko,0.055,0.035,kMat(0x2456a8,0.5),0,0.19,0);
+  kEll(teko,0.024,0.024,0.024,kMat(0x241207,0.6),0,0.22,0);
+  kTube(teko,kV(0.085,0.10,0),kV(0.19,0.17,0),0.020,
+    kMat(0xf2e8d5,0.4));
+  kTorus(teko,0.070,0.013,kMat(0x2456a8,0.5),-0.115,0.11,0,
+    0,0,Math.PI);
+})();
+
+/* ---------- perintilan cuci piring ---------- */
+(function(){
+  var station=kGroup(scene,2.12,0,-1.30,0.48);
+  station.userData.mergeStatic=true;
+  var wood=kMat(0x6b4a2c,0.9),steel=kMat(0xb9c0c8,0.4,0.7),
+      ceramic=kMat(0xf7f3e8,0.4);
+  var top=kBox(station,0.82,0.05,0.54,wood,0,0.72,0);
+  top.castShadow=true;
+  [[-0.36,-0.22],[0.36,-0.22],[-0.36,0.22],[0.36,0.22]]
+    .forEach(function(p){
+      kBox(station,0.055,0.72,0.055,kMat(0x4a3220,0.9),p[0],0.36,p[1]);
+    });
+  kBox(station,0.74,0.035,0.46,wood,0,0.20,0);
+  /* baskom + air sabun + busa */
+  kMesh(station,new THREE.CylinderGeometry(0.25,0.19,0.17,18,1,true),
+    new THREE.MeshStandardMaterial({color:0x2456a8,roughness:0.55,
+      side:THREE.DoubleSide}),-0.16,0.83,0);
+  kCyl(station,0.19,0.02,kMat(0x173a6e,0.6),-0.16,0.755,0);
+  kCyl(station,0.225,0.018,kMat(0xbfe0ff,0.25),-0.16,0.885,0);
+  for(var fi=0;fi<10;fi++){
+    kEll(station,0.026,0.018,0.026,kMat(0xffffff,0.7),
+      -0.16+((fi*43)%29-14)/100,0.905,((fi*31)%23-11)/100);
+  }
+  var dirty=kCyl(station,0.105,0.014,ceramic,-0.20,0.91,0.03,0.35,0.2);
+  /* rak tiris: piring berdiri + mangkuk tengkurap */
+  var rack=kGroup(station,0.24,0.745,-0.02,0);
+  [-0.16,0.16].forEach(function(z){
+    kTube(rack,kV(-0.16,0,z),kV(0.16,0,z),0.009,steel);
+    kTube(rack,kV(-0.16,0,z),kV(-0.16,0.16,z),0.009,steel);
+    kTube(rack,kV(0.16,0,z),kV(0.16,0.16,z),0.009,steel);
+  });
+  for(var pi=0;pi<4;pi++){
+    var plate=kCyl(rack,0.115,0.013,pi===2?
+      kMat(0xffb454,0.5):ceramic,-0.11+pi*0.073,0.12,0,0,0.16);
+    plate.rotation.set(0,0,Math.PI/2+0.12);
+  }
+  kMesh(rack,new THREE.CylinderGeometry(0.052,0.085,0.065,16),
+    kMat(0x35d0e6,0.5),0.02,0.035,0.19);
+  /* spons, sabun cuci, ember + gayung */
+  kBox(station,0.11,0.035,0.075,kMat(0xffd23f,0.9),0.08,0.765,0.19,
+    0.3);
+  kBox(station,0.11,0.014,0.075,kMat(0x2e7d46,0.95),0.08,0.79,0.19,
+    0.3);
+  var soap=kGroup(station,-0.38,0.745,0.17);
+  kCyl(soap,0.035,0.13,kMat(0x4cc96f,0.5),0,0.065,0);
+  kCyl(soap,0.014,0.045,kMat(0xf7f3e8,0.55),0,0.15,0);
+  kBox(soap,0.055,0.016,0.02,kMat(0xf7f3e8,0.55),0.018,0.175,0);
+  var ember=kGroup(station,-0.24,0.22,0.30);
+  kMesh(ember,new THREE.CylinderGeometry(0.17,0.135,0.26,16,1,true),
+    new THREE.MeshStandardMaterial({color:0x2e2a24,roughness:0.8,
+      side:THREE.DoubleSide}),0,0.13,0);
+  kCyl(ember,0.135,0.02,kMat(0x1c1a16,0.85),0,0.012,0);
+  kTorus(ember,0.16,0.010,steel,0,0.27,0,0,0,Math.PI);
+  kMesh(station,new THREE.CylinderGeometry(0.075,0.06,0.09,14,1,true),
+    new THREE.MeshStandardMaterial({color:0xff5da2,roughness:0.55,
+      side:THREE.DoubleSide}),0.30,0.79,0.19);
+  kBox(station,0.032,0.016,0.17,kMat(0xff5da2,0.55),
+    0.30,0.82,0.31);
+})();
+
+/* ---------- pajangan & lampu ---------- */
+(function(){
+  /* petromak gantung di mulut hatch */
+  var petro=kGroup(scene,0.72,2.00,0.92,0);
+  kTube(petro,kV(0,0.28,0),kV(0,0.44,0),0.007,kMat(0x3a3f47,0.6,0.5));
+  kCone(petro,0.115,0.10,kMat(0x2e6e6a,0.45,0.4),0,0.24,0);
+  kCyl(petro,0.045,0.07,kMat(0x8a6a3a,0.45,0.7),0,0.16,0);
+  var glass=kMesh(petro,new THREE.CylinderGeometry(0.085,0.095,0.20,16,1,true),
+    new THREE.MeshStandardMaterial({color:0xffe9b8,roughness:0.15,
+      transparent:true,opacity:0.30,emissive:0xffb454,
+      emissiveIntensity:0.35,side:THREE.DoubleSide,depthWrite:false}),
+    0,0.02,0);
+  var mantle=kEll(petro,0.042,0.065,0.042,
+    new THREE.MeshStandardMaterial({color:0xfff2cc,
+      emissive:0xffc98a,emissiveIntensity:3.2,roughness:0.6}),0,0.02,0);
+  kCyl(petro,0.105,0.09,kMat(0x8a6a3a,0.45,0.7),0,-0.13,0);
+  kEll(petro,0.105,0.045,0.105,kMat(0x6e542c,0.5,0.7),0,-0.19,0);
+  kTorus(petro,0.10,0.010,kMat(0x3a3f47,0.6,0.5),0,0.10,0,
+    0,0,Math.PI);
+  var petroLight=new THREE.PointLight(0xffc98a,5.5,3.4,2);
+  petroLight.position.set(0,0.02,0.12);
+  petro.add(petroLight);
+  /* lampu teplok di atas rak dalam */
+  var teplok=kGroup(shelfUnit,0.44,1.34,0.02,0);
+  kCyl(teplok,0.045,0.075,kMat(0x8a6a3a,0.5,0.6),0,0.038,0);
+  var flame=kCone(teplok,0.016,0.055,
+    new THREE.MeshStandardMaterial({color:0xffd9a0,
+      emissive:0xff9d45,emissiveIntensity:3.0,roughness:0.5}),
+    0,0.105,0);
+  kMesh(teplok,new THREE.CylinderGeometry(0.030,0.038,0.13,12,1,true),
+    new THREE.MeshStandardMaterial({color:0xffe9b8,roughness:0.15,
+      transparent:true,opacity:0.28,side:THREE.DoubleSide,
+      depthWrite:false}),0,0.13,0);
+  /* jam dinding */
+  var clockTex=canvasTex(256,256,function(g,w,h){
+    g.fillStyle="#f7f3e8";g.beginPath();
+    g.arc(128,128,124,0,Math.PI*2);g.fill();
+    g.strokeStyle="#241207";g.lineWidth=5;
+    for(var i=0;i<12;i++){
+      var a=i/12*Math.PI*2;
+      g.beginPath();
+      g.moveTo(128+Math.sin(a)*102,128-Math.cos(a)*102);
+      g.lineTo(128+Math.sin(a)*116,128-Math.cos(a)*116);
+      g.stroke();
+    }
+    g.fillStyle="#241207";g.textAlign="center";g.textBaseline="middle";
+    g.font="800 38px 'Bricolage Grotesque',Arial,sans-serif";
+    g.fillText("12",128,42);g.fillText("3",214,128);
+    g.fillText("6",128,214);g.fillText("9",42,128);
+  });
+  var clock=kGroup(scene,0.30,2.08,-1.235,0);
+  kCyl(clock,0.195,0.045,kMat(0xc1272d,0.55),0,0,0,Math.PI/2);
+  var face=kMesh(clock,new THREE.CircleGeometry(0.175,28),
+    new THREE.MeshStandardMaterial({map:clockTex,roughness:0.6,
+      emissive:0xffffff,emissiveMap:clockTex,emissiveIntensity:0.30}),
+    0,0,0.026);
+  var hourHand=kBox(clock,0.018,0.085,0.008,kMat(0x241207,0.6),
+    0.026,0.026,0.034,0,-0.75);
+  var minHand=kBox(clock,0.013,0.13,0.008,kMat(0x241207,0.6),
+    -0.018,0.058,0.036,0,0.30);
+  var secHand=kGroup(clock,0,0,0.040);
+  kBox(secHand,0.006,0.15,0.005,kMat(0xc1272d,0.6),0,0.045,0);
+  kEll(clock,0.016,0.016,0.010,kMat(0x241207,0.6),0,0,0.042);
+  /* lukisan sawah/gunung */
+  var artTex=canvasTex(512,384,function(g,w,h){
+    var sky=g.createLinearGradient(0,0,0,h);
+    sky.addColorStop(0,"#7ec8e8");sky.addColorStop(0.55,"#f6d9a0");
+    sky.addColorStop(1,"#7ab648");
+    g.fillStyle=sky;g.fillRect(0,0,w,h);
+    g.fillStyle="#ffe3ae";g.beginPath();
+    g.arc(400,78,42,0,Math.PI*2);g.fill();
+    g.fillStyle="#3a6e8c";
+    g.beginPath();g.moveTo(20,250);g.lineTo(170,92);
+    g.lineTo(320,250);g.closePath();g.fill();
+    g.fillStyle="#2e5c46";
+    g.beginPath();g.moveTo(210,250);g.lineTo(350,130);
+    g.lineTo(500,250);g.closePath();g.fill();
+    g.fillStyle="#5c9c3a";g.fillRect(0,250,w,134);
+    g.strokeStyle="rgba(247,243,232,.75)";g.lineWidth=5;
+    for(var i=0;i<5;i++){
+      g.beginPath();g.moveTo(0,278+i*24);
+      g.bezierCurveTo(150,262+i*24,340,294+i*24,w,274+i*24);
+      g.stroke();
+    }
+    g.fillStyle="#6b4a2c";g.fillRect(66,238,10,58);
+    g.fillStyle="#2e7d46";g.beginPath();
+    g.arc(71,222,42,0,Math.PI*2);g.fill();
+  });
+  var art=kGroup(scene,-0.42,2.02,-1.235,0);
+  art.rotation.z=0.018;
+  kBox(art,0.60,0.44,0.035,kMat(0x6b4a2c,0.85),0,0,0);
+  kMesh(art,new THREE.PlaneGeometry(0.53,0.37),
+    new THREE.MeshStandardMaterial({map:artTex,roughness:0.8,
+      emissive:0xffffff,emissiveMap:artTex,emissiveIntensity:0.22}),
+    0,0,0.021);
+  kampungAnims.push(function(t){
+    petro.rotation.z=Math.sin(t*0.9+0.4)*0.030;
+    petro.rotation.x=Math.sin(t*0.72)*0.020;
+    var flick=0.88+Math.sin(t*13.7)*0.06+Math.sin(t*7.1+2)*0.06;
+    mantle.material.emissiveIntensity=3.2*flick;
+    petroLight.intensity=5.5*flick;
+    flame.scale.y=0.055*(1+Math.sin(t*15.3)*0.16);
+    flame.rotation.z=Math.sin(t*9.7)*0.08;
+    secHand.rotation.z=-t*(Math.PI*2/60);
+  });
+})();
+
+/* ---------- perintilan ruang tamu ---------- */
+(function(){
+  var wood=kMat(0x7a5230,0.88),darkWood4=kMat(0x4a3220,0.9);
+  /* karpet tikar + bangku kayu panjang di depan sudah
+     dihapus atas permintaan Mondo; meja samping + radio
+     tetap tinggal. */
+  /* meja samping + radio + asbak */
+  var side=kGroup(scene,1.98,0,4.45,-0.35);
+  side.userData.mergeStatic=true;
+  kCyl(side,0.27,0.04,wood,0,0.56,0);
+  kCyl(side,0.035,0.54,darkWood4,0,0.28,0);
+  kCyl(side,0.17,0.035,darkWood4,0,0.018,0);
+  var radio=kGroup(side,-0.03,0.58,-0.02,0.25);
+  var radioBody=kBox(radio,0.36,0.20,0.15,kMat(0x8a5a34,0.75),
+    0,0.10,0);
+  radioBody.castShadow=true;
+  kBox(radio,0.20,0.15,0.018,kMat(0x3a2c1c,0.85),-0.065,0.10,0.082);
+  for(var grille=0;grille<4;grille++){
+    kBox(radio,0.17,0.014,0.008,kMat(0xd9b878,0.8),
+      -0.065,0.055+grille*0.032,0.094);
+  }
+  kBox(radio,0.11,0.055,0.014,kMat(0xf2e8d5,0.6),0.105,0.145,0.082);
+  [-0.035,0.035].forEach(function(dx){
+    kCyl(radio,0.024,0.025,kMat(0x241207,0.65),
+      0.105+dx,0.065,0.088,Math.PI/2);
+  });
+  kTube(radio,kV(0.14,0.20,-0.04),kV(0.42,0.62,-0.10),0.006,
+    kMat(0xb9c0c8,0.35,0.85));
+  kEll(radio,0.014,0.014,0.014,kMat(0xb9c0c8,0.35,0.85),
+    0.42,0.62,-0.10);
+  var asbak=kGroup(side,0.16,0.58,0.15,0);
+  kMesh(asbak,new THREE.CylinderGeometry(0.065,0.05,0.035,16),
+    kMat(0x9aa2ac,0.45,0.6),0,0.018,0);
+  kCyl(asbak,0.006,0.085,kMat(0xf7f3e8,0.7),0.035,0.045,0.01,
+    1.25,0.5);
+  kEll(asbak,0.008,0.008,0.008,
+    new THREE.MeshStandardMaterial({color:0xff8a3d,
+      emissive:0xff5d1f,emissiveIntensity:1.6,roughness:0.6}),
+    0.068,0.032,0.032);
+})();
+
+
+/* Gabung mesh statis per material (motor, sangkar, sumur,
+   dapur, alat saji, cuci piring, bangku/meja samping) supaya
+   ratusan perintilan tidak jadi ratusan draw call di HP.
+   Bagian beranimasi ditandai noMerge dan tetap terpisah. */
+(function mergeKampungStatic(){
+  if(!THREE.BufferGeometryUtils||
+     !THREE.BufferGeometryUtils.mergeGeometries)return;
+  var roots=[];
+  scene.traverse(function(o){
+    if(o.userData&&o.userData.mergeStatic)roots.push(o);
+  });
+  roots.forEach(function(root){
+    root.updateWorldMatrix(true,true);
+    var inverse=new THREE.Matrix4().copy(root.matrixWorld).invert();
+    var buckets={},order=[],remove=[];
+    root.traverse(function(o){
+      if(o===root||!o.isMesh||!o.material||o.material.transparent)
+        return;
+      var node=o,skip=false;
+      while(node&&node!==root){
+        if(node.userData&&node.userData.noMerge){skip=true;break;}
+        node=node.parent;
+      }
+      if(skip)return;
+      var key=o.material.uuid+"|"+(o.castShadow?1:0);
+      if(!buckets[key]){
+        buckets[key]={material:o.material,cast:o.castShadow,geos:[]};
+        order.push(key);
+      }
+      var geo=o.geometry.clone();
+      var rel=new THREE.Matrix4().multiplyMatrices(inverse,o.matrixWorld);
+      geo.applyMatrix4(rel);
+      buckets[key].geos.push(geo);
+      remove.push(o);
+    });
+    remove.forEach(function(o){
+      if(o.parent)o.parent.remove(o);
+    });
+    order.forEach(function(key){
+      var bucket=buckets[key];
+      var merged=bucket.geos.length===1?bucket.geos[0]:
+        THREE.BufferGeometryUtils.mergeGeometries(bucket.geos,false);
+      if(!merged)return;
+      var mesh=new THREE.Mesh(merged,bucket.material);
+      mesh.castShadow=bucket.cast;
+      mesh.receiveShadow=true;
+      root.add(mesh);
+    });
+  });
+})();
+
+function updateKampungAssets(t){
+  for(var i=0;i<kampungAnims.length;i++)kampungAnims[i](t);
+}
+
 /* ---------- camera: 360 orbit, station flights ---------- */
 function aspect(){return window.innerWidth/window.innerHeight;}
 function homeTier(){var a=aspect();return a<0.75?0:(a<1.1?1:2);}
@@ -3398,9 +6264,10 @@ applyFov();
    stack y ~0.42-0.69 (Jesse boards 0.40-0.68), banner base
    y 0.730 vs shop base 0.671 (Jesse 0.72-0.73 vs 0.67) —
    the banner overlaps the shop's left edge and stands
-   closer to the camera, exactly like the signpost, and its
-   centre mast with the round logo sign rises to y ~0.10 at
-   x ~0.43, matching his tall pole (top y 0.09, x 0.438).
+   closer to the camera, exactly like the signpost. (The tall
+   pole that once rose behind its centre, matching Jesse's
+   pole top y 0.09, now stands on the banner's right side
+   flying a worn Indonesian flag.)
    Same target/azimuth/elevation on every screen shape;
    only the radius adapts so banner + warkop + Ucup always
    fit and the banner stays readable: portrait phones pull
@@ -3556,19 +6423,37 @@ function pickPanelAction(x,y){
   }
   return "panel";
 }
+/* GitHub / TikTok link stickers on the walls: nearest hit,
+   unless Ucup himself stands in front of it */
+function pickLinkSticker(x,y){
+  var ndc=new THREE.Vector2((x/window.innerWidth)*2-1,
+    -(y/window.innerHeight)*2+1);
+  raycaster.setFromCamera(ndc,camera);
+  var hits=raycaster.intersectObjects(linkStickers,false);
+  if(!hits.length)return null;
+  if(ucupProxy){
+    var uh=raycaster.intersectObject(ucupProxy,false);
+    if(uh.length&&uh[0].distance<hits[0].distance-0.02)return null;
+  }
+  return {url:hits[0].object.userData.link,
+    label:hits[0].object.userData.label,
+    mesh:hits[0].object,dist:hits[0].distance};
+}
 container.addEventListener("pointermove",function(e){
   if(!started||pointers.size>0){setHover(null);return;}
   var stand=pickStanding(e.clientX,e.clientY);
   setHover(stand?stand.key:null);
   if(!(stand&&stand.key)){
     var act=pickPanelAction(e.clientX,e.clientY);
-    if((act&&act!=="panel")||pickUcup(e.clientX,e.clientY))
+    if((act&&act!=="panel")||pickUcup(e.clientX,e.clientY)||
+       pickLinkSticker(e.clientX,e.clientY))
       container.style.cursor="pointer";
     else container.style.cursor="grab";
   }
 });
 /* press feedback on the banner zones: frame squeezes in and
    the fabric glows while the finger is down */
+var linkPress=null;
 container.addEventListener("pointerdown",function(e){
   if(!started||(e.button&&e.button>0))return;
   var stand=pickStanding(e.clientX,e.clientY);
@@ -3576,8 +6461,24 @@ container.addEventListener("pointerdown",function(e){
     standPress=stand.key;
     showStandHi(standPress,true);
     standMat.emissiveIntensity=1.05;
+    return;
+  }
+  var link=pickLinkSticker(e.clientX,e.clientY);
+  if(link){
+    linkPress=link.mesh;
+    linkPress.material.emissiveIntensity=0.85;
   }
 });
+function clearLinkPress(){
+  if(!linkPress)return;
+  linkPress.material.emissiveIntensity=0.46;
+  linkPress=null;
+}
+window.addEventListener("pointerup",function(){
+  setTimeout(clearLinkPress,160);
+},{passive:true});
+window.addEventListener("pointercancel",clearLinkPress,
+  {passive:true});
 function clearStandPress(){
   if(!standPress)return;
   standPress=null;
@@ -3620,7 +6521,7 @@ function closerBlocker(x,y,dist){
      items behind them, so a drag starting on any of them
      orbits instead of grabbing through */
   var blockers=[standFabric,standBack,ucupProxy].concat(panelFaces)
-    .filter(Boolean);
+    .concat(linkStickers).filter(Boolean);
   var hits=raycaster.intersectObjects(blockers,false);
   return hits.length&&hits[0].distance<dist-0.02;
 }
@@ -3778,6 +6679,14 @@ window.addEventListener("pointerup",function(e){
     if(stand.key==="reset"){resetAllItems();return;}
     if(stand.key){setHover(stand.key);openStation(stand.key);return;}
     return;
+  }
+  var link=pickLinkSticker(e.clientX,e.clientY);
+  if(link){
+    var itemHit=pickDraggable(e.clientX,e.clientY);
+    if(!itemHit||itemHit.dist>link.dist-0.05){
+      window.open(link.url,"_blank","noopener");
+      return;
+    }
   }
   var act=pickPanelAction(e.clientX,e.clientY);
   if(act==="back"){goHome();return;}
@@ -4066,6 +6975,23 @@ function updateScreens(){
   }else{
     hideScreen(ytBillboard);hideScreen(mutePillEl);
   }
+  /* mute hint sticker tracks the speaker icon's screen spot
+     (pill centre on the billboard face) while it is up, even
+     before the player is ready and the DOM icon is hidden —
+     the fallback texture icon sits at the same corner */
+  if(muteHintActive){
+    _v.set(1.344,0.718,0.012);
+    bbMesh.localToWorld(_v);
+    _v.project(camera);
+    if(_v.z<1&&_v.z>-1){
+      var hx=clamp((_v.x*0.5+0.5)*window.innerWidth,
+        196,window.innerWidth-8);
+      var hy=clamp((-_v.y*0.5+0.5)*window.innerHeight,
+        54,window.innerHeight-190);
+      muteHintEl.style.transform=
+        "translate("+hx+"px,"+hy+"px) translate(-88%,16px)";
+    }
+  }
   /* TV: rect inset inside the bezel-lip opening, faded out beyond
      ~58 degrees and hidden whenever Ucup/building block the tube */
   if(ytPlayers[1].ready)
@@ -4132,6 +7058,11 @@ function animate(){
     banner.position.y=2.58+Math.sin(elapsed*0.9+0.5)*0.008;
     standCloth.rotation.x=Math.sin(elapsed*0.9+0.7)*0.012;
     standCloth.rotation.y=Math.sin(elapsed*0.63+1.9)*0.010;
+    /* worn Indonesian flag berkibar at half mast */
+    waveFlag(elapsed);
+    updateKampungAssets(elapsed);
+    /* toa + speaker berdenyut mengeluarkan suara */
+    for(var si=0;si<soundAnims.length;si++)soundAnims[si](elapsed);
     if(standPulse>0){
       /* logo-button tap feedback: a glow pulse over the fabric */
       standPulse=Math.max(0,standPulse-dt*1.6);
