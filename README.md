@@ -20,7 +20,13 @@
 
 <div align="center">
 
-<img src="assets/preview.jpg" alt="Preview diorama warkop 3D Sahabat Ucup" width="420" />
+<img src="assets/preview-1.png" alt="Warkop Sahabat Ucup di desktop dan HP" width="100%" />
+
+<img src="assets/preview-2.png" alt="Warkop Sahabat Ucup — ngopi dulu, buka 24 jam" width="100%" />
+
+<img src="assets/preview-3.png" alt="Komunitas Discord Warkop Sahabat Ucup" width="100%" />
+
+<img src="assets/preview-4.png" alt="Landing page 3D Warkop Sahabat Ucup" width="100%" />
 
 </div>
 
