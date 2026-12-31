@@ -6,6 +6,7 @@
 <title>Warkop Sahabat Ucup — a chill corner of Discord</title>
 <meta name="description" content="A little Indonesian warkop at night, home of the Sahabat Ucup Discord community. Come as a guest, stay as a friend.">
 <meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="data:,">
 <style>
 @font-face{font-family:"Bricolage Grotesque";src:url("assets/bricolage.woff2") format("woff2");
@@ -101,10 +102,10 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
    pointer-events:none so orbit drags pass straight through them. */
 #yt-layer{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none}
 #yt-layer iframe{position:absolute;left:0;top:0;border:0;background:transparent;
-  pointer-events:none;opacity:0;visibility:hidden;transform-origin:0 0;
-  will-change:transform;transition:none;backface-visibility:hidden}
-#yt-billboard{width:640px;height:360px}
-#yt-tv{width:640px;height:480px}
+  pointer-events:none;opacity:0;transform-origin:0 0;
+  will-change:transform;transition:none}
+#yt-billboard{width:480px;height:270px}
+#yt-tv{width:480px;height:360px}
 /* mute/unmute ICON projected onto the billboard top-right corner,
    above the video — speaker+slash when muted, speaker+waves when on */
 #mute-pill{position:absolute;left:0;top:0;width:96px;height:96px;display:none;
@@ -129,12 +130,15 @@ body{font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-s
 
 
 <div id="yt-layer" aria-hidden="true">
+  <!-- src is set by the YouTube-screen script below so the embed can
+       carry this page's origin + widget_referrer (without them the
+       player errors out blank-black on GitHub Pages / in-app browsers) -->
   <iframe id="yt-billboard" title="Sahabat Ucup billboard video" tabindex="-1"
-    src="https://www.youtube-nocookie.com/embed/UP5KgoYdA9E?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=UP5KgoYdA9E&amp;start=11&amp;controls=0&amp;playsinline=1&amp;rel=0&amp;modestbranding=1&amp;iv_load_policy=3&amp;cc_load_policy=0&amp;enablejsapi=1"
-    allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"></iframe>
   <iframe id="yt-tv" title="Sahabat Ucup TV video" tabindex="-1"
-    src="https://www.youtube-nocookie.com/embed/I7EHWV-0ark?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=I7EHWV-0ark&amp;controls=0&amp;playsinline=1&amp;rel=0&amp;modestbranding=1&amp;iv_load_policy=3&amp;cc_load_policy=0&amp;enablejsapi=1"
-    allow="autoplay; encrypted-media; picture-in-picture"></iframe>
+    referrerpolicy="strict-origin-when-cross-origin" allowfullscreen
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"></iframe>
   <div id="mute-pill"><svg viewBox="0 0 64 64" aria-hidden="true">
     <path d="M10 26v12h9l14 12V14L19 26z" fill="#0c1a10"/>
     <g class="slash" stroke="#0c1a10" stroke-width="6" stroke-linecap="round">
@@ -192,7 +196,7 @@ var loaderPct=document.getElementById("loader-pct");
 var loaderBar=document.getElementById("loader-bar");
 var started=false,entered=false,enterScheduled=false,loaderStart=performance.now();
 /* floating mute/unmute hint, shown once on entry for
-   2-3 seconds: a real 3D retro sticker card hovering above
+   2-3 seconds: a real 3D retro lettering hovering above
    the billboard with a 3D arrow pointing down at the speaker
    icon (built by the muteHint3D builder next to the
    billboard, animated by updateMuteHint in the main loop).
@@ -272,6 +276,10 @@ function enterScene(){
   /* teks 3D melayang di atas billboard penunjuk mute/unmute,
      muncul sebentar setelah loading selesai lalu hilang */
   setTimeout(showMuteHint,500);
+  /* videos load only now, after the heavy scene assets, billboard
+     first then TV — on Android loading everything at once left
+     both players blank black */
+  if(typeof startYtPlayers==="function")startYtPlayers();
 }
 function failLoad(msg){loader.classList.add("failed");loaderPct.textContent=msg;}
 if(typeof THREE==="undefined"){failLoad("The 3D scene could not start on this device. You can still pull up a stool on Discord.");return;}
@@ -1473,8 +1481,8 @@ var neonMat=new THREE.MeshStandardMaterial({color:0x35d0e6,emissive:0x35d0e6,
 /* ---------- teks 3D melayang penunjuk mute/unmute ----------
    Mondo: "teks melayangnya 3d melayang di atas billboard
    mengarahkan ke mute/unmute" — so the hint is a real object
-   in the scene, not a screen-space sticker: an extruded
-   retro sticker card (gaya referensi merah-biru-kuning)
+   in the scene, not a screen-space sticker: free-floating outlined
+   retro lettering, TANPA KOTAK (gaya referensi merah-biru-kuning)
    hovering above the billboard, a chunky speaker badge on
    its left edge, sparkles floating beside it, and a curved
    3D tube arrow dropping from under the card to the speaker
@@ -1503,19 +1511,12 @@ var mhDir=new THREE.Vector3(0.024,-0.242,-0.049).normalize();
   muteHintGroup.visible=false;
   scene.add(muteHintGroup);
 
-  /* card face texture: die-cut retro sticker, text + strip */
+  /* TANPA KOTAK (Mondo): no card, no plate, no strip — just
+     free-floating retro lettering with a chunky die-cut outline
+     (white halo + navy edge + soft shadow) so it reads against
+     the night sky, plus the speaker badge, sparkles and arrow. */
   var cardTex=canvasTex(1240,400,function(g,w,h){
     g.clearRect(0,0,w,h);
-    g.save();
-    g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=16;
-    g.shadowOffsetY=8;
-    roundRect(g,12,12,w-24,h-24,62);
-    g.fillStyle="#fffdf4";g.fill();
-    g.restore();
-    roundRect(g,36,36,w-72,h-72,44);
-    g.fillStyle="#f6efdd";g.fill();
-    g.lineWidth=7;g.strokeStyle="#1d4fa3";g.stroke();
-    /* sparkles in the corners */
     function spark(cx,cy,r,color){
       g.fillStyle=color;g.beginPath();
       g.moveTo(cx,cy-r);
@@ -1525,76 +1526,59 @@ var mhDir=new THREE.Vector3(0.024,-0.242,-0.049).normalize();
       g.quadraticCurveTo(cx-r*0.18,cy-r*0.18,cx,cy-r);
       g.fill();
     }
-    spark(108,86,27,"#d92b20");
-    spark(w-96,82,24,"#1d4fa3");
-    spark(w-70,196,16,"#d92b20");
-    /* SUARA (biru) DI SINI! (merah), shifted right for the badge */
-    var fs=152;
+    spark(150,72,26,"#ffc61a");
+    spark(w-120,66,22,"#ff5d5d");
+    spark(w-84,190,15,"#ffc61a");
+    /* SUARA (biru) DI SINI! (merah), shifted right for the badge.
+       Outlined letter by letter: shadow pass, white halo, navy
+       edge, then the colour fill — sticker lettering, no box. */
+    var fs=168;
     g.textAlign="left";g.textBaseline="middle";
+    g.lineJoin="round";g.miterLimit=2;
     function bigFont(){g.font="800 "+fs+"px 'Bricolage Grotesque',Arial,sans-serif";}
     bigFont();
-    while(g.measureText("SUARA DI SINI!").width>950&&fs>60){
+    while(g.measureText("SUARA DI SINI!").width>920&&fs>60){
       fs-=6;bigFont();
     }
     var wSuara=g.measureText("SUARA ").width;
     var wTotal=wSuara+g.measureText("DI SINI!").width;
-    var tx=672-wTotal/2;
-    g.fillStyle="#1d4fa3";g.fillText("SUARA ",tx,156);
-    g.fillStyle="#d92b20";g.fillText("DI SINI!",tx+wSuara,156);
-    /* yellow instruction strip */
-    roundRect(g,304,250,w-384,94,26);
-    g.fillStyle="#ffc61a";g.fill();
-    g.lineWidth=6;g.strokeStyle="#1d4fa3";g.stroke();
-    var ss=52,sub="tap ikon speaker buat mute / unmute";
-    g.font="800 "+ss+"px 'Bricolage Grotesque',Arial,sans-serif";
-    while(g.measureText(sub).width>w-452&&ss>28){
-      ss-=3;g.font="800 "+ss+"px 'Bricolage Grotesque',Arial,sans-serif";
+    var tx=700-wTotal/2,ty=138;
+    function outlined(text,x,y,fill,edgeW){
+      g.save();
+      g.shadowColor="rgba(0,0,0,.55)";g.shadowBlur=14;
+      g.shadowOffsetY=9;
+      g.lineWidth=edgeW+22;g.strokeStyle="#fffdf4";
+      g.strokeText(text,x,y);
+      g.restore();
+      g.lineWidth=edgeW;g.strokeStyle="#173a6e";
+      g.strokeText(text,x,y);
+      g.fillStyle=fill;g.fillText(text,x,y);
     }
-    g.textAlign="center";g.fillStyle="#173a6e";
-    g.fillText(sub,304+(w-384)/2,300);
-    /* blue pill, sticker-on-sticker at the bottom-left */
-    g.save();g.translate(168,354);g.rotate(-0.09);
-    roundRect(g,-120,-35,240,70,35);
-    g.fillStyle="#1d4fa3";g.fill();
-    g.lineWidth=5;g.strokeStyle="#fffdf4";g.stroke();
-    g.font="800 39px 'Bricolage Grotesque',Arial,sans-serif";
-    g.fillStyle="#ffffff";g.fillText("pun jadi rame",0,3);
-    g.restore();
+    outlined("SUARA ",tx,ty,"#2f7fe0",17);
+    outlined("DI SINI!",tx+wSuara,ty,"#ff4038",17);
+    /* instruction line, same free-floating outlined style */
+    var ss=60,sub="tap ikon speaker buat mute / unmute";
+    function subFont(){g.font="800 "+ss+"px 'Bricolage Grotesque',Arial,sans-serif";}
+    subFont();
+    while(g.measureText(sub).width>880&&ss>28){ss-=3;subFont();}
+    g.textAlign="center";
+    outlined(sub,700,292,"#ffc61a",13);
   });
 
   mhCard=new THREE.Group();
   mhCard.position.set(-0.25,MH_Y,-2.45);
   muteHintGroup.add(mhCard);
-  /* extruded plate behind the face: the card's real thickness */
-  function roundedShape(w,h,r){
-    var sh=new THREE.Shape(),x=-w/2,y=-h/2;
-    sh.moveTo(x+r,y);
-    sh.lineTo(x+w-r,y);sh.quadraticCurveTo(x+w,y,x+w,y+r);
-    sh.lineTo(x+w,y+h-r);sh.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-    sh.lineTo(x+r,y+h);sh.quadraticCurveTo(x,y+h,x,y+h-r);
-    sh.lineTo(x,y+r);sh.quadraticCurveTo(x,y,x+r,y);
-    return sh;
-  }
-  var plate=new THREE.Mesh(
-    new THREE.ExtrudeGeometry(roundedShape(W+0.05,H+0.05,0.17),
-      {depth:0.085,bevelEnabled:true,bevelThickness:0.022,
-       bevelSize:0.022,bevelSegments:2,curveSegments:10}),
-    mhMat(new THREE.MeshStandardMaterial({color:0xfff6e0,
-      roughness:0.55,metalness:0.05})));
-  plate.geometry.translate(0,0,-0.0425);
-  plate.castShadow=true;plate.frustumCulled=false;
-  mhCard.add(plate);
   var faceMat=mhMat(new THREE.MeshBasicMaterial({map:cardTex,
-    toneMapped:false,depthWrite:false}));
+    toneMapped:false,depthWrite:false,alphaTest:0.02}));
   var face=new THREE.Mesh(new THREE.PlaneGeometry(W,H),faceMat);
-  face.position.z=0.072;face.renderOrder=42;face.frustumCulled=false;
+  face.position.z=0.03;face.renderOrder=42;face.frustumCulled=false;
   mhCard.add(face);
   var back=new THREE.Mesh(new THREE.PlaneGeometry(W,H),faceMat);
-  back.position.z=-0.072;back.rotation.y=Math.PI;
+  back.position.z=-0.03;back.rotation.y=Math.PI;
   back.renderOrder=42;back.frustumCulled=false;
   mhCard.add(back);
 
-  /* chunky speaker badge disc overlapping the left edge */
+  /* chunky speaker badge disc floating at the left of the text */
   var badgeTex=canvasTex(256,256,function(g,w,h){
     g.fillStyle="#ffc61a";g.fillRect(0,0,w,h);
     g.beginPath();g.arc(128,128,112,0,Math.PI*2);
@@ -1622,7 +1606,7 @@ var mhDir=new THREE.Vector3(0.024,-0.242,-0.049).normalize();
   badge.renderOrder=43;
   mhCard.add(badge);
 
-  /* extruded sparkles floating beside the card */
+  /* extruded sparkles floating beside the lettering */
   function sparkle(r,color,x,y,z,spin){
     var sh=new THREE.Shape();
     sh.moveTo(0,r);
@@ -1643,7 +1627,7 @@ var mhDir=new THREE.Vector3(0.024,-0.242,-0.049).normalize();
   sparkle(0.13,0xffc61a,1.58,0.20,0.04,-1.2);
   sparkle(0.11,0x1d4fa3,1.52,-0.40,0.08,1.5);
 
-  /* curved 3D arrow: from under the card's bottom-right,
+  /* curved 3D arrow: from under the lettering's bottom-right,
      sweeping down-back to a cone tip just above the mute
      icon. Built relative to the tip so pop/pulse scale and
      nudge it about the point it is aiming at. Navy outline
@@ -6899,10 +6883,42 @@ var ytTv=document.getElementById("yt-tv");
    unloaded on ready. */
 var ytPlayers=[
   {frame:ytBillboard,videoId:"UP5KgoYdA9E",start:11,ready:false,state:-1,
+   playing:false,host:0,reloads:0,frozenReloads:0,srcAt:0,
    time:0,lastAdvance:performance.now(),stateSince:performance.now(),retries:0},
   {frame:ytTv,videoId:"I7EHWV-0ark",start:0,ready:false,state:-1,
+   playing:false,host:0,reloads:0,frozenReloads:0,srcAt:0,
    time:0,lastAdvance:performance.now(),stateSince:performance.now(),retries:0}
 ];
+/* Embed URL built here, not in the markup: enablejsapi needs the
+   page origin, and YouTube now refuses (blank black / error 153)
+   embeds that arrive without a referrer identity. host 0 = the
+   regular youtube.com embed, host 1 = youtube-nocookie; a player
+   that errors or never starts is reloaded on the other host. */
+function ytEmbedSrc(p){
+  var host=p.host?"www.youtube-nocookie.com":"www.youtube.com";
+  var q="autoplay=1&mute=1&loop=1&playlist="+p.videoId+
+    (p.start?"&start="+p.start:"")+
+    "&controls=0&playsinline=1&rel=0&modestbranding=1"+
+    "&iv_load_policy=3&cc_load_policy=0&enablejsapi=1";
+  if(/^https?:$/.test(window.location.protocol)){
+    q+="&origin="+encodeURIComponent(window.location.origin);
+    q+="&widget_referrer="+
+      encodeURIComponent(window.location.href.split("#")[0]);
+  }
+  return "https://"+host+"/embed/"+p.videoId+"?"+q;
+}
+function ytLoad(p,swapHost){
+  if(swapHost)p.host=p.host?0:1;
+  p.ready=false;p.state=-1;p.playing=false;
+  p.stateSince=performance.now();p.srcAt=performance.now();
+  p.frame.style.opacity="0";
+  p.frame.src=ytEmbedSrc(p);
+}
+function ytReload(p){
+  if(p.reloads>=4)return; /* give up: fallback screen stays, never black */
+  p.reloads++;
+  ytLoad(p,true);
+}
 function ytCommand(frame,func,args){
   try{
     frame.contentWindow.postMessage(
@@ -6918,6 +6934,12 @@ function ytHandshake(frame){
   try{frame.contentWindow.postMessage(
     JSON.stringify({event:"listening",id:frame.id}),"*");}catch(err){}
 }
+var ytStarted=false;
+function startYtPlayers(){
+  if(ytStarted)return;ytStarted=true;
+  ytLoad(ytPlayers[0],false);
+  setTimeout(function(){ytLoad(ytPlayers[1],false);},1600);
+}
 ytPlayers.forEach(function(p){
   p.frame.addEventListener("load",function(){ytHandshake(p.frame);});
   var tries=0;
@@ -6926,6 +6948,11 @@ ytPlayers.forEach(function(p){
     ytHandshake(p.frame);
   },500);
 });
+/* first tap/drag anywhere also nudges both players: if autoplay was
+   held back, a real user gesture is what unlocks it */
+window.addEventListener("pointerdown",function(){
+  ytPlayers.forEach(function(p){ytHandshake(p.frame);ytResume(p);});
+},{passive:true});
 window.addEventListener("message",function(e){
   var host="";try{host=new URL(e.origin).hostname;}catch(err){return;}
   if(!/youtube(-nocookie)?\.com$/.test(host))return;
@@ -6934,6 +6961,13 @@ window.addEventListener("message",function(e){
     var data=e.data;
     try{if(typeof data==="string")data=JSON.parse(data);}catch(err){return;}
     if(!data)return;
+    if(data.event==="onError"){
+      /* embed refused / video unavailable on this host: hide the
+         black player (fallback screen shows) and retry other host */
+      p.playing=false;p.ready=false;
+      setTimeout(function(){ytReload(p);},800);
+      return;
+    }
     if(data.event==="onReady"&&!p.ready){
       p.ready=true;
       /* no auto subtitles, ever */
@@ -6949,8 +6983,10 @@ window.addEventListener("message",function(e){
     if(data.event==="infoDelivery"){
       if(typeof info.playerState==="number")newState=info.playerState;
       if(typeof info.currentTime==="number"){
-        if(Math.abs(info.currentTime-p.time)>0.05)
-          p.lastAdvance=performance.now();
+        if(Math.abs(info.currentTime-p.time)>0.05){
+          p.lastAdvance=performance.now();p.frozenReloads=0;
+          if(p.state===1){p.playing=true;p.reloads=0;}
+        }
         p.time=info.currentTime;
       }
       /* trust the player's own mute report: if it disagrees with
@@ -6966,7 +7002,10 @@ window.addEventListener("message",function(e){
     }
     if(newState!==null&&newState!==p.state){
       p.state=newState;p.stateSince=performance.now();
-      if(newState===1){p.lastAdvance=performance.now();p.retries=0;}
+      if(newState===1){
+        p.lastAdvance=performance.now();p.retries=0;
+        p.playing=true;p.reloads=0;
+      }
       /* nobody here ever presses pause: PAUSED/ENDED/CUED are
          stalls, so resume (ENDED loops back to the start point) */
       if(newState===2||newState===0||newState===5)
@@ -6979,14 +7018,25 @@ setInterval(function(){
   if(document.hidden)return;
   var now=performance.now();
   ytPlayers.forEach(function(p){
-    if(!p.ready)return;
+    if(!p.srcAt)return;
+    if(!p.ready){
+      ytHandshake(p.frame);
+      /* player never even reported ready (blocked/errored embed):
+         reload on the other host instead of sitting blank black */
+      if(now-p.srcAt>14000)ytReload(p);
+      return;
+    }
+    if(!p.playing&&now-p.srcAt>20000){
+      /* ready on paper, never actually played a frame */
+      ytReload(p);return;
+    }
     if(p.state===2||p.state===0||p.state===5||p.state===-1){
       ytResume(p);
-    }else if(p.state===1&&now-p.lastAdvance>7000){
+    }else if(p.state===1&&now-p.lastAdvance>11000){
       /* playing on paper, frozen in fact */
       p.retries++;p.lastAdvance=now;
-      if(p.retries>=3){
-        p.retries=0;
+      if(p.retries>=3&&p.frozenReloads<3){
+        p.retries=0;p.frozenReloads++;
         ytCommand(p.frame,"loadVideoById",
           [{videoId:p.videoId,startSeconds:Math.max(p.start,p.time)}]);
         setTimeout(function(){
@@ -7052,7 +7102,9 @@ var _v=new THREE.Vector3(),_n=new THREE.Vector3(),_c=new THREE.Vector3(),
    display:none (that can pause the player). */
 function hideScreen(el){
   if(el===mutePillEl){el.style.display="none";return;}
-  el.style.opacity="0";el.style.visibility="hidden";
+  /* opacity ONLY: visibility:hidden / display:none stops the
+     YouTube player from ever starting (blank black screen) */
+  el.style.opacity="0";
 }
 function placeScreen(el,mesh,rect,fadeLo,fadeHi,W,H,occ){
   mesh.updateWorldMatrix(true,false);
@@ -7080,7 +7132,6 @@ function placeScreen(el,mesh,rect,fadeLo,fadeHi,W,H,occ){
   var h=solveHomography([[0,0],[W,0],[W,H],[0,H]],dst);
   if(!h){hideScreen(el);return false;}
   if(el===mutePillEl)el.style.display="flex";
-  else el.style.visibility="visible";
   el.style.opacity=opacity;
   el.style.transform="matrix3d("+
     h[0]+","+h[3]+",0,"+h[6]+","+
@@ -7147,20 +7198,22 @@ function updateScreens(){
     occBillboard=occlusionFactor(bbMesh,bbRect);
     occTv=occlusionFactor(tvScreen,tvRect);
   }
-  if(ytPlayers[0].ready){
-    var bbShown=placeScreen(ytBillboard,bbMesh,bbRect,0.16,0.34,640,360,occBillboard);
-    /* icon only above a live, visible player; the fallback texture
-       icon already shows when the player is not up yet */
-    if(bbShown)placeScreen(mutePillEl,bbMesh,pillRect,0.16,0.30,96,96,occBillboard);
-    else hideScreen(mutePillEl);
-  }else{
-    hideScreen(ytBillboard);hideScreen(mutePillEl);
-  }
+  /* A player is only revealed once it is ACTUALLY playing; until
+     then the animated fallback screen shows underneath, so a slow,
+     blocked or errored embed never reads as a blank black screen.
+     The iframe still gets its warped geometry every frame (opacity
+     forced to 0) so it stays intersecting the viewport and YouTube
+     lets muted autoplay start. */
+  var bbShown=placeScreen(ytBillboard,bbMesh,bbRect,0.16,0.34,480,270,occBillboard);
+  if(!ytPlayers[0].playing){ytBillboard.style.opacity="0";bbShown=false;}
+  /* icon only above a live, visible player; the fallback texture
+     icon already shows when the player is not up yet */
+  if(bbShown)placeScreen(mutePillEl,bbMesh,pillRect,0.16,0.30,96,96,occBillboard);
+  else hideScreen(mutePillEl);
   /* TV: rect inset inside the bezel-lip opening, faded out beyond
      ~58 degrees and hidden whenever Ucup/building block the tube */
-  if(ytPlayers[1].ready)
-    placeScreen(ytTv,tvScreen,tvRect,0.50,0.70,640,480,occTv);
-  else hideScreen(ytTv);
+  placeScreen(ytTv,tvScreen,tvRect,0.50,0.70,480,360,occTv);
+  if(!ytPlayers[1].playing)ytTv.style.opacity="0";
 }
 
 /* ---------- loop ---------- */
