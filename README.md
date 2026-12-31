@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="Logo Sahabat Ucup" width="140" />
+<img src="assets/maskot.gif" alt="Logo Sahabat Ucup" width="140" />
 
 # Warkop Sahabat Ucup
 
