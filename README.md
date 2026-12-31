@@ -1,31 +1,43 @@
 # Warkop Sahabat Ucup
 
-A Three.js landing page for the **Sahabat Ucup** Discord community, presented as an Indonesian warkop (coffee stall) diorama you can explore before joining the server.
+Landing page Three.js untuk komunitas Discord **Sahabat Ucup**, disajikan sebagai diorama warkop Indonesia yang bisa kamu jelajahi sebelum bergabung ke server.
 
-A chill corner of Discord. Come as a guest, stay as a friend.
+**▶️ Live demo: https://dogascaro.github.io/sahabat-ucup/**
 
-**Join the Discord:** https://discord.gg/MXEwKHPEuQ
+> *A chill corner of Discord. Come as a guest, stay as a friend.*
 
-## What's inside
+**Gabung Discord:** https://discord.gg/MXEwKHPEuQ
 
-- A night-time warkop diorama in Three.js — drag to orbit, pinch/scroll to zoom
-- A standing banner with About / Menu / Join, plus a logo button that tidies every item back to its place
-- Loose warkop items you can drag and throw (stools, sauce bottles, gallon, gas cylinder, …)
-- A rear billboard and an in-shop CRT TV playing YouTube, toa horn speakers and a hajatan sound-system stack
-- Ucup, the community mascot, hosting in front of the counter — tap him and he waves
-- Sticker-covered walls, a Harmoko caleg banner, a Panturas calendar, and BAHAYA LATEN on the dirt floor
+## Fitur
 
-## Run it
+- **Diorama warkop malam hari** dalam Three.js — seret untuk memutar kamera 360°, cubit/scroll untuk zoom
+- **Banner berdiri** berisi About / Menu / Join, plus tombol logo untuk merapikan semua item kembali ke tempatnya
+- **Item warkop bisa diseret dan dilempar** — bangku plastik, botol saus, galon, tabung gas, dan lain-lain, lengkap dengan fisika pantulan dan putaran
+- **Item gantung elastis** — rentengan sachet bisa ditarik dan berayun seperti pendulum, tidak putus
+- **Billboard belakang + TV tabung** di dalam warkop yang memutar video YouTube, lengkap dengan speaker toa masjid dan sound system hajatan
+- **Ucup**, maskot komunitas, menyambut di depan counter — ketuk dia dan dia melambai
+- **Dinding penuh stiker** khas warkop, banner caleg Harmoko, kalender The Panturas, dan tulisan BAHAYA LATEN di lantai tanah
+- **Loading animasi** logo pixel Sahabat Ucup, langsung masuk scene tanpa tombol START
 
-Static site, no build step. Serve the folder with any static server, e.g.:
+## Cara menjalankan
+
+Situs statis, tanpa proses build. Jalankan folder ini dengan static server apa pun, contohnya:
 
 ```bash
 npx serve .
 ```
 
-then open the printed URL. Opening `index.html` directly from disk may block asset loading in some browsers.
+lalu buka URL yang ditampilkan. Membuka `index.html` langsung dari disk bisa membuat pemuatan asset diblokir di sebagian browser.
 
-## Credits
+## Struktur proyek
 
-- Warung and prop 3D models: [Asia 3D Assets by Pandhu Wibowo](https://github.com/PandhuWibowo/asia-3d-assets) (CC BY 4.0)
-- Game icons in the menu belong to their respective owners (FiveM, Valorant, SAMP, PUBG, Roblox, Mobile Legends)
+```
+index.html      Halaman utama (scene Three.js)
+assets/         Model 3D, tekstur, stiker, ikon game, dan font
+icon.webp       Ikon situs
+```
+
+## Kredit
+
+- Model 3D warung dan prop: [Asia 3D Assets oleh Pandhu Wibowo](https://github.com/PandhuWibowo/asia-3d-assets) (CC BY 4.0)
+- Ikon game di menu adalah milik pemiliknya masing-masing (FiveM, Valorant, SAMP, PUBG, Roblox, Mobile Legends)
