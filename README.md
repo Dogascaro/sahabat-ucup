@@ -16,8 +16,17 @@
 
 ---
 
+## 📸 Preview
+
+<div align="center">
+
+<img src="assets/preview.jpg" alt="Preview diorama warkop 3D Sahabat Ucup" width="420" />
+
+</div>
+
 ## 📑 Daftar Isi
 
+- [Preview](#-preview)
 - [Tentang](#-tentang)
 - [Fitur](#-fitur)
 - [Cara Menjalankan](#-cara-menjalankan)
